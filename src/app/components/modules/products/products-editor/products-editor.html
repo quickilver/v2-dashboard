@@ -42,15 +42,6 @@
                         placeholder="Введите название товара"
                         [(value)]="title"
                     />
-                    <div>
-                        <button
-                            type="button"
-                            [disabled]="!title().trim() || generatingDescription() || saving()"
-                            (click)="fillDescription()"
-                        >
-                            {{ generatingDescription() ? 'Поиск товара…' : 'Заполнить описание' }}
-                        </button>
-                    </div>
                     <app-input-field
                         label="Артикул (SKU)"
                         placeholder="Введите артикул"
@@ -61,6 +52,16 @@
 
             @if (isActiveTab('description')) {
                 <div class="editor-body editor-body--full">
+                    <div>
+                        <button
+                            type="button"
+                            class="primary"
+                            [disabled]="!title().trim() || generatingDescription() || searchingMedia() || saving()"
+                            (click)="fillDescription()"
+                        >
+                            {{ generatingDescription() ? 'Поиск товара…' : 'Заполнить описание' }}
+                        </button>
+                    </div>
                     <app-wyswig-field
                         label="Описание"
                         placeholder="Введите описание товара"
@@ -124,6 +125,16 @@
 
             @if (isActiveTab('media')) {
                 <div class="editor-body">
+                    <div>
+                        <button
+                            type="button"
+                            class="primary"
+                            [disabled]="!title().trim() || searchingMedia() || generatingDescription() || saving()"
+                            (click)="findMedia()"
+                        >
+                            {{ searchingMedia() ? 'Подготавливаем фото…' : 'Найти фотографии' }}
+                        </button>
+                    </div>
                     <app-products-editor-media [(pictures)]="pictures" />
                 </div>
             }
@@ -131,7 +142,7 @@
 
         <div class="editor-actions">
             <button (click)="onCancel()">Отмена</button>
-            <button class="primary" (click)="onSave()" [disabled]="saving() || generatingDescription()">
+            <button class="primary" (click)="onSave()" [disabled]="saving() || generatingDescription() || searchingMedia()">
                 {{ saving() ? 'Сохранение...' : isEditMode() ? 'Сохранить' : 'Создать' }}
             </button>
         </div>

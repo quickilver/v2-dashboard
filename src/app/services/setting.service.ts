@@ -15,6 +15,10 @@ export class SettingService {
 
     constructor(private http: HttpClient) {}
 
+    async checkProxy(): Promise<{ message: string }> {
+        return firstValueFrom(this.http.get<{ message: string }>(`${this.apiUrl}proxy/check`));
+    }
+
     async index(params?: SettingIndexParams): Promise<SettingsIndexResponse> {
         let httpParams = new HttpParams();
         if (params) {

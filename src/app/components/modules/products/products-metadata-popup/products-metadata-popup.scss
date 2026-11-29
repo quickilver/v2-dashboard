@@ -28,6 +28,11 @@
     overflow-wrap: anywhere;
 }
 
+.replace-description {
+    padding: 10px;
+    background: $primary-light-color;
+}
+
 table {
     width: 100%;
     border-collapse: collapse;
@@ -92,3 +97,20 @@ table .attribute-actions {
     }
 }
 
+
+.provider-response {
+    margin-bottom: 12px;
+
+    summary {
+        cursor: pointer;
+    }
+
+    pre {
+        max-height: 240px;
+        overflow: auto;
+        padding: 12px;
+        background: $grey-light;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+}

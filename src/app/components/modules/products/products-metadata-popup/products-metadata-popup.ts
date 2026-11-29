@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, input, signal } from '@angular/core';
+import { ProductMetadataJobError } from '../../../../models/products/product-metadata-job-error';
 import type { GeneratedProductMetadata } from '../../../../models/products/generated-product-metadata.model';
 import { OpenRouterService } from '../../../../services/open-router.service';
 import { PopupService } from '../../../../services/popup.service';
@@ -20,10 +21,17 @@ export class ProductsMetadataPopupComponent implements OnInit {
 
     readonly title = input.required<string>();
     readonly replaceDescription = input<boolean>(false);
-    readonly tab = signal<'description' | 'attributes' | 'media'>('description');
+    readonly media = input<boolean>(false);
+    readonly tab = signal<'description' | 'attributes'>('description');
     readonly loading = signal<boolean>(false);
+    readonly providerResponse = signal<string | null>(null);
     readonly errorMessage = signal<string | null>(null);
     readonly result = signal<GeneratedProductMetadata | null>(null);
+
+    readonly canApply = computed<boolean>(() => {
+        const metadata: GeneratedProductMetadata | null = this.result();
+        return metadata !== null && (!this.media() || Boolean(metadata.image_urls?.length));
+    });
 
     ngOnInit(): void {
         void this.loadMetadata();
@@ -31,7 +39,7 @@ export class ProductsMetadataPopupComponent implements OnInit {
 
     apply(): void {
         const result: GeneratedProductMetadata | null = this.result();
-        if (result) this.popupService.resolve(result);
+        if (result && this.canApply()) this.popupService.resolve(result);
     }
 
     removeAttribute(title: string): void {
@@ -57,15 +65,19 @@ export class ProductsMetadataPopupComponent implements OnInit {
 
         this.loading.set(true);
         this.errorMessage.set(null);
+        this.providerResponse.set(null);
         this.result.set(null);
 
         try {
-            this.result.set(await this.openRouter.productMetadata(this.title(), this.destroyRef));
+            this.result.set(await this.openRouter.productMetadata(this.title(), this.destroyRef, this.media()));
         } catch (error: unknown) {
+            if (error instanceof ProductMetadataJobError) {
+                this.providerResponse.set(error.providerResponse ?? null);
+            }
             const message: unknown = error instanceof HttpErrorResponse ? error.error?.message : error instanceof Error ? error.message : null;
             const fallback: string = error instanceof HttpErrorResponse && error.status === 504
                 ? 'Поиск занял слишком много времени. Нажмите «Повторить».'
-                : 'Не удалось заполнить описание товара.';
+                : this.media() ? 'Не удалось найти фото товара.' : 'Не удалось заполнить описание товара.';
             this.errorMessage.set(typeof message === 'string' ? message : fallback);
         } finally {
             this.loading.set(false);

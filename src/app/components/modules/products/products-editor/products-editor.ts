@@ -59,6 +59,7 @@ export class ProductsEditorComponent implements OnInit {
     private readonly priceService = inject(PriceService);
     private readonly storeService = inject(StoreService);
     private readonly popupService = inject(PopupService);
+    readonly searchingMedia = signal<boolean>(false);
     readonly generatingDescription = signal<boolean>(false);
 
     private readonly notificationService = inject(NotificationService);
@@ -227,11 +228,34 @@ export class ProductsEditorComponent implements OnInit {
             this.attributes.set(attributes);
             this.changeTab('description');
             this.notificationService.success('Описание и характеристики добавлены в форму');
-            if (result.image_urls?.length) {
-                await this.addSuggestedPictures(result.image_urls);
-            }
         } finally {
             this.generatingDescription.set(false);
+        }
+    }
+
+    async findMedia(): Promise<void> {
+        const title: string = this.title().trim();
+        if (!title || this.searchingMedia()) return;
+
+        this.searchingMedia.set(true);
+        try {
+            const result: GeneratedProductMetadata | undefined =
+                await this.popupService.open<GeneratedProductMetadata>(
+                    'Поиск фотографий товара',
+                    ProductsMetadataPopupComponent,
+                    { title, media: true },
+                    'with-tabs',
+                );
+            if (!result?.image_urls?.length) return;
+
+            if (this.title().trim() !== title) {
+                this.notificationService.info('Название изменилось. Запустите поиск фото снова.');
+                return;
+            }
+
+            await this.addSuggestedPictures(result.image_urls);
+        } finally {
+            this.searchingMedia.set(false);
         }
     }
 

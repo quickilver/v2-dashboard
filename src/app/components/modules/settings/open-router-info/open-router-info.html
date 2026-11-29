@@ -1,0 +1,52 @@
+<button type="button" class="primary" [disabled]="loading()" (click)="check()">
+    {{ loading() ? 'Проверяем…' : 'Проверка' }}
+</button>
+
+@if (error(); as message) {
+    <p role="alert">{{ message }}</p>
+}
+
+@if (result(); as info) {
+    <dl class="key-details">
+        <div class="detail-row status-row">
+            <dt>Ключ OpenRouter</dt>
+            <dd><span class="key-status">Активен</span></dd>
+        </div>
+
+        <div class="detail-row">
+            <dt>Лимит ключа</dt>
+            <dd>{{ info.limit === null ? 'Без лимита' : (info.limit | currency: 'USD' : 'symbol' : '1.3-3') ?? 'Недоступен' }}</dd>
+        </div>
+
+        <div class="detail-row">
+            <dt>Остаток лимита ключа</dt>
+            <dd>{{ (info.limit_remaining | currency: 'USD' : 'symbol' : '1.3-3') ?? '—' }}</dd>
+        </div>
+
+        <div class="detail-row">
+            <dt>Потрачено по ключу</dt>
+            <dd>{{ info.usage | currency: 'USD' : 'symbol' : '1.3-3' }}</dd>
+        </div>
+
+        @if (info.limit_reset; as reset) {
+            <div class="detail-row">
+                <dt>Сброс лимита</dt>
+                <dd>{{ resetLabels[reset] ?? reset }}</dd>
+            </div>
+        }
+
+        @if (info.expires_at; as expiry) {
+            <div class="detail-row">
+                <dt>Срок действия</dt>
+                <dd>{{ expiry | date: 'dd.MM.yyyy HH:mm' }}</dd>
+            </div>
+        }
+
+        @if (info.account_balance !== null) {
+            <div class="detail-row">
+                <dt>Баланс аккаунта</dt>
+                <dd>{{ info.account_balance | currency: 'USD' : 'symbol' : '1.3-3' }}</dd>
+            </div>
+        }
+    </dl>
+}

@@ -485,8 +485,9 @@ pictures[1][is_main]=0
 | ----- | -------------------------- | --------------------- | -------------------- |
 | POST  | `/open-router/formatting`  | Форматирование текста | `{ "data": string }` |
 | POST  | `/open-router/refactoring` | Рефакторинг текста    | `{ "data": string }` |
-| POST | `/open-router/product-metadata` | Описание и характеристики по названию товара (`title`) | `{ data: { description, attributes, image_urls } }` |
-| POST | `/open-router/product-metadata/jobs` | Запуск фонового поиска по `title` | HTTP 202 и `{ id }` |
+| GET | `/open-router/info` | Проверка настроенного ключа и баланса | `{ data: OpenRouterInfo }` |
+| POST | `/open-router/product-metadata` | Описание и характеристики по названию товара (`title`) | `{ data: { description, attributes } }` |
+| POST | `/open-router/product-metadata/jobs` | Запуск фонового поиска по `title`. При `media: true` ищет только фотографии | HTTP 202 и `{ id }` |
 | POST | `/open-router/product-metadata/photo` | Получить фото по HTTPS-ссылке `url` | Бинарное изображение |
 | GET | `/open-router/product-metadata/jobs/{id}` | Состояние поиска | `{ status: "pending" }`, `{ status: "completed", data }` или `{ status: "failed", message }` |
 
