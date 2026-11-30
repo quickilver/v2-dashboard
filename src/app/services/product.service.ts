@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, map, Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { ProductsIndexResponse } from '../models/responses/products/products-index.response';
 import { ProductsShowResponse } from '../models/responses/products/products-show.response';
@@ -16,6 +16,13 @@ export class ProductService {
     private readonly apiUrl: string = `${environment.apiUrl}/products/`;
 
     constructor(private http: HttpClient) {}
+
+    searchImages(title: string, sku: string): Observable<string[]> {
+        return this.http.post<{ data: { image_urls: string[] } }>(
+            `${this.apiUrl}search-yandex-images`,
+            { title, sku },
+        ).pipe(map((response) => response.data.image_urls));
+    }
 
     async index(params?: ProductIndexParams): Promise<ProductsIndexResponse> {
         let httpParams = new HttpParams();

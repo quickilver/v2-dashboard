@@ -7,6 +7,8 @@ import { SettingsShowResponse } from '../models/responses/settings/settings-show
 import { SettingModel } from '../models/setting.model';
 import { SettingIndexParams } from '../models/params/setting-index.params';
 
+import type { YandexBalance } from '../models/settings/yandex-balance.model';
+
 @Injectable({
     providedIn: 'root',
 })
@@ -14,6 +16,17 @@ export class SettingService {
     private readonly apiUrl: string = `${environment.apiUrl}/settings/`;
 
     constructor(private http: HttpClient) {}
+
+    async getYandexBalance(): Promise<YandexBalance> {
+        const response: { data: YandexBalance } = await firstValueFrom(
+            this.http.get<{ data: YandexBalance }>(`${this.apiUrl}yandex/balance`),
+        );
+        return response.data;
+    }
+
+    async checkProxy(): Promise<{ message: string }> {
+        return firstValueFrom(this.http.get<{ message: string }>(`${this.apiUrl}proxy/check`));
+    }
 
     async index(params?: SettingIndexParams): Promise<SettingsIndexResponse> {
         let httpParams = new HttpParams();

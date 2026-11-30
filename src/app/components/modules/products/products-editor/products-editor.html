@@ -10,6 +10,9 @@
             </div>
             <div [class.is-active]="isActiveTab('description')" (click)="changeTab('description')">
                 Описание
+                @if (hasDescription()) {
+                    <span class="tag" role="img" aria-label="Описание заполнено">✓</span>
+                }
             </div>
             <div [class.is-active]="isActiveTab('categories')" (click)="changeTab('categories')">
                 Категории <span class="tag">{{ categoriesCount() }}</span>
@@ -49,6 +52,16 @@
 
             @if (isActiveTab('description')) {
                 <div class="editor-body editor-body--full">
+                    <div>
+                        <button
+                            type="button"
+                            class="primary"
+                            [disabled]="!title().trim() || generatingDescription() || searchingMedia() || saving()"
+                            (click)="fillDescription()"
+                        >
+                            {{ generatingDescription() ? 'Поиск товара…' : 'Заполнить описание' }}
+                        </button>
+                    </div>
                     <app-wyswig-field
                         label="Описание"
                         placeholder="Введите описание товара"
@@ -112,6 +125,23 @@
 
             @if (isActiveTab('media')) {
                 <div class="editor-body">
+                    <div class="media-search-actions">
+                        <button
+                            type="button"
+                            class="primary"
+                            [disabled]="!title().trim() || searchingMedia() || generatingDescription() || saving()"
+                            (click)="findMedia()"
+                        >
+                            {{ searchingMedia() ? 'Подготавливаем фото…' : 'Найти фотографии' }}
+                        </button>
+                        <button
+                            type="button"
+                            [disabled]="!title().trim() || searchingMedia() || generatingDescription() || saving()"
+                            (click)="findMedia(true)"
+                        >
+                            Найти в Яндекс Картинках
+                        </button>
+                    </div>
                     <app-products-editor-media [(pictures)]="pictures" />
                 </div>
             }
@@ -119,7 +149,7 @@
 
         <div class="editor-actions">
             <button (click)="onCancel()">Отмена</button>
-            <button class="primary" (click)="onSave()" [disabled]="saving()">
+            <button class="primary" (click)="onSave()" [disabled]="saving() || generatingDescription() || searchingMedia()">
                 {{ saving() ? 'Сохранение...' : isEditMode() ? 'Сохранить' : 'Создать' }}
             </button>
         </div>

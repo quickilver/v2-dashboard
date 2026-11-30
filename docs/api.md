@@ -268,6 +268,8 @@ pictures[1][is_main]=0
 
 ---
 
+Поиск фото товара в Яндекс Картинках: `POST /products/search-yandex-images`, тело `{ title, sku? }`, ответ `{ data: { image_urls } }`.
+
 ## Настройки
 
 Базовый путь: `/settings/` — сервис `SettingService`.
@@ -485,6 +487,11 @@ pictures[1][is_main]=0
 | ----- | -------------------------- | --------------------- | -------------------- |
 | POST  | `/open-router/formatting`  | Форматирование текста | `{ "data": string }` |
 | POST  | `/open-router/refactoring` | Рефакторинг текста    | `{ "data": string }` |
+| GET | `/open-router/info` | Проверка настроенного ключа и баланса | `{ data: OpenRouterInfo }` |
+| POST | `/open-router/product-metadata` | Описание и характеристики по названию товара (`title`) | `{ data: { description, attributes } }` |
+| POST | `/open-router/product-metadata/jobs` | Запуск фонового поиска по `title`. При `media: true` ищет только фотографии | HTTP 202 и `{ id }` |
+| POST | `/open-router/product-metadata/photo` | Получить фото по HTTPS-ссылке `url` | Бинарное изображение |
+| GET | `/open-router/product-metadata/jobs/{id}` | Состояние поиска | `{ status: "pending" }`, `{ status: "completed", data }` или `{ status: "failed", message }` |
 
 - **Тело запроса:** `{ "text": "..." }`.
 

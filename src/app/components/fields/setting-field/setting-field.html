@@ -7,9 +7,18 @@
                 (valueChange)="value.set($event)"
             />
         }
+        @case ('password') {
+            <app-input-field
+                type="password"
+                [label]="title()"
+                [placeholder]="'Введите новый пароль'"
+                [value]="textValue()"
+                (valueChange)="value.set($event)"
+            />
+        }
         @case ('checkbox') {
             <app-checkbox-field
-                [label]="''"
+                [label]="title()"
                 [checked]="!!value()"
                 (checkedChange)="value.set($event)"
             />

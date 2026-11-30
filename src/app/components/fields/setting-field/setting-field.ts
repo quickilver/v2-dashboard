@@ -18,7 +18,7 @@ export class SettingFieldComponent implements OnInit {
     private readonly statusService = inject(StatusService);
 
     title = input<string>('');
-    type = input<'text' | 'checkbox' | 'select'>('text');
+    type = input<'text' | 'password' | 'checkbox' | 'select'>('text');
     value = model<string | number | boolean>('');
     alias = input<string>('');
     options = input<SettingOptions | null>(null);

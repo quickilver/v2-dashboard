@@ -1,3 +1,5 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { CurrencyPipe, NgTemplateOutlet } from '@angular/common';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -15,12 +17,14 @@ import { SettingGroupService } from '../../../../services/setting-group.service'
 import { SettingModel } from '../../../../models/setting.model';
 import { SettingGroupModel } from '../../../../models/setting-group.model';
 import { NotificationService } from '../../../../services/notification.service';
+import { OpenRouterInfoComponent } from '../open-router-info/open-router-info';
+import type { YandexBalance } from '../../../../models/settings/yandex-balance.model';
 import type { SettingsGroup } from './settings-group.model';
 
 @Component({
     selector: 'app-settings-listing',
     standalone: true,
-    imports: [SettingFieldComponent],
+    imports: [SettingFieldComponent, OpenRouterInfoComponent, NgTemplateOutlet, CurrencyPipe],
     templateUrl: './settings-listing.html',
     styleUrl: './settings-listing.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -66,6 +70,69 @@ export class SettingsListingComponent implements OnInit {
 
         return result;
     });
+
+    readonly checkingProxy = signal<boolean>(false);
+    readonly proxySettings = computed<SettingModel[]>(() =>
+        this.settings().filter((setting) => setting.alias.startsWith('ai-open-router-proxy-')),
+    );
+    readonly proxyHasDraft = computed<boolean>(() =>
+        this.proxySettings().some((setting) => this.draftValues()[setting.id] !== undefined),
+    );
+
+    readonly openRouterGroupKey = computed<string | undefined>(() =>
+        this.groupedSettings().find((group) =>
+            group.settings.some((setting) => setting.alias === 'ai-open-router-api-key'),
+        )?.key,
+    );
+
+    readonly proxyGroupKey = computed<string | undefined>(() =>
+        this.groupedSettings().find((group) => group.title === 'Proxy')?.key,
+    );
+
+    readonly checkingYandexBalance = signal<boolean>(false);
+    readonly yandexBalance = signal<YandexBalance | null>(null);
+    readonly yandexBalanceError = signal<string | null>(null);
+    readonly yandexGroupKey = computed<string | undefined>(() =>
+        this.groupedSettings().find((group) =>
+            group.settings.some((setting) => setting.alias === 'yandex-billing-account-id'),
+        )?.key,
+    );
+    readonly yandexBillingHasDraft = computed<boolean>(() =>
+        this.settings().some((setting) =>
+            setting.alias.startsWith('yandex-billing-') && this.draftValues()[setting.id] !== undefined,
+        ),
+    );
+
+    async checkYandexBalance(): Promise<void> {
+        if (this.checkingYandexBalance() || this.saving() || this.yandexBillingHasDraft()) return;
+
+        this.checkingYandexBalance.set(true);
+        this.yandexBalance.set(null);
+        this.yandexBalanceError.set(null);
+        try {
+            this.yandexBalance.set(await this.settingService.getYandexBalance());
+        } catch (error: unknown) {
+            const message: unknown = error instanceof HttpErrorResponse ? error.error?.message : null;
+            this.yandexBalanceError.set(typeof message === 'string' ? message : 'Не удалось проверить баланс Яндекса.');
+        } finally {
+            this.checkingYandexBalance.set(false);
+        }
+    }
+
+    async checkProxy(): Promise<void> {
+        if (this.checkingProxy() || this.saving() || this.proxyHasDraft()) return;
+
+        this.checkingProxy.set(true);
+        try {
+            const response: { message: string } = await this.settingService.checkProxy();
+            this.notificationService.success(response.message);
+        } catch (error: unknown) {
+            const message: unknown = error instanceof HttpErrorResponse ? error.error?.message : null;
+            this.notificationService.error(typeof message === 'string' ? message : 'Проверка прокси не удалась');
+        } finally {
+            this.checkingProxy.set(false);
+        }
+    }
 
     ngOnInit(): void {
         this.loadSettings();
@@ -124,7 +191,7 @@ export class SettingsListingComponent implements OnInit {
             this.settings.update((settings) =>
                 settings.map((setting) =>
                     drafts[setting.id] !== undefined
-                        ? { ...setting, value: drafts[setting.id] }
+                        ? { ...setting, value: setting.type === 'password' ? null : drafts[setting.id] }
                         : setting,
                 ),
             );
@@ -184,7 +251,8 @@ export class SettingsListingComponent implements OnInit {
     /**
      * Определяет тип поля для компонента настройки.
      */
-    getFieldType(setting: SettingModel): 'text' | 'checkbox' | 'select' {
+    getFieldType(setting: SettingModel): 'text' | 'password' | 'checkbox' | 'select' {
+        if (setting.type === 'password') return 'password';
         if (setting.type === 'checkbox') return 'checkbox';
         if (setting.type === 'select') return 'select';
 

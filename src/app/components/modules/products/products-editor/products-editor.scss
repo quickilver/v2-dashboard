@@ -48,3 +48,9 @@
         min-height: 500px !important;
     }
 }
+
+.media-search-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
