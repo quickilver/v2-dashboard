@@ -34,6 +34,25 @@
                     @if (group.key === openRouterGroupKey()) {
                         <app-open-router-info />
                     }
+                    @if (group.key === yandexGroupKey()) {
+                        <div>
+                            <button type="button" class="primary"
+                                [disabled]="checkingYandexBalance() || saving() || yandexBillingHasDraft()"
+                                (click)="checkYandexBalance()">
+                                {{ checkingYandexBalance() ? 'Проверяем…' : 'Проверить баланс' }}
+                            </button>
+                        </div>
+                        @if (yandexBillingHasDraft()) {
+                            <small>Сохраните настройки перед проверкой баланса.</small>
+                        } @else if (yandexBalanceError(); as message) {
+                            <div role="alert">{{ message }}</div>
+                        } @else if (yandexBalance(); as result) {
+                            <div role="status">
+                                Баланс платёжного аккаунта
+                                <strong>{{ result.balance | currency: result.currency }}</strong>
+                            </div>
+                        }
+                    }
                     @if (group.key === proxyGroupKey()) {
                         <div>
                             <button type="button" class="primary"

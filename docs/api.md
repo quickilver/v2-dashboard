@@ -268,6 +268,8 @@ pictures[1][is_main]=0
 
 ---
 
+Поиск фото товара в Яндекс Картинках: `POST /products/search-yandex-images`, тело `{ title, sku? }`, ответ `{ data: { image_urls } }`.
+
 ## Настройки
 
 Базовый путь: `/settings/` — сервис `SettingService`.

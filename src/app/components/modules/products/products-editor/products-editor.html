@@ -125,7 +125,7 @@
 
             @if (isActiveTab('media')) {
                 <div class="editor-body">
-                    <div>
+                    <div class="media-search-actions">
                         <button
                             type="button"
                             class="primary"
@@ -133,6 +133,13 @@
                             (click)="findMedia()"
                         >
                             {{ searchingMedia() ? 'Подготавливаем фото…' : 'Найти фотографии' }}
+                        </button>
+                        <button
+                            type="button"
+                            [disabled]="!title().trim() || searchingMedia() || generatingDescription() || saving()"
+                            (click)="findMedia(true)"
+                        >
+                            Найти в Яндекс Картинках
                         </button>
                     </div>
                     <app-products-editor-media [(pictures)]="pictures" />

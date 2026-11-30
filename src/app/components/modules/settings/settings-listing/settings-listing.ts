@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { NgTemplateOutlet } from '@angular/common';
+import { CurrencyPipe, NgTemplateOutlet } from '@angular/common';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -18,12 +18,13 @@ import { SettingModel } from '../../../../models/setting.model';
 import { SettingGroupModel } from '../../../../models/setting-group.model';
 import { NotificationService } from '../../../../services/notification.service';
 import { OpenRouterInfoComponent } from '../open-router-info/open-router-info';
+import type { YandexBalance } from '../../../../models/settings/yandex-balance.model';
 import type { SettingsGroup } from './settings-group.model';
 
 @Component({
     selector: 'app-settings-listing',
     standalone: true,
-    imports: [SettingFieldComponent, OpenRouterInfoComponent, NgTemplateOutlet],
+    imports: [SettingFieldComponent, OpenRouterInfoComponent, NgTemplateOutlet, CurrencyPipe],
     templateUrl: './settings-listing.html',
     styleUrl: './settings-listing.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -87,6 +88,36 @@ export class SettingsListingComponent implements OnInit {
     readonly proxyGroupKey = computed<string | undefined>(() =>
         this.groupedSettings().find((group) => group.title === 'Proxy')?.key,
     );
+
+    readonly checkingYandexBalance = signal<boolean>(false);
+    readonly yandexBalance = signal<YandexBalance | null>(null);
+    readonly yandexBalanceError = signal<string | null>(null);
+    readonly yandexGroupKey = computed<string | undefined>(() =>
+        this.groupedSettings().find((group) =>
+            group.settings.some((setting) => setting.alias === 'yandex-billing-account-id'),
+        )?.key,
+    );
+    readonly yandexBillingHasDraft = computed<boolean>(() =>
+        this.settings().some((setting) =>
+            setting.alias.startsWith('yandex-billing-') && this.draftValues()[setting.id] !== undefined,
+        ),
+    );
+
+    async checkYandexBalance(): Promise<void> {
+        if (this.checkingYandexBalance() || this.saving() || this.yandexBillingHasDraft()) return;
+
+        this.checkingYandexBalance.set(true);
+        this.yandexBalance.set(null);
+        this.yandexBalanceError.set(null);
+        try {
+            this.yandexBalance.set(await this.settingService.getYandexBalance());
+        } catch (error: unknown) {
+            const message: unknown = error instanceof HttpErrorResponse ? error.error?.message : null;
+            this.yandexBalanceError.set(typeof message === 'string' ? message : 'Не удалось проверить баланс Яндекса.');
+        } finally {
+            this.checkingYandexBalance.set(false);
+        }
+    }
 
     async checkProxy(): Promise<void> {
         if (this.checkingProxy() || this.saving() || this.proxyHasDraft()) return;

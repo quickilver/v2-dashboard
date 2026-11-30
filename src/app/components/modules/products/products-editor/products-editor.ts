@@ -233,23 +233,24 @@ export class ProductsEditorComponent implements OnInit {
         }
     }
 
-    async findMedia(): Promise<void> {
+    async findMedia(yandex: boolean = false): Promise<void> {
         const title: string = this.title().trim();
         if (!title || this.searchingMedia()) return;
 
+        const sku: string = this.sku().trim();
         this.searchingMedia.set(true);
         try {
             const result: GeneratedProductMetadata | undefined =
                 await this.popupService.open<GeneratedProductMetadata>(
-                    'Поиск фотографий товара',
+                    yandex ? 'Яндекс Картинки' : 'Поиск фотографий товара',
                     ProductsMetadataPopupComponent,
-                    { title, media: true },
+                    { title, sku, media: true, yandex },
                     'with-tabs',
                 );
             if (!result?.image_urls?.length) return;
 
-            if (this.title().trim() !== title) {
-                this.notificationService.info('Название изменилось. Запустите поиск фото снова.');
+            if (this.title().trim() !== title || (yandex && this.sku().trim() !== sku)) {
+                this.notificationService.info('Данные товара изменились. Запустите поиск фото снова.');
                 return;
             }
 

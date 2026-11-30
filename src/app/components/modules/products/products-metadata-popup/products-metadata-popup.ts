@@ -1,8 +1,11 @@
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { firstValueFrom } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, input, signal } from '@angular/core';
 import { ProductMetadataJobError } from '../../../../models/products/product-metadata-job-error';
 import type { GeneratedProductMetadata } from '../../../../models/products/generated-product-metadata.model';
 import { OpenRouterService } from '../../../../services/open-router.service';
+import { ProductService } from '../../../../services/product.service';
 import { PopupService } from '../../../../services/popup.service';
 import { SkeletonComponent } from '../../../skeleton/skeleton';
 
@@ -17,10 +20,13 @@ import { SkeletonComponent } from '../../../skeleton/skeleton';
 export class ProductsMetadataPopupComponent implements OnInit {
     private readonly destroyRef = inject(DestroyRef);
     private readonly openRouter = inject(OpenRouterService);
+    private readonly productService = inject(ProductService);
     private readonly popupService = inject(PopupService);
 
     readonly title = input.required<string>();
     readonly replaceDescription = input<boolean>(false);
+    readonly yandex = input<boolean>(false);
+    readonly sku = input<string>('');
     readonly media = input<boolean>(false);
     readonly tab = signal<'description' | 'attributes'>('description');
     readonly loading = signal<boolean>(false);
@@ -69,7 +75,15 @@ export class ProductsMetadataPopupComponent implements OnInit {
         this.result.set(null);
 
         try {
-            this.result.set(await this.openRouter.productMetadata(this.title(), this.destroyRef, this.media()));
+            if (this.yandex()) {
+                const photos: string[] | null = await firstValueFrom(
+                    this.productService.searchImages(this.title(), this.sku()).pipe(takeUntilDestroyed(this.destroyRef)),
+                    { defaultValue: null },
+                );
+                if (photos !== null) this.result.set({ description: '', attributes: [], image_urls: photos });
+            } else {
+                this.result.set(await this.openRouter.productMetadata(this.title(), this.destroyRef, this.media()));
+            }
         } catch (error: unknown) {
             if (error instanceof ProductMetadataJobError) {
                 this.providerResponse.set(error.providerResponse ?? null);
