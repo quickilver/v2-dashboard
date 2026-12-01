@@ -43,6 +43,17 @@
                                 [class.active]="activeIndex() === i"
                                 (click)="selectItem(product)"
                             >
+                                <span class="product-thumbnail" aria-hidden="true">
+                                    @if (product.picture?.preview_url || product.picture?.url; as imageUrl) {
+                                        <img
+                                            #thumbnail
+                                            [src]="imageUrl"
+                                            alt=""
+                                            (load)="thumbnail.hidden = false"
+                                            (error)="thumbnail.hidden = true"
+                                        />
+                                    }
+                                </span>
                                 <span class="product-title">{{ product.title }}</span>
                                 <span class="product-sku">{{ product.sku }}</span>
                             </li>

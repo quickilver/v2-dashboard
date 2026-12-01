@@ -12,7 +12,22 @@
         }
     }
 
+    .product-thumbnail {
+        flex: 0 0 32px;
+        height: 32px;
+        overflow: hidden;
+        background-color: #e5e7eb;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+    }
+
     .product-title {
+        flex: 1;
+        min-width: 0;
         font-weight: 500;
         overflow: hidden;
         text-overflow: ellipsis;

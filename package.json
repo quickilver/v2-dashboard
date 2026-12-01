@@ -7,7 +7,7 @@
         "build": "ng build",
         "watch": "ng build --watch --configuration development",
         "test": "ng test",
-        "serve:ssr:v2-dashboard": "node dist/v2-dashboard/server/server.mjs",
+        "serve:ssr:v2-dashboard": "node dist/dashboard/server/server.mjs",
         "refactor": "npx prettier --write \"src/**/*.{ts,scss,html,json,js}\""
     },
     "private": true,
