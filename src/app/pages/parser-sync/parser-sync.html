@@ -1,0 +1,149 @@
+<section class="parser-sync">
+    <div class="page-heading">
+        <h1>Синхронизация парсера</h1>
+        <button
+            type="button"
+            class="save-link"
+            [disabled]="loading() || failed() || savingLink() || synchronizing()"
+            (click)="synchronize()"
+        >
+            {{ synchronizing() ? 'Синхронизация…' : 'Синхронизировать' }}
+        </button>
+    </div>
+    <div class="category-panels">
+        <section class="category-panel" aria-labelledby="avtomaster-categories-heading">
+            <div class="category-panel-heading">
+                <h2 id="avtomaster-categories-heading">Категории «Автомастера»</h2>
+                @if (branchIds().length > 0) {
+                    <button
+                        type="button"
+                        class="toggle-all"
+                        [attr.aria-label]="
+                            allExpanded() ? 'Свернуть все категории' : 'Раскрыть все категории'
+                        "
+                        [title]="
+                            allExpanded() ? 'Свернуть все категории' : 'Раскрыть все категории'
+                        "
+                        (click)="toggleAll()"
+                    >
+                        <app-icon
+                            [name]="allExpanded() ? 'chevron-up' : 'chevron-down'"
+                            [size]="18"
+                            aria-hidden="true"
+                        />
+                    </button>
+                }
+            </div>
+            <div class="category-panel-content">
+                @if (loading()) {
+                    <p role="status">Загрузка категорий…</p>
+                } @else if (failed()) {
+                    <p role="alert">Не удалось загрузить категории.</p>
+                    <button type="button" (click)="load()">Повторить</button>
+                } @else if (children().get(null); as roots) {
+                    <ng-container *ngTemplateOutlet="tree; context: { $implicit: roots }" />
+                } @else {
+                    <p>Категорий пока нет.</p>
+                }
+            </div>
+        </section>
+        @if (selectedCategory(); as category) {
+            <section class="category-panel" aria-labelledby="catalog-categories-heading">
+                <div class="category-panel-heading">
+                    <h2 id="catalog-categories-heading">
+                        Категории каталога для «{{ category.title }}»
+                    </h2>
+                </div>
+                <div class="category-panel-content">
+                    <app-input-field
+                        class="markup-field"
+                        label="Процент наценки"
+                        type="number"
+                        [(value)]="margin"
+                    />
+                    <app-categories-tree
+                        [selectable]="true"
+                        [multiple]="true"
+                        [revealIds]="catalogRevealIds()"
+                        [(value)]="catalogSelection"
+                        [(selectedPaths)]="catalogSelectedPaths"
+                    />
+                </div>
+                <div class="category-actions">
+                    <button
+                        type="button"
+                        class="save-link"
+                        [disabled]="savingLink() || synchronizing() || !hasCatalogSelection()"
+                        (click)="changeLink(false)"
+                    >
+                        Сохранить
+                    </button>
+                    <button
+                        type="button"
+                        class="delete-link"
+                        [disabled]="
+                            savingLink() || synchronizing() || category.category_ids.length === 0
+                        "
+                        (click)="changeLink(true)"
+                    >
+                        Удалить связи
+                    </button>
+                </div>
+            </section>
+        }
+    </div>
+</section>
+
+<ng-template #tree let-nodes>
+    <ul class="tree-list">
+        @for (node of nodes; track node.id) {
+            <li class="tree-item">
+                @let branches = children().get(node.id);
+                <div
+                    class="tree-node"
+                    [class.tree-leaf]="!branches"
+                    [class.is-selected]="selectedCategory()?.id === node.id"
+                >
+                    @if (branches) {
+                        <button
+                            type="button"
+                            class="tree-toggle"
+                            [attr.aria-label]="
+                                (expanded().has(node.id) ? 'Свернуть ' : 'Раскрыть ') + node.title
+                            "
+                            [attr.aria-expanded]="expanded().has(node.id)"
+                            (click)="toggle(node.id)"
+                        >
+                            <app-icon
+                                [name]="expanded().has(node.id) ? 'chevron-down' : 'chevron-right'"
+                                [size]="16"
+                            />
+                        </button>
+                    } @else {
+                        <span class="tree-toggle-placeholder" aria-hidden="true"></span>
+                    }
+                    <button
+                        type="button"
+                        class="tree-label"
+                        [attr.aria-pressed]="selectedCategory()?.id === node.id"
+                        (click)="selectCategory(node)"
+                    >
+                        {{ node.title }}
+                    </button>
+                    @if (node.category_ids.length > 0) {
+                        <span
+                            class="tree-link-status"
+                            role="img"
+                            aria-label="Связана с категорией каталога"
+                            title="Связана с категорией каталога"
+                            >✓</span
+                        >
+                    }
+                </div>
+                @if (branches && expanded().has(node.id)) {
+                    <ng-container *ngTemplateOutlet="tree; context: { $implicit: branches }" />
+                }
+            </li>
+        }
+    </ul>
+</ng-template>

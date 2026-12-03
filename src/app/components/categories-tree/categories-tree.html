@@ -46,6 +46,7 @@
                 <app-categories-tree
                     [parentId]="node.category.id"
                     [ancestors]="node.path"
+                    [revealIds]="revealIds()"
                     [editable]="editable()"
                     [selectable]="selectable()"
                     [multiple]="multiple()"

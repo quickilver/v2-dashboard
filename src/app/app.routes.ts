@@ -55,6 +55,11 @@ export const routes: Routes = [
     { path: 'orders/payments', component: PaymentsListingComponent, title: 'Способы оплаты' },
     { path: 'orders/deliveries', component: DeliveriesListingComponent, title: 'Способы доставки' },
     { path: 'parser', component: ParserPageComponent, title: 'Парсер' },
+    {
+        path: 'parser_sync',
+        loadComponent: () => import('./pages/parser-sync/parser-sync').then((m) => m.ParserSyncPage),
+        title: 'Синхронизация парсера',
+    },
     { path: 'logs', component: LogListingComponent, title: 'Журнал' },
     { path: 'backups', component: BackupListingComponent, title: 'Резервные копии' },
     { path: 'accounts', component: AccountsListingComponent, title: 'Клиенты' },

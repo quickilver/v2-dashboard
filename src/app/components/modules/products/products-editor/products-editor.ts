@@ -76,6 +76,7 @@ export class ProductsEditorComponent implements OnInit {
     sku = model<string>('');
     description = model<string>('');
     categories = model<number | number[] | null>(null);
+    selectedCategoryPaths = signal<number[][]>([]);
 
     prices = signal<PriceModel[]>([]);
     attributes = signal<ProductAttribute[]>([]);
@@ -134,9 +135,13 @@ export class ProductsEditorComponent implements OnInit {
             this.sku.set(this.isEditMode() ? product.sku : '');
             this.description.set(product.description ?? '');
 
-            if (product.categories && product.categories.length > 0) {
-                this.categories.set(product.categories.map((c) => c.id));
-            }
+            this.categories.set(product.categories.map((category) => category.id));
+            this.selectedCategoryPaths.set(
+                product.categories.map((category) => [
+                    ...(category.ancestors ?? []).map((ancestor) => ancestor.id),
+                    category.id,
+                ]),
+            );
 
             const priceAmounts: Record<number, number | undefined> = {};
             for (const price of product.prices) {

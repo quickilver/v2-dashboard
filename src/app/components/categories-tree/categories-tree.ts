@@ -1,12 +1,14 @@
 import {
     ChangeDetectionStrategy,
     Component,
+    effect,
     inject,
     input,
     model,
     signal,
     forwardRef,
     OnInit,
+    untracked,
 } from '@angular/core';
 import { CategoriesService } from '../../services/categories.service';
 import { IconComponent } from '../icon/icon';
@@ -38,12 +40,30 @@ export class CategoriesTreeComponent implements OnInit {
     showDisplay = input<boolean>(false);
     parentId = input<number>(0);
     ancestors = input<number[]>([]);
+    revealIds = input<readonly number[]>([]);
     value = model<number | number[] | null>(null);
     selectedPaths = model<number[][]>([]);
 
     nodes = signal<CategoryTreeNodeModel[]>([]);
     loading = signal(false);
     loaded = signal(false);
+
+    constructor() {
+        effect(() => {
+            const expandedIds: readonly number[] = this.revealIds();
+            if (expandedIds.length) {
+                untracked(() =>
+                    this.nodes.update((nodes) =>
+                        nodes.map((node) =>
+                            expandedIds.includes(node.category.id)
+                                ? { ...node, expanded: true }
+                                : node,
+                        ),
+                    ),
+                );
+            }
+        });
+    }
 
     async ngOnInit(): Promise<void> {
         await this.load();
@@ -58,10 +78,11 @@ export class CategoriesTreeComponent implements OnInit {
                 sort: 'position',
                 direction: 'desc',
             });
+            const expandedIds: readonly number[] = this.revealIds();
             this.nodes.set(
                 response.data.map((category) => ({
                     category,
-                    expanded: false,
+                    expanded: expandedIds.includes(category.id),
                     path: [...this.ancestors(), category.id],
                 })),
             );

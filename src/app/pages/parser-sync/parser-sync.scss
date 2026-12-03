@@ -1,0 +1,170 @@
+@use '../../../styles/variables' as *;
+@use '../../components/categories-tree/categories-tree';
+
+.category-panels {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 16px;
+}
+
+.category-panel {
+    background: #ffffff;
+    box-sizing: border-box;
+    border-radius: 6px;
+    box-shadow: $shadow;
+}
+
+.page-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+
+    h1 {
+        margin: 0;
+    }
+}
+
+.markup-field {
+    display: block;
+    max-width: 180px;
+    margin-bottom: 12px;
+}
+
+.category-panel-heading,
+.category-panel-content,
+.category-actions {
+    padding: 16px 20px;
+}
+
+.category-panel-heading {
+    box-sizing: border-box;
+    min-height: 61px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 1px solid $grey-light-2;
+
+    h2 {
+        margin: 0;
+        font-size: 16px;
+    }
+}
+
+.toggle-all {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: $input-radius;
+    color: $main-font-color;
+    background: $grey-light;
+    cursor: pointer;
+
+    app-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 0;
+    }
+
+    &:hover {
+        background: $grey-light-2;
+    }
+}
+
+.category-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    border-top: 1px solid $grey-light-2;
+}
+
+.save-link,
+.delete-link {
+    padding: 8px 12px;
+    border: 0;
+    border-radius: $input-radius;
+    cursor: pointer;
+    color: #fff;
+
+    &:disabled {
+        cursor: default;
+        opacity: 0.5;
+    }
+}
+
+.save-link {
+    background: $primary-color;
+}
+
+.delete-link {
+    background: $error-color;
+}
+
+.tree-list .tree-list > .tree-item:has(> .tree-leaf)::before {
+    width: 29px;
+}
+
+.tree-list .tree-item {
+    .tree-node {
+        cursor: default;
+
+        &.is-selected {
+            background: $primary-color;
+            position: relative;
+            z-index: 11;
+
+            button {
+                color: #ffffff;
+            }
+
+            .tree-link-status {
+                color: #ffffff;
+            }
+        }
+    }
+
+    .tree-toggle,
+    .tree-label {
+        border: 0;
+        padding: 0;
+        background: transparent;
+        font-family: inherit;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .tree-toggle-placeholder {
+        flex-shrink: 0;
+    }
+
+    .tree-link-status {
+        flex-shrink: 0;
+        margin-inline-end: 4px;
+        color: $success-color;
+        font-weight: 700;
+    }
+
+    .tree-label {
+        min-width: 0;
+        overflow-wrap: anywhere;
+
+        &[aria-pressed='true'] {
+            color: $primary-color;
+        }
+    }
+}
+
+@media (max-width: 720px) {
+    .category-panels {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

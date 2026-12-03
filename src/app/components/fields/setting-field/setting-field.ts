@@ -5,6 +5,8 @@ import { SelectFieldComponent } from '../select-field/select-field';
 import type { SelectOption } from '../../../models/fields/select-option.model';
 import { PriceService } from '../../../services/price.service';
 import { StatusService } from '../../../services/status.service';
+import { StoreService } from '../../../services/store.service';
+import type { StoresIndexResponse } from '../../../models/responses/stores/stores-index.response';
 import type { SettingOptions } from '../../../models/settings/setting-options.model';
 
 @Component({
@@ -16,6 +18,7 @@ import type { SettingOptions } from '../../../models/settings/setting-options.mo
 export class SettingFieldComponent implements OnInit {
     private readonly priceService = inject(PriceService);
     private readonly statusService = inject(StatusService);
+    private readonly storeService: StoreService = inject(StoreService);
 
     title = input<string>('');
     type = input<'text' | 'password' | 'checkbox' | 'select'>('text');
@@ -69,8 +72,20 @@ export class SettingFieldComponent implements OnInit {
                 return this.loadPriceOptions();
             case 'statuses':
                 return this.loadStatusOptions();
+            case 'stores':
+                return this.loadStoreOptions();
             default:
                 return [];
+        }
+    }
+
+    private async loadStoreOptions(): Promise<SelectOption[]> {
+        try {
+            const response: StoresIndexResponse = await this.storeService.index({ per_page: 100 });
+
+            return response.data.map((store) => ({ label: store.title, value: store.id }));
+        } catch {
+            return [];
         }
     }
 
