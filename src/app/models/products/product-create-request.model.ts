@@ -6,6 +6,7 @@ export interface ProductCreateRequest {
     title: string;
     sku: string;
     description?: string | null;
+    tag_ids?: number[];
     categories: number[];
     attribute_values: ProductAttributeValueRequest[];
     prices: ProductPriceRequest[];
