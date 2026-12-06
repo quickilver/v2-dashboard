@@ -11,6 +11,8 @@ import { InputFieldComponent } from '../../../fields/input-field/input-field';
 import { CategoriesTreeComponent } from '../../../categories-tree/categories-tree';
 import { IconComponent } from '../../../icon/icon';
 import { StoreService } from '../../../../services/store.service';
+import { TagService } from '../../../../services/tag.service';
+import type { ProductTag } from '../../../../models/products/product-tag.model';
 import { PriceService } from '../../../../services/price.service';
 import { NotificationService } from '../../../../services/notification.service';
 import { StoreModel } from '../../../../models/store.model';
@@ -35,6 +37,7 @@ import { ProductsFiltersAttributesComponent } from '../products-filters-attribut
 })
 export class ProductsFiltersComponent implements OnInit {
     private readonly storeService = inject(StoreService);
+    private readonly tagService = inject(TagService);
     private readonly priceService = inject(PriceService);
     private readonly notificationService = inject(NotificationService);
 
@@ -42,20 +45,24 @@ export class ProductsFiltersComponent implements OnInit {
         query: '',
         categories: [],
         stores: [],
+        tags: [],
         prices: [],
         attributes: [],
     });
 
+    tags = signal<ProductTag[]>([]);
     stores = signal<StoreModel[]>([]);
     prices = signal<PriceModel[]>([]);
 
     categoriesCount = computed<number>(() => this.filters().categories.length);
+    tagsCount = computed<number>(() => this.filters().tags.length);
     storesCount = computed<number>(() => this.filters().stores.length);
     pricesCount = computed<number>(() => this.filters().prices.length);
 
     expandedGroups = signal<Record<string, boolean>>({
         categories: true,
         stores: false,
+        tags: false,
         prices: false,
     });
 
@@ -73,6 +80,7 @@ export class ProductsFiltersComponent implements OnInit {
     ngOnInit(): void {
         this.loadStores();
         this.loadPrices();
+        this.loadTags();
     }
 
     private async loadStores(): Promise<void> {
@@ -81,6 +89,14 @@ export class ProductsFiltersComponent implements OnInit {
             this.stores.set(response.data);
         } catch {
             this.notificationService.error('Не удалось загрузить склады');
+        }
+    }
+
+    private async loadTags(): Promise<void> {
+        try {
+            this.tags.set(await this.tagService.listAll());
+        } catch {
+            this.notificationService.error('Не удалось загрузить теги');
         }
     }
 
@@ -99,6 +115,12 @@ export class ProductsFiltersComponent implements OnInit {
 
     onCategoriesChange(value: number | number[] | null): void {
         this.update({ categories: this.toIds(value) });
+    }
+
+    onTagToggle(tagId: number, event: Event): void {
+        const checked: boolean = (event.target as HTMLInputElement).checked;
+        const selected: number[] = this.filters().tags;
+        this.update({ tags: checked ? [...selected, tagId] : selected.filter((id) => id !== tagId) });
     }
 
     onStoreToggle(storeId: number, event: Event): void {
@@ -144,7 +166,7 @@ export class ProductsFiltersComponent implements OnInit {
     }
 
     reset(): void {
-        this.update({ query: '', categories: [], stores: [], prices: [], attributes: [] });
+        this.update({ query: '', categories: [], stores: [], tags: [], prices: [], attributes: [] });
     }
 
     private update(partial: Partial<ProductFilters>): void {

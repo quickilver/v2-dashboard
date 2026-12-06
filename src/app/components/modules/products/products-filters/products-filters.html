@@ -46,7 +46,7 @@
             </span>
         </div>
         @if (isExpanded('stores')) {
-            <div class="filters-group-content filters-stores">
+            <div class="filters-group-content filters-options">
                 @for (store of stores(); track store.id) {
                     <label class="filters-option">
                         <input
@@ -104,6 +104,36 @@
                     </div>
                 } @empty {
                     <div class="filters-empty">Нет типов цен</div>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="filters-group">
+        <div class="filters-group-title" (click)="toggleGroup('tags')">
+            <span>
+                Теги
+                @if (tagsCount()) {
+                    <span class="filters-count">{{ tagsCount() }}</span>
+                }
+            </span>
+            <span class="filters-group-arrow" [class.is-open]="isExpanded('tags')">
+                <app-icon name="chevron-down" [size]="16" />
+            </span>
+        </div>
+        @if (isExpanded('tags')) {
+            <div class="filters-group-content filters-options">
+                @for (tag of tags(); track tag.id) {
+                    <label class="filters-option">
+                        <input
+                            type="checkbox"
+                            [checked]="filters().tags.includes(tag.id)"
+                            (change)="onTagToggle(tag.id, $event)"
+                        />
+                        <span>{{ tag.title }}</span>
+                    </label>
+                } @empty {
+                    <div class="filters-empty">Нет тегов</div>
                 }
             </div>
         }

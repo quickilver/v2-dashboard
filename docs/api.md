@@ -203,8 +203,8 @@
 | POST  | `/products/`     | Создать товар  | `ProductsStoreResponse` |
 | PUT   | `/products/{id}` | Обновить товар | `ProductsStoreResponse` |
 
-- **Query (index):** `page`, `per_page`, `query`, `sort`, `direction`, `categories`, `stores`, `attributes`, `prices`.
-    - `categories`, `stores` — списки ID через запятую.
+- **Query (index):** `page`, `per_page`, `query`, `sort`, `direction`, `categories`, `stores`, `tags`, `attributes`, `prices`.
+    - `categories`, `stores`, `tags` — списки ID через запятую. Фильтр по тегам включает товары хотя бы с одним из выбранных тегов.
     - `attributes[0][id]=1&attributes[0][values][0]=5&attributes[0][values][1]=6` — характеристика и массив ID выбранных значений (если `values` не передан — фильтр по наличию характеристики).
     - `prices[0][id]=1&prices[0][min]=100&prices[0][max]=500` — диапазон суммы по типу цены.
 - **POST/PUT body:**

@@ -66,6 +66,7 @@ export class ProductsListingComponent implements OnInit {
         query: '',
         categories: [],
         stores: [],
+        tags: [],
         prices: [],
         attributes: [],
     });
@@ -85,6 +86,7 @@ export class ProductsListingComponent implements OnInit {
                 direction: this.currentDirection,
                 categories: this.filters().categories,
                 stores: this.filters().stores,
+                tags: this.filters().tags,
                 prices: this.filters().prices,
                 attributes: this.filters().attributes,
             };

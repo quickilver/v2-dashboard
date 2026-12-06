@@ -5,6 +5,7 @@ export interface ProductFilters {
     query: string;
     categories: number[];
     stores: number[];
+    tags: number[];
     prices: ProductPriceFilter[];
     attributes: ProductAttributeFilter[];
 }

@@ -67,6 +67,7 @@ src/app/components/modules/products/
     - поиск по названию/артикулу/описанию (`app-input-field`);
     - категории (`app-categories-tree`, `selectable`, `multiple`);
     - склады (чекбоксы, список из `StoreService.index({ per_page: 100 })`);
+    - теги (чекбоксы, список из `TagService.listAll()`);
     - цены (диапазон «от — до» по каждому типу цены, список из `PriceService.index({ per_page: 100 })`);
     - характеристики (`app-products-filters-attributes`).
 
@@ -149,7 +150,7 @@ interface ProductFilters {
 | `create` | POST | `/products/`     |
 | `update` | PUT  | `/products/{id}` |
 
-- **Query (index):** `page`, `per_page`, `query`, `sort`, `direction`, `categories` (CSV), `stores` (CSV), `prices[i][id|min|max]`, `attributes[i][id]`, `attributes[i][values][j]`.
+- **Query (index):** `page`, `per_page`, `query`, `sort`, `direction`, `categories` (CSV), `stores` (CSV), `tags` (CSV), `prices[i][id|min|max]`, `attributes[i][id]`, `attributes[i][values][j]`.
 - `ProductIndexParams` объявлен прямо в файле сервиса (не в `models/params/`).
 - Метода `delete` в сервисе нет.
 
