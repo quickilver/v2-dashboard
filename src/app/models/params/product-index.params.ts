@@ -9,6 +9,7 @@ export interface ProductIndexParams {
     direction?: 'asc' | 'desc';
     categories?: number[];
     stores?: number[];
+    tags?: number[];
     prices?: ProductPriceFilter[];
     attributes?: ProductAttributeFilter[];
 }

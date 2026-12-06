@@ -1,3 +1,4 @@
+import type { ProductTag } from './product-tag.model';
 import { Category } from '../category.model';
 import { ProductAttribute } from './product-attribute.model';
 import { ProductPrice } from './product-price.model';
@@ -11,6 +12,7 @@ export interface ProductFull {
     sku: string;
     description: string;
     display: boolean;
+    tags?: ProductTag[];
     categories: Category[];
     attribute: ProductAttribute[];
     prices: ProductPrice[];

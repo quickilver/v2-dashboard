@@ -36,6 +36,7 @@ export class ProductService {
                 httpParams = httpParams.set('categories', params.categories.join(','));
             if (params.stores?.length)
                 httpParams = httpParams.set('stores', params.stores.join(','));
+            if (params.tags?.length) httpParams = httpParams.set('tags', params.tags.join(','));
             params.attributes?.forEach((attribute, index) => {
                 httpParams = httpParams.set(`attributes[${index}][id]`, attribute.id);
                 attribute.values.forEach((valueId, valueIndex) => {

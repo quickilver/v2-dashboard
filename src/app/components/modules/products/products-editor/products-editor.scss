@@ -54,3 +54,35 @@
     flex-wrap: wrap;
     gap: 8px;
 }
+
+.product-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        max-width: 100%;
+        padding: 4px 8px;
+        border: 1px solid $input-border-color;
+        border-radius: 6px;
+        overflow-wrap: anywhere;
+        white-space: normal;
+
+        &[aria-pressed='true'] {
+            background: $primary-light-color;
+            border-color: $primary-color;
+            color: $primary-dark-color;
+        }
+    }
+}

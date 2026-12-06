@@ -1,0 +1,45 @@
+<div class="field-container">
+    @if (label()) {
+        <label class="label-field">{{ label() }}</label>
+    }
+
+    <div class="autocomplete-wrapper">
+        <input
+            type="text"
+            class="input-field"
+            [placeholder]="placeholder()"
+            [value]="search()"
+            (input)="onInput($event)"
+            (keydown)="onKeydown($event)"
+            (focus)="isOpen.set(search().length > 0)"
+            [disabled]="disabled()"
+            maxlength="255"
+            aria-label="Поиск и добавление тегов"
+            autocomplete="off"
+        />
+
+        @if (isOpen()) {
+            @if (loading()) {
+                <ul class="autocomplete-menu">
+                    <li class="autocomplete-item autocomplete-item--info">{{ loadingText() }}</li>
+                </ul>
+            } @else if (filteredItems().length > 0) {
+                <ul class="autocomplete-menu">
+                    @for (tag of filteredItems(); track tag.id; let i = $index) {
+                        <li
+                            class="autocomplete-item"
+                            [class.active]="activeIndex() === i"
+                            (click)="selectItem(tag)"
+                        >
+                            {{ tag.title }}
+                        </li>
+                    }
+                </ul>
+            } @else {
+                <ul class="autocomplete-menu">
+                    <li class="autocomplete-item autocomplete-item--info">{{ emptyText() }}</li>
+                </ul>
+            }
+        }
+    </div>
+</div>
