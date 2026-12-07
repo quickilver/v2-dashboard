@@ -1,5 +1,8 @@
+import type { TagModel } from './tag.model';
+
 export interface AccountModel {
     id: number;
+    tags?: TagModel[];
     guid: string | null;
     phone: number | null;
     email: string | null;

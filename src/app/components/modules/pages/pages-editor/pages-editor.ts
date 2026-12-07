@@ -1,3 +1,5 @@
+import type { TagModel } from '../../../../models/tag.model';
+import { TagsFieldComponent } from '../../../fields/tags-field/tags-field';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -19,7 +21,7 @@ import { SkeletonComponent } from '../../../skeleton/skeleton';
 @Component({
     selector: 'app-pages-editor',
     standalone: true,
-    imports: [InputFieldComponent, CheckboxFieldComponent, WyswigFieldComponent, SkeletonComponent],
+    imports: [InputFieldComponent, CheckboxFieldComponent, WyswigFieldComponent, SkeletonComponent, TagsFieldComponent],
     templateUrl: './pages-editor.html',
     styleUrl: './pages-editor.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,6 +30,9 @@ export class PagesEditorComponent implements OnInit {
     private readonly pageService = inject(PageService);
     private readonly popupService = inject(PopupService);
     private readonly notificationService = inject(NotificationService);
+
+    readonly tags = signal<TagModel[]>([]);
+    readonly savingTag = signal<boolean>(false);
 
     id = input<number | null>(null);
     duplicateFromId = input<number | null>(null);
@@ -40,6 +45,7 @@ export class PagesEditorComponent implements OnInit {
     title = model<string>('');
     alias = model<string>('');
     h1 = model<string>('');
+    position = model<number>(0);
     display = model<boolean>(false);
 
     seoTitle = model<string>('');
@@ -62,8 +68,10 @@ export class PagesEditorComponent implements OnInit {
             const response = await this.pageService.show(id);
             const page = response.data;
             this.title.set(page.title);
+            this.tags.set(page.tags ?? []);
             this.alias.set(this.isEditMode() ? page.alias : '');
             this.h1.set(page.h1 ?? '');
+            this.position.set(page.position ?? 0);
             this.display.set(page.display);
             this.seoTitle.set(page.seo_title ?? '');
             this.seoDescription.set(page.seo_description ?? '');
@@ -77,13 +85,17 @@ export class PagesEditorComponent implements OnInit {
     }
 
     async onSave(): Promise<void> {
+        if (this.saving() || this.savingTag()) return;
+
         this.saving.set(true);
 
         try {
-            const data: Partial<PageModel> = {
+            const data: Partial<PageModel> & { tag_ids: number[] } = {
+                tag_ids: this.tags().map((tag) => tag.id),
                 title: this.title().trim(),
                 alias: this.alias().trim(),
                 h1: this.h1().trim() || null,
+                position: this.position(),
                 display: this.display(),
                 seo_title: this.seoTitle().trim() || null,
                 seo_description: this.seoDescription().trim() || null,

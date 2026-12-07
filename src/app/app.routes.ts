@@ -14,6 +14,7 @@ import { CategoriesListingComponent } from './components/modules/categories/cate
 import { AttributesListingComponent } from './components/modules/attributes/attributes-listing/attributes-listing';
 import { UsersListingComponent } from './components/modules/users/users-listing/users-listing';
 import { SettingsListingComponent } from './components/modules/settings/settings-listing/settings-listing';
+import { SlidesListingComponent } from './components/modules/slides/slides-listing/slides-listing';
 import { PagesListingComponent } from './components/modules/pages/pages-listing/pages-listing';
 import { LogListingComponent } from './components/modules/logs/log-listing/log-listing';
 import { PaymentsListingComponent } from './components/modules/payments/payments-listing/payments-listing';
@@ -50,6 +51,7 @@ export const routes: Routes = [
     { path: 'settings', component: SettingsListingComponent, title: 'Настройки' },
     { path: 'suppliers', component: SuppliersListingComponent, title: 'Контрагенты' },
     { path: 'content/pages', component: PagesListingComponent, title: 'Страницы' },
+    { path: 'content/slides', component: SlidesListingComponent, title: 'Слайды' },
     { path: 'orders/statuses', component: StatusesListingComponent, title: 'Статусы' },
     { path: 'orders/payments', component: PaymentsListingComponent, title: 'Способы оплаты' },
     { path: 'orders/deliveries', component: DeliveriesListingComponent, title: 'Способы доставки' },

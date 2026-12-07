@@ -120,47 +120,14 @@
                 </div>
             }
 
-            @if (isActiveTab('tags')) {
-                <div class="editor-body">
-                    <app-autocomplete-tags-field
-                        label="Теги товара"
-                        placeholder="Найти тег или ввести новый и нажать Enter"
-                        [disabled]="savingTag() || saving()"
-                        [selectedTags]="tags()"
-                        (selected)="addTag($event)"
-                        (submitted)="createTag($event)"
-                    />
-                    @if (loadingTags()) {
-                        <p role="status">Загружаем теги…</p>
-                    } @else if (tagListError()) {
-                        <div>
-                            <span role="alert">Не удалось загрузить список тегов.</span>
-                            <button type="button" (click)="loadTags()">Повторить</button>
-                        </div>
-                    } @else if (!availableTags().length) {
-                        <p>Пока нет тегов.</p>
-                    }
-                    @if (availableTags().length) {
-                        <ul class="product-tags" aria-label="Все теги">
-                            @for (tag of availableTags(); track tag.id) {
-                                <li>
-                                    <button
-                                        type="button"
-                                        [attr.aria-pressed]="selectedTagIds().has(tag.id)"
-                                        [disabled]="saving() || savingTag()"
-                                        (click)="toggleTag(tag)"
-                                    >
-                                        @if (selectedTagIds().has(tag.id)) {
-                                            <span aria-hidden="true">✓</span>
-                                        }
-                                        {{ tag.title }}
-                                    </button>
-                                </li>
-                            }
-                        </ul>
-                    }
-                </div>
-            }
+            <div class="editor-body" [style.display]="isActiveTab('tags') ? null : 'none'">
+                <app-tags-field modelType="product"
+                    [active]="isActiveTab('tags')"
+                    [disabled]="saving()"
+                    [(tags)]="tags"
+                    [(savingTag)]="savingTag"
+                />
+            </div>
 
             @if (isActiveTab('attributes')) {
                 <div class="editor-body">

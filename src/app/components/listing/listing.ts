@@ -61,9 +61,11 @@ export class ListingComponent {
     searchable = input<boolean>(true);
     searchPlaceholder = input<string>('Поиск');
     sortable = input<boolean>(true);
+    initialSort = input<SortState | null>(null);
     title = input<string>('');
     actionsColumn = input<boolean>(false);
     duplicable = input<boolean>(false);
+    cellTemplates = input<Partial<Record<string, TemplateRef<{ $implicit: unknown }>>>>({});
     rowActionsTemplate = input<TemplateRef<{ $implicit: unknown }> | null>(null);
 
     sortChange = output<SortState>();
@@ -78,7 +80,8 @@ export class ListingComponent {
     createClick = output();
 
     searchQuery = signal<string | number>('');
-    sortState = signal<SortState | null>(null);
+    private readonly selectedSort = signal<SortState | null>(null);
+    sortState = computed<SortState | null>(() => this.selectedSort() ?? this.initialSort());
 
     visibleColumnKeys = signal<string[]>([]);
 
@@ -179,7 +182,7 @@ export class ListingComponent {
         }
 
         const newState: SortState = { key: column.key, direction: newDirection };
-        this.sortState.set(newState);
+        this.selectedSort.set(newState);
         this.sortChange.emit(newState);
     }
 

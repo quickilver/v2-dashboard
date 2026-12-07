@@ -3,3 +3,13 @@
 :host {
     display: block;
 }
+
+.page-position {
+    width: 7rem;
+    max-width: 100%;
+    padding: 4px 8px;
+    border: 1px solid $grey-light-2;
+    border-radius: $input-radius;
+    background: $input-background-color;
+    color: $main-font-color;
+}
