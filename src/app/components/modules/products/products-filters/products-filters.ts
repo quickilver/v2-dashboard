@@ -12,7 +12,7 @@ import { CategoriesTreeComponent } from '../../../categories-tree/categories-tre
 import { IconComponent } from '../../../icon/icon';
 import { StoreService } from '../../../../services/store.service';
 import { TagService } from '../../../../services/tag.service';
-import type { ProductTag } from '../../../../models/products/product-tag.model';
+import type { TagModel } from '../../../../models/tag.model';
 import { PriceService } from '../../../../services/price.service';
 import { NotificationService } from '../../../../services/notification.service';
 import { StoreModel } from '../../../../models/store.model';
@@ -50,7 +50,7 @@ export class ProductsFiltersComponent implements OnInit {
         attributes: [],
     });
 
-    tags = signal<ProductTag[]>([]);
+    tags = signal<TagModel[]>([]);
     stores = signal<StoreModel[]>([]);
     prices = signal<PriceModel[]>([]);
 

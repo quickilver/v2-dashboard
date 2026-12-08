@@ -15,12 +15,14 @@ import { AccountService } from '../../../../services/account.service';
 import { PopupService } from '../../../../services/popup.service';
 import { NotificationService } from '../../../../services/notification.service';
 import { AccountModel } from '../../../../models/account.model';
+import type { TagModel } from '../../../../models/tag.model';
+import { TagsFieldComponent } from '../../../fields/tags-field/tags-field';
 import { PhoneHelper } from '../../../../helpers/phone.helper';
 
 @Component({
     selector: 'app-accounts-editor',
     standalone: true,
-    imports: [InputFieldComponent, CheckboxFieldComponent, SkeletonComponent],
+    imports: [InputFieldComponent, CheckboxFieldComponent, SkeletonComponent, TagsFieldComponent],
     templateUrl: './accounts-editor.html',
     styleUrl: './accounts-editor.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -46,6 +48,8 @@ export class AccountsEditorComponent implements OnInit {
     password = model<string>('');
     isBlocked = model<boolean>(false);
 
+    readonly tags = signal<TagModel[]>([]);
+    readonly savingTag = signal<boolean>(false);
     orders = signal<unknown[]>([]);
 
     ordersCount = computed<number>(() => this.orders().length);
@@ -66,6 +70,7 @@ export class AccountsEditorComponent implements OnInit {
             const account: AccountModel = response.data;
 
             this.firstName.set(account.first_name);
+            this.tags.set(account.tags ?? []);
             this.lastName.set(account.last_name ?? '');
             this.middleName.set(account.middle_name ?? '');
             this.phone.set(PhoneHelper.format(account.phone ?? ''));
@@ -79,10 +84,13 @@ export class AccountsEditorComponent implements OnInit {
     }
 
     async onSave(): Promise<void> {
+        if (this.saving() || this.savingTag()) return;
+
         this.saving.set(true);
 
         try {
             const data = {
+                tag_ids: this.tags().map((tag) => tag.id),
                 first_name: this.firstName().trim(),
                 last_name: this.lastName().trim() || null,
                 middle_name: this.middleName().trim() || null,
@@ -92,7 +100,7 @@ export class AccountsEditorComponent implements OnInit {
             };
 
             if (this.isEditMode()) {
-                const payload: Partial<AccountModel> & { password?: string } = { ...data };
+                const payload: typeof data & { password?: string } = { ...data };
 
                 if (this.password().trim()) {
                     payload.password = this.password().trim();

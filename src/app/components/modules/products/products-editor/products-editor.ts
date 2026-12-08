@@ -1,6 +1,5 @@
-import type { ProductTag } from '../../../../models/products/product-tag.model';
-import { TagService } from '../../../../services/tag.service';
-import { AutocompleteTagsFieldComponent } from '../../../fields/autocomplete-tags-field/autocomplete-tags-field';
+import type { TagModel } from '../../../../models/tag.model';
+import { TagsFieldComponent } from '../../../fields/tags-field/tags-field';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -43,7 +42,7 @@ import { SkeletonComponent } from '../../../skeleton/skeleton';
     standalone: true,
     imports: [
         FormsModule,
-        AutocompleteTagsFieldComponent,
+        TagsFieldComponent,
         InputFieldComponent,
         CounterFieldComponent,
         WyswigFieldComponent,
@@ -59,19 +58,7 @@ import { SkeletonComponent } from '../../../skeleton/skeleton';
 export class ProductsEditorComponent implements OnInit {
     private readonly destroyRef = inject(DestroyRef);
     private readonly openRouter = inject(OpenRouterService);
-    private readonly tagService = inject(TagService);
-    readonly tags = signal<ProductTag[]>([]);
-    private readonly catalogTags = signal<ProductTag[]>([]);
-    private readonly tagListLoaded = signal<boolean>(false);
-    readonly loadingTags = signal<boolean>(false);
-    readonly tagListError = signal<boolean>(false);
-    readonly selectedTagIds = computed<Set<number>>(() => new Set(this.tags().map((tag) => tag.id)));
-    readonly availableTags = computed<ProductTag[]>(() => {
-        const tags: Map<number, ProductTag> = new Map(
-            [...this.catalogTags(), ...this.tags()].map((tag) => [tag.id, tag]),
-        );
-        return [...tags.values()].sort((first, second) => first.title.localeCompare(second.title, 'ru'));
-    });
+    readonly tags = signal<TagModel[]>([]);
     readonly savingTag = signal<boolean>(false);
 
     private readonly productService = inject(ProductService);
@@ -338,53 +325,6 @@ export class ProductsEditorComponent implements OnInit {
         }
     }
 
-    async loadTags(): Promise<void> {
-        if (this.loadingTags() || this.tagListLoaded()) return;
-
-        this.loadingTags.set(true);
-        this.tagListError.set(false);
-        try {
-            const tags: ProductTag[] = await this.tagService.listAll();
-            this.catalogTags.update((current) => [...tags, ...current]);
-            this.tagListLoaded.set(true);
-        } catch {
-            this.tagListError.set(true);
-        } finally {
-            this.loadingTags.set(false);
-        }
-    }
-
-    toggleTag(tag: ProductTag): void {
-        if (this.selectedTagIds().has(tag.id)) {
-            this.removeTag(tag.id);
-        } else {
-            this.addTag(tag);
-        }
-    }
-
-    addTag(tag: ProductTag): void {
-        this.tags.update((tags) => tags.some((item) => item.id === tag.id) ? tags : [...tags, tag]);
-    }
-
-    removeTag(id: number): void {
-        this.tags.update((tags) => tags.filter((tag) => tag.id !== id));
-    }
-
-    async createTag(title: string): Promise<void> {
-        if (this.savingTag() || this.saving()) return;
-
-        this.savingTag.set(true);
-        try {
-            const tag: ProductTag = await this.tagService.create(title);
-            this.catalogTags.update((tags) => [...tags.filter((item) => item.id !== tag.id), tag]);
-            this.addTag(tag);
-        } catch {
-            this.notificationService.error('Не удалось добавить тег');
-        } finally {
-            this.savingTag.set(false);
-        }
-    }
-
     async onSave(): Promise<void> {
         if (this.saving() || this.savingTag()) return;
 
@@ -512,7 +452,6 @@ export class ProductsEditorComponent implements OnInit {
 
     changeTab(tab: string): void {
         this.tab.set(tab);
-        if (tab === 'tags') void this.loadTags();
     }
 
     onPriceAmountChange(priceId: number, event: Event): void {

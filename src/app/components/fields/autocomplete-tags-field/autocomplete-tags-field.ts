@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, Signal, computed, inject, input, output } from '@angular/core';
-import type { ProductTag } from '../../../models/products/product-tag.model';
+import type { TagModelType } from '../../../models/tag-model-type.model';
+import type { TagModel } from '../../../models/tag.model';
 import { TagService } from '../../../services/tag.service';
 import { AutocompleteBaseComponent } from '../autocomplete-field/autocomplete-field';
 
@@ -9,25 +10,26 @@ import { AutocompleteBaseComponent } from '../autocomplete-field/autocomplete-fi
     templateUrl: './autocomplete-tags-field.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AutocompleteTagsFieldComponent extends AutocompleteBaseComponent<ProductTag> {
+export class AutocompleteTagsFieldComponent extends AutocompleteBaseComponent<TagModel> {
     private readonly tagService = inject(TagService);
-    readonly selectedTags = input<ProductTag[]>([]);
+    readonly modelType = input.required<TagModelType>();
+    readonly selectedTags = input<TagModel[]>([]);
     readonly disabled = input<boolean>(false);
-    readonly selected = output<ProductTag>();
+    readonly selected = output<TagModel>();
     readonly submitted = output<string>();
     protected override readonly debounceMs: number = 250;
 
-    readonly filteredItems: Signal<ProductTag[]> = computed(() => {
+    readonly filteredItems: Signal<TagModel[]> = computed(() => {
         const query: string = this.search().trim().toLowerCase();
         const selectedIds: Set<number> = new Set(this.selectedTags().map((tag) => tag.id));
         return this.items().filter((tag) => query && tag.title.toLowerCase().includes(query) && !selectedIds.has(tag.id));
     });
 
-    protected fetchItems(query: string): Promise<ProductTag[]> {
-        return this.tagService.search(query.trim());
+    protected fetchItems(query: string): Promise<TagModel[]> {
+        return this.tagService.search(query.trim(), this.modelType());
     }
 
-    selectItem(tag: ProductTag): void {
+    selectItem(tag: TagModel): void {
         if (this.disabled()) return;
 
         this.selected.emit(tag);
@@ -40,7 +42,7 @@ export class AutocompleteTagsFieldComponent extends AutocompleteBaseComponent<Pr
         if (event.key === 'Enter') {
             event.preventDefault();
             const title: string = this.search().trim().replace(/\s+/g, ' ');
-            const active: ProductTag | undefined = this.isOpen() ? this.filteredItems()[this.activeIndex()] : undefined;
+            const active: TagModel | undefined = this.isOpen() ? this.filteredItems()[this.activeIndex()] : undefined;
             if (active) {
                 this.selectItem(active);
             } else if (title && !this.selectedTags().some((tag) => tag.title.toLowerCase() === title.toLowerCase())) {

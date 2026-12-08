@@ -79,7 +79,14 @@
                         @for (row of data(); track trackByFn($index, row)) {
                             <tr (click)="onRowClick(row)" class="data-row">
                                 @for (col of displayColumns(); track trackByColumn($index, col)) {
-                                    @if (col.type === 'boolean') {
+                                    @if (cellTemplates()[col.key]; as template) {
+                                        <td (click)="$event.stopPropagation()">
+                                            <ng-container
+                                                [ngTemplateOutlet]="template"
+                                                [ngTemplateOutletContext]="{ $implicit: row }"
+                                            />
+                                        </td>
+                                    } @else if (col.type === 'boolean') {
                                         <td>
                                             {{
                                                 row[col.key]

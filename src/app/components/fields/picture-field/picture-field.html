@@ -1,0 +1,68 @@
+<div class="field-container" (dragover)="$event.preventDefault()" (drop)="onDrop($event)">
+    <span class="label-field">{{ label() }}</span>
+
+    <input
+        #fileInput
+        type="file"
+        accept=".jpg,.jpeg,.png,.gif,.webp,.bmp"
+        hidden
+        [disabled]="disabled()"
+        (change)="onFileChange(fileInput)"
+    />
+    @if (!preview() || previewError()) {
+        <button
+            type="button"
+            class="picture-dropzone"
+            [disabled]="disabled()"
+            (click)="fileInput.click()"
+        >
+            <span>Перетащите изображение сюда или нажмите для выбора</span>
+            <span class="picture-dropzone-hint">JPEG, PNG, GIF, WEBP, BMP</span>
+        </button>
+    }
+
+    @if (preview() || previewError() || value()) {
+        <div class="picture-preview">
+            @if (previewError()) {
+                <p role="status">
+                    @if (value()) {
+                        Не удалось открыть выбранное фото. Попробуйте выбрать JPEG, PNG, GIF, WEBP
+                        или BMP.
+                    } @else {
+                        Не удалось загрузить сохранённое фото.
+                    }
+                </p>
+            } @else if (preview()) {
+                <button
+                    class="picture-replace"
+                    type="button"
+                    title="Заменить фото"
+                    aria-label="Заменить фото"
+                    [disabled]="disabled()"
+                    (click)="fileInput.click()"
+                >
+                    <img
+                        #previewImage
+                        [src]="preview()"
+                        [alt]="label()"
+                        (error)="onPreviewError(previewImage.getAttribute('src') ?? '')"
+                    />
+                </button>
+            } @else {
+                <p role="status">Загрузка превью…</p>
+            }
+            @if (value()) {
+                <button
+                    type="button"
+                    class="remove-icon picture-clear"
+                    title="Отменить выбор фото"
+                    aria-label="Отменить выбор фото"
+                    [disabled]="disabled()"
+                    (click)="value.set(null)"
+                >
+                    ✕
+                </button>
+            }
+        </div>
+    }
+</div>

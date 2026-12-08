@@ -1,5 +1,23 @@
+<ng-template #positionCell let-row>
+    <input
+        #positionInput
+        class="page-position"
+        type="number"
+        step="1"
+        min="-2147483648"
+        max="2147483647"
+        [value]="row.position"
+        [attr.aria-label]="'Позиция страницы «' + row.title + '»'"
+        [readOnly]="savingPosition()"
+        (change)="onPositionChange(row, positionInput)"
+        (keydown.enter)="$event.preventDefault(); positionInput.blur()"
+    />
+</ng-template>
+
 <app-listing
+    [cellTemplates]="{ position: positionCell }"
     [columns]="columns()"
+    [initialSort]="defaultSort"
     [availableColumns]="columns()"
     [columnsStorageKey]="columnsStorageKey"
     [data]="pages()"

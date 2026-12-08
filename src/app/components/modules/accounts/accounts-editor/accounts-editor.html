@@ -13,6 +13,9 @@
                     Заказы <span class="tag">{{ ordersCount() }}</span>
                 </div>
             }
+            <div [class.is-active]="isActiveTab('tags')" (click)="changeTab('tags')">
+                Теги <span class="tag">{{ tags().length }}</span>
+            </div>
         </div>
 
         <div class="editor-form">
@@ -69,11 +72,21 @@
                     }
                 </div>
             }
+
+            <div class="editor-body" [style.display]="isActiveTab('tags') ? null : 'none'">
+                <app-tags-field
+                    modelType="account"
+                    [active]="isActiveTab('tags')"
+                    [disabled]="saving()"
+                    [(tags)]="tags"
+                    [(savingTag)]="savingTag"
+                />
+            </div>
         </div>
 
         <div class="editor-actions">
             <button (click)="onCancel()">Отмена</button>
-            <button class="primary" (click)="onSave()" [disabled]="saving()">
+            <button class="primary" (click)="onSave()" [disabled]="saving() || savingTag()">
                 {{ saving() ? 'Сохранение...' : isEditMode() ? 'Сохранить' : 'Создать' }}
             </button>
         </div>

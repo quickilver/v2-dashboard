@@ -1,6 +1,7 @@
 import { Component, signal, ChangeDetectionStrategy, OnInit, inject } from '@angular/core';
 import { ListingComponent } from '../../../listing/listing';
 import { ListingColumn } from '../../../../models/listing.model';
+import type { SortState } from '../../../../models/listing/sort-state.model';
 import { PageService } from '../../../../services/page.service';
 import { PageIndexParams } from '../../../../models/params/page-index.params';
 import { PageModel } from '../../../../models/page.model';
@@ -29,6 +30,7 @@ export class PagesListingComponent implements OnInit {
         { key: 'id', title: 'ID', sortable: true, width: '100px', isDefault: true },
         { key: 'title', title: 'Название', sortable: true, isDefault: true },
         { key: 'alias', title: 'Алиас', sortable: true, isDefault: true },
+        { key: 'position', title: 'Позиция', sortable: true, isDefault: true },
         { key: 'display', title: 'Отображение', type: 'boolean', sortable: true, isDefault: true },
     ]);
 
@@ -36,36 +38,66 @@ export class PagesListingComponent implements OnInit {
 
     pages = signal<PageModel[]>([]);
     loading = signal<boolean>(false);
+    savingPosition = signal<boolean>(false);
     meta = signal<MetaModel | null>(null);
     pageSize = signal<number>(50);
     page = signal<number>(1);
 
+    private latestLoadId: number = 0;
     private currentSearch: string = '';
-    private currentSort: string = '';
-    private currentDirection: 'asc' | 'desc' = 'asc';
+    readonly defaultSort: SortState = { key: 'position', direction: 'desc' };
+    private currentSort: SortState = this.defaultSort;
 
     ngOnInit(): void {
         this.loadPages();
     }
 
     async loadPages(): Promise<void> {
+        const loadId: number = ++this.latestLoadId;
         this.loading.set(true);
         try {
             const params: PageIndexParams = {
                 page: this.page(),
                 per_page: this.pageSize(),
                 query: this.currentSearch,
-                sort: this.currentSort,
-                direction: this.currentDirection,
+                sort: this.currentSort.key,
+                direction: this.currentSort.direction,
             };
 
             const response: PagesIndexResponse = await this.pageService.index(params);
-            this.pages.set(response.data);
-            this.meta.set(response.meta);
-        } catch (error) {
-            this.notificationService.error('Ошибка при загрузке страниц');
+            if (loadId === this.latestLoadId) {
+                this.pages.set(response.data);
+                this.meta.set(response.meta);
+            }
+        } catch {
+            if (loadId === this.latestLoadId) {
+                this.notificationService.error('Ошибка при загрузке страниц');
+            }
         } finally {
-            this.loading.set(false);
+            if (loadId === this.latestLoadId) this.loading.set(false);
+        }
+    }
+
+    async onPositionChange(page: PageModel, input: HTMLInputElement): Promise<void> {
+        const position: number = input.valueAsNumber;
+        if (this.savingPosition() || !Number.isInteger(position) || !input.validity.valid) {
+            input.value = String(page.position);
+            return;
+        }
+        if (position === page.position) return;
+
+        this.savingPosition.set(true);
+        try {
+            await this.pageService.update(page.id, { position });
+            this.pages.update((pages) =>
+                pages.map((item) => (item.id === page.id ? { ...item, position } : item)),
+            );
+            await this.loadPages();
+        } catch {
+            input.value = String(page.position);
+            this.notificationService.error('Не удалось сохранить позицию страницы');
+        } finally {
+            this.savingPosition.set(false);
         }
     }
 
@@ -118,9 +150,8 @@ export class PagesListingComponent implements OnInit {
         this.loadPages();
     }
 
-    onSort(sort: { key: string; direction: 'asc' | 'desc' }): void {
-        this.currentSort = sort.key;
-        this.currentDirection = sort.direction;
+    onSort(sort: SortState): void {
+        this.currentSort = sort;
         this.page.set(1);
         this.loadPages();
     }

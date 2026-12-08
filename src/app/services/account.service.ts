@@ -38,13 +38,13 @@ export class AccountService {
         return firstValueFrom(this.http.get<AccountsShowResponse>(`${this.apiUrl}${id}`));
     }
 
-    async create(data: Partial<AccountModel> & { password: string }): Promise<AccountModel> {
+    async create(data: Partial<AccountModel> & { password: string; tag_ids?: number[] }): Promise<AccountModel> {
         return firstValueFrom(this.http.post<AccountModel>(this.apiUrl, data));
     }
 
     async update(
         id: number,
-        data: Partial<AccountModel> & { password?: string },
+        data: Partial<AccountModel> & { password?: string; tag_ids?: number[] },
     ): Promise<AccountModel> {
         return firstValueFrom(this.http.put<AccountModel>(`${this.apiUrl}${id}`, data));
     }

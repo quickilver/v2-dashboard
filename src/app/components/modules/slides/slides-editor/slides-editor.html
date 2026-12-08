@@ -1,0 +1,54 @@
+<div class="editor-container">
+    @if (loading()) {
+        <div class="editor-loading">
+            <app-skeleton [count]="5" width="100%" [height]="36" [gap]="12" />
+        </div>
+    } @else if (failed()) {
+        <p>Не удалось загрузить слайд.</p>
+    } @else {
+        <div class="tabs">
+            <div [class.is-active]="tab() === 'info'" (click)="tab.set('info')">Информация</div>
+            <div [class.is-active]="tab() === 'tags'" (click)="tab.set('tags')">
+                Теги <span class="tag">{{ tags().length }}</span>
+            </div>
+        </div>
+
+        <div class="editor-form">
+            <div class="editor-body" [style.display]="tab() === 'info' ? null : 'none'">
+                <app-picture-field
+                    [picture]="picture()"
+                    [disabled]="saving()"
+                    [(value)]="pictureFile"
+                />
+                <app-input-field label="Название" [(value)]="title" />
+                <app-textarea-field label="Описание" [(value)]="description" />
+                <app-input-field label="Алиас" [(value)]="alias" />
+                <app-input-field label="Ссылка" [(value)]="href" />
+                <app-input-field label="Текст кнопки" [(value)]="button" />
+                <app-checkbox-field label="Отображать на сайте" [(checked)]="display" />
+            </div>
+
+            <div class="editor-body" [style.display]="tab() === 'tags' ? null : 'none'">
+                <app-tags-field
+                    modelType="slide"
+                    [active]="tab() === 'tags'"
+                    [disabled]="saving()"
+                    [(tags)]="tags"
+                    [(savingTag)]="savingTag"
+                />
+            </div>
+        </div>
+    }
+
+    <div class="editor-actions">
+        <button type="button" (click)="onCancel()" [disabled]="saving()">Отмена</button>
+        <button
+            type="button"
+            class="primary"
+            (click)="onSave()"
+            [disabled]="loading() || failed() || saving() || savingTag()"
+        >
+            {{ saving() ? 'Сохранение…' : id() === null ? 'Создать' : 'Сохранить' }}
+        </button>
+    </div>
+</div>
