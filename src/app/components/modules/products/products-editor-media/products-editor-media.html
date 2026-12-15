@@ -1,7 +1,14 @@
 <div class="media-upload">
     <label class="media-dropzone" (dragover)="onDragOver($event)" (drop)="onDropFiles($event)">
-        <input type="file" accept="image/*" multiple hidden (change)="onFilesSelected($event)" />
-        <span>Перетащите изображения сюда или нажмите для выбора</span>
+        <input
+            type="file"
+            accept="image/*"
+            multiple
+            aria-label="Выбрать изображения"
+            (change)="onFilesSelected($event)"
+        />
+        <app-icon name="image" [size]="24" aria-hidden="true" />
+        <strong>Перетащите изображения сюда или нажмите для выбора</strong>
         <span class="media-dropzone-hint">JPEG, PNG, GIF, WEBP, BMP</span>
     </label>
 </div>
@@ -33,6 +40,7 @@
                             type="button"
                             class="media-item-action"
                             title="Сделать главной"
+                            aria-label="Сделать главной"
                             (click)="onSetMain(picture)"
                         >
                             ★
@@ -42,9 +50,10 @@
                         type="button"
                         class="media-item-action media-item-action--danger"
                         title="Удалить"
+                        aria-label="Удалить изображение"
                         (click)="onDelete(picture)"
                     >
-                        ✕
+                        <app-icon name="material/close" [size]="14" aria-hidden="true" />
                     </button>
                 </div>
             </div>

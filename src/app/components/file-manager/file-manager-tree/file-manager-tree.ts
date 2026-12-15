@@ -17,12 +17,13 @@ import { IconComponent } from '../../icon/icon';
     templateUrl: './file-manager-tree.html',
     styleUrl: './file-manager-tree.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [IconComponent, FileManagerTreeComponent],
+    imports: [IconComponent],
     standalone: true,
 })
 export class FileManagerTreeComponent {
     private readonly fileManagerService = inject(FileManagerService);
 
+    readonly activePath = input<string>('');
     readonly path = input<string>('');
     readonly expandToPath = input<string>('');
     readonly refresh = input<number>(0);

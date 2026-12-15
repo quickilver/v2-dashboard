@@ -59,7 +59,7 @@ export class TaskViewerComponent implements OnInit {
         }
 
         this.popupService
-            .open('Редактирование задачи', TaskEditorComponent, { id: task.id }, 'with-tabs')
+            .open('Редактирование задачи', TaskEditorComponent, { id: task.id })
             .then(() => {
                 this.loadTask();
             });

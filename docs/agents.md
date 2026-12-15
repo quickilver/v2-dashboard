@@ -286,7 +286,7 @@ onPageSizeChange(pageSize: number): void {
 ### Размер таблицы (кнопка «Размеры»)
 
 Кнопка выводится только при `[sizable]="true"` (включена во всех листингах).
-Варианты: `large` (16 px / 16 px), `normal` (14 px / 10 px, по умолчанию), `small` (12 px / 5 px).
+Варианты: `large` (15 px / 12 px), `normal` (13 px / 8 px, по умолчанию), `small` (12 px / 4 px).
 Размер применяется классом на контейнере `.table` (`size-large` / `size-normal` / `size-small`),
 CSS правит `font-size` и вертикальные `padding` ячеек. Выбор хранится в `localStorage`
 по ключу `listing_size:{columnsStorageKey}` через `ListingSizesService`.
@@ -372,7 +372,7 @@ interface ListingColumn {
 | `AuthService`         | токен, логин                                                                                                               |
 | `ModuleService`       | список модулей для меню и прав                                                                                             |
 
-Класс попапа `'with-tabs'` включает flex-раскладку: табы сверху, скроллируемое тело, «прилипшие» кнопки снизу. **Обязателен**, если в едиторе есть табы.
+В попапах редакторов тело формы прокручивается отдельно, а панель действий остаётся внизу окна.
 
 ## 9. Соглашения кода
 
@@ -393,7 +393,6 @@ interface ListingColumn {
 | `Can't bind to 'x' since it isn't a known property`                          | Компонент не добавлен в `imports`   | Добавить в `imports` компонента                              |
 | `Property 'x' does not exist` в шаблоне                                      | Опечатка или поле не объявлено      | Сверить с `.ts`; перезапустить language server               |
 | `<select>` не показывает выбранное                                           | `[value]` на `<select>` не работает | Использовать `[selected]` на `<option>` (см. `select-field`) |
-| Попап с табами «разъезжается»                                                | Не передан класс `with-tabs`        | `popupService.open(..., 'with-tabs')`                        |
 | Строка листинга открывается при клике по ссылке                              | Нет `type: 'link'`                  | Указать `type: 'link'` в колонке                             |
 | В ячейке `[object Object]`                                                   | В строке объект без `formatter`     | Добавить `formatter` в колонку                               |
 | `array_key_exists(): Argument #1 must be a valid array offset type` (бэкенд) | `HasLog` + составной первичный ключ | Уже исправлено через `HasLog::resolveModelId()`              |

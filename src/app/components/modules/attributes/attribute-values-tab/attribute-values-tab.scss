@@ -1,34 +1,160 @@
-.value-add {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 10px;
-    flex-direction: row;
+@use 'variables' as *;
 
-    .input-field {
-        flex: 1;
+.values-card {
+    border: 1px solid #e4e4e7;
+    border-radius: $border-radius;
+    background: white;
+    box-shadow: $shadow;
+}
+
+.value-add,
+.values-header,
+.values-heading,
+.value-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.value-add,
+.values-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e4e4e7;
+
+    input {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        padding: 8px 12px;
+        border: 1px solid #e4e4e7;
+        border-radius: $border-radius;
+        background: white;
+
+        &:focus {
+            outline: 1px solid $primary-color;
+        }
     }
+}
+
+.value-add {
+    padding-block: 16px;
+
+    input {
+        flex: 1;
+        background: #f8f8f6;
+    }
+
+    button {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: $border-radius;
+    }
+}
+
+.values-header {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    background: #f8f8f6;
+}
+
+.values-heading {
+    flex-wrap: wrap;
+
+    h2 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    span {
+        color: #52525b;
+        font-size: 13px;
+    }
+}
+
+.values-search {
+    position: relative;
+    flex: 0 1 224px;
+
+    app-icon {
+        position: absolute;
+        inset-inline-start: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        pointer-events: none;
+    }
+
+    input {
+        padding-inline-start: 32px;
+    }
+}
+
+.values-list {
+    display: grid;
+    gap: 8px;
+    padding: 16px;
+}
+
+.value-item {
+    padding: 6px 12px;
+    border: 1px solid #e4e4e7;
+    border-radius: $border-radius;
+    background: #f8f8f6;
+
+    &:focus-within {
+        border-color: $primary-color;
+        background: white;
+    }
+}
+
+.value-input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+}
+
+.value-delete {
+    display: grid;
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    border-radius: $border-radius;
+    background: transparent;
+    color: #52525b;
+    cursor: pointer;
+
+    &:hover {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+}
+
+app-icon {
+    display: inline-flex;
+    fill: currentColor;
 }
 
 .values-empty {
     padding: 20px;
     text-align: center;
-    color: #adadad;
+    color: #52525b;
     font-size: 14px;
 }
 
-.values-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+@media (max-width: 540px) {
+    .value-add {
+        flex-direction: column;
+        align-items: stretch;
+    }
 
-    .value-item {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        gap: 8px;
-
-        .value-input {
-            flex: 1;
-        }
+    .values-search {
+        flex-basis: 100%;
     }
 }

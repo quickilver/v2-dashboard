@@ -4,18 +4,28 @@
             <app-skeleton [count]="5" width="100%" [height]="36" [gap]="12" />
         </div>
     } @else {
-        <div class="tabs">
-            <div [class.is-active]="isActiveTab('info')" (click)="changeTab('info')">
+        <nav class="tabs" aria-label="Разделы карточки категории">
+            <button
+                type="button"
+                [class.is-active]="isActiveTab('info')"
+                [attr.aria-pressed]="isActiveTab('info')"
+                (click)="changeTab('info')"
+            >
                 Информация
-            </div>
-            <div [class.is-active]="isActiveTab('parent')" (click)="changeTab('parent')">
+            </button>
+            <button
+                type="button"
+                [class.is-active]="isActiveTab('parent')"
+                [attr.aria-pressed]="isActiveTab('parent')"
+                (click)="changeTab('parent')"
+            >
                 Родительская категория
-            </div>
-        </div>
+            </button>
+        </nav>
 
         <div class="editor-form">
             @if (isActiveTab('info')) {
-                <div class="editor-body">
+                <section class="editor-body category-info-card">
                     @if (isEditMode()) {
                         <app-input-field label="ID" [value]="id() ?? ''" [readonly]="true" />
                     }
@@ -46,7 +56,7 @@
                     />
 
                     <app-checkbox-field label="Отображать на сайте" [(checked)]="display" />
-                </div>
+                </section>
             }
 
             @if (isActiveTab('parent')) {

@@ -1,0 +1,33 @@
+@use 'variables' as *;
+
+.breadcrumbs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #52525b;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 16px;
+
+    app-icon {
+        display: inline-flex;
+        fill: currentColor;
+    }
+}
+
+.breadcrumbs {
+    flex-wrap: wrap;
+
+    a {
+        color: inherit;
+        text-decoration: none;
+
+        &:hover {
+            color: #722ed0;
+        }
+    }
+
+    [aria-current] {
+        color: #722ed0;
+    }
+}

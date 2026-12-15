@@ -1,26 +1,43 @@
-<div class="products-listing-container">
-    <app-products-filters [filters]="filters()" (filtersChange)="onFiltersChange($event)" />
-    <app-listing
-        [columns]="columns()"
-        [availableColumns]="columns()"
-        [columnsStorageKey]="columnsStorageKey"
-        [data]="products()"
-        [loading]="loading()"
-        [meta]="meta()"
-        [pageSize]="pageSize()"
-        [page]="page()"
-        title="Товары"
-        [actionsColumn]="true"
-        [duplicable]="true"
-        [sizable]="true"
-        [searchable]="false"
-        (rowClick)="onRowClick($event)"
-        (sortChange)="onSort($event)"
-        (pageChange)="onPageChange($event)"
-        (pageSizeChange)="onPageSizeChange($event)"
-        (editClick)="onEdit($event)"
-        (deleteClick)="onDelete($event)"
-        (createClick)="createClick()"
-        (duplicateClick)="createClick($event.id)"
-    />
-</div>
+<app-listing
+    [columns]="columns()"
+    [availableColumns]="columns()"
+    [columnsStorageKey]="columnsStorageKey"
+    [data]="products()"
+    [loading]="loading()"
+    [meta]="meta()"
+    [pageSize]="pageSize()"
+    [page]="page()"
+    title="Товары"
+    searchPlaceholder="Поиск по названию, артикулу или описанию"
+    pageSizeLabel="товаров на странице"
+    emptyText="По вашему запросу товары не найдены."
+    [actionsColumn]="true"
+    [duplicable]="true"
+    [sizable]="true"
+    [pageSizable]="true"
+    (rowClick)="onRowClick($event)"
+    (searchChange)="onSearch($event.toString())"
+    (sortChange)="onSort($event)"
+    (pageChange)="onPageChange($event)"
+    (pageSizeChange)="onPageSizeChange($event)"
+    (editClick)="onEdit($event)"
+    (deleteClick)="onDelete($event)"
+    (createClick)="createClick()"
+    (duplicateClick)="createClick($event.id)"
+>
+    <button
+        filter-actions
+        type="button"
+        class="filter-toggle"
+        [class.is-active]="filterCount() > 0"
+        aria-haspopup="dialog"
+        [attr.aria-expanded]="filtersOpen()"
+        (click)="openFilters()"
+    >
+        <app-icon name="material/tune" [size]="14" aria-hidden="true" />
+        Фильтры
+        @if (filterCount()) {
+            <span class="filter-count">{{ filterCount() }}</span>
+        }
+    </button>
+</app-listing>

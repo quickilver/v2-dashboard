@@ -33,7 +33,7 @@ src/app/components/modules/prices/
 - **Приватные поля:** `currentSort`, `currentDirection`.
 - **Методы:** `loadPrices()`, `onRowClick()`, `onEdit()`, `onDelete()`, `createClick()`, `onSort()`, `onPageChange()`.
 - **Особенность:** поиск не используется — `ListingComponent` вызывается без `searchable`, параметр `query` в запрос не передаётся.
-- **Открытие едитора:** `PopupService.open('Создание цены' | 'Редактирование цены', PricesEditorComponent, { id })` — без класса `with-tabs`, так как табов нет.
+- **Открытие едитора:** `PopupService.open('Создание цены' | 'Редактирование цены', PricesEditorComponent, { id })`.
 
 ### `PricesEditorComponent`
 

@@ -9,6 +9,7 @@ export interface ProductFull {
     id: number;
     guid: string;
     title: string;
+    alias?: string | null;
     sku: string;
     description: string;
     display: boolean;

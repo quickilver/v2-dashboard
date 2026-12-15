@@ -23,7 +23,7 @@ import { OrderReportDay } from '../../../../models/reports/order-report-day.mode
 @Component({
     selector: 'app-order-reports',
     standalone: true,
-    imports: [OrderReportsFiltersComponent, SkeletonComponent, IconComponent],
+    imports: [SkeletonComponent, IconComponent],
     templateUrl: './order-reports.html',
     styleUrl: './order-reports.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -123,6 +123,29 @@ export class OrderReportsComponent implements OnInit {
             .sort((left, right) => Date.parse(right.created_at) - Date.parse(left.created_at));
     }
 
+    private appliedSelection:
+        | ReturnType<OrderReportsFiltersComponent['result']>['selection']
+        | undefined;
+
+    protected async openFilters(): Promise<void> {
+        const result = await this.popupService.open<
+            ReturnType<OrderReportsFiltersComponent['result']>
+        >(
+            'Фильтры',
+            OrderReportsFiltersComponent,
+            {
+                filters: this.filters(),
+                defaults: this.defaultFilters(),
+                ...this.appliedSelection,
+            },
+            'filters-dialog',
+        );
+        if (!result) return;
+
+        this.appliedSelection = result.selection;
+        this.onFiltersChange(result.filters);
+    }
+
     onFiltersChange(filters: OrderReportFilters): void {
         this.filters.set(filters);
         this.loadOrders();
@@ -130,13 +153,18 @@ export class OrderReportsComponent implements OnInit {
 
     openOrder(order: OrderModel): void {
         this.popupService
-            .open(`Заказ ${order.number}`, OrdersEditorComponent, { id: order.id }, 'with-tabs')
+            .open(
+                `Заказ ${order.number}`,
+                OrdersEditorComponent,
+                { id: order.id },
+                'order-editor-dialog',
+            )
             .then(() => this.loadOrders());
     }
 
     openBuyer(accountId: number): void {
         void this.popupService
-            .open('Редактирование клиента', AccountsEditorComponent, { id: accountId }, 'with-tabs')
+            .open('Редактирование клиента', AccountsEditorComponent, { id: accountId })
             .then(() => this.loadOrders());
     }
 
@@ -207,7 +235,9 @@ export class OrderReportsComponent implements OnInit {
             order.contact_last_name,
             order.contact_first_name,
             order.contact_middle_name,
-        ].filter(Boolean).join(' ');
+        ]
+            .filter(Boolean)
+            .join(' ');
 
         if (contactName || !order.account) {
             return contactName;

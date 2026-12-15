@@ -1,12 +1,26 @@
 @use 'variables' as *;
 
+:host {
+    display: grid;
+    gap: 16px;
+}
+
+.editor-body h2 {
+    margin: 0;
+    color: #18181b;
+    font-size: 15px;
+    font-weight: 600;
+}
+
 .user-search {
-    background: $grey-light;
-    padding: 20px;
-    border-radius: $input-radius;
+    padding: 0;
 
     .label {
-        margin-bottom: 10px;
+        margin-bottom: 16px;
+
+        color: #52525b;
+        font-size: 13px;
+        line-height: 1.5;
 
         p {
             padding: 0;

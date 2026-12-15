@@ -24,13 +24,6 @@
     gap: 20px;
     width: 100%;
 
-    .receive-reports-header {
-        width: 100%;
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 15px;
-    }
-
     .receive-reports-content {
         min-width: 0;
         padding: 20px;
@@ -161,8 +154,7 @@
 
         &.col-time,
         &.col-number,
-        &.col-count,
-         {
+        &.col-count {
             width: 60px;
         }
 

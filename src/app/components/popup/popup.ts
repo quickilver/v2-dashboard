@@ -1,10 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject, computed } from '@angular/core';
 import { NgComponentOutlet } from '@angular/common';
 import { PopupService } from '../../services/popup.service';
+import { IconComponent } from '../icon/icon';
 
 @Component({
     selector: 'app-popup',
-    imports: [NgComponentOutlet],
+    host: { '(window:keydown.escape)': 'closeFiltersOnEscape($event)' },
+    imports: [NgComponentOutlet, IconComponent],
     templateUrl: './popup.html',
     styleUrl: './popup.scss',
     standalone: true,
@@ -24,5 +26,12 @@ export class PopupComponent {
 
     protected closeTop(): void {
         this.popupService.resolve();
+    }
+
+    protected closeFiltersOnEscape(event: Event): void {
+        if (!event.defaultPrevented && this.top()?.dialogClass === 'filters-dialog') {
+            event.preventDefault();
+            this.closeTop();
+        }
     }
 }

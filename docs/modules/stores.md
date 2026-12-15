@@ -32,7 +32,7 @@ src/app/components/modules/stores/
 - **Состояние (signals):** `stores: StoreModel[]`, `loading`, `meta`, `pageSize` (50), `page` (1).
 - **Приватные поля:** `currentSort`, `currentDirection`.
 - **Методы:** `loadStores()`, `onRowClick()`, `onEdit()`, `onDelete()`, `createClick()`, `onSort()`, `onPageChange()`.
-- **Открытие едитора:** `PopupService.open('Создание магазина' | 'Редактирование магазина', StoreEditorComponent, { id })` — без `with-tabs`.
+- **Открытие едитора:** `PopupService.open('Создание магазина' | 'Редактирование магазина', StoreEditorComponent, { id })`.
 - **Удаление:** подтверждение через `ConfirmService`, затем `StoreService.delete()`.
 
 ### `StoreEditorComponent`

@@ -6,10 +6,9 @@ import {
     OnInit,
     inject,
 } from '@angular/core';
-import { SelectFieldComponent } from '../../../fields/select-field/select-field';
-import type { SelectOption } from '../../../../models/fields/select-option.model';
-import { AutocompleteUsersFieldComponent } from '../../../fields/autocomplete-users-field/autocomplete-users-field';
-import { UserShort } from '../../../../models/users/user-short.model';
+import { LogFiltersComponent } from '../log-filters/log-filters';
+import type { LogFilters } from '../log-filters/log-filters.model';
+import { IconComponent } from '../../../icon/icon';
 import { ListingComponent } from '../../../listing/listing';
 import { ListingColumn } from '../../../../models/listing.model';
 import { LogService } from '../../../../services/log.service';
@@ -26,9 +25,8 @@ import { LogRow } from './log-row.model';
 @Component({
     selector: 'app-log-listing',
     standalone: true,
-    imports: [ListingComponent, SelectFieldComponent, AutocompleteUsersFieldComponent],
+    imports: [ListingComponent, IconComponent],
     templateUrl: './log-listing.html',
-    styles: '.log-filters { display: flex; flex-wrap: wrap; gap: 8px; }',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LogListingComponent implements OnInit {
@@ -55,14 +53,10 @@ export class LogListingComponent implements OnInit {
 
     rows = computed<LogRow[]>(() => this.logs().map((log) => this.toRow(log)));
 
-    event = signal<NonNullable<LogIndexParams['event']> | null>(null);
-    user = signal<UserShort | null>(null);
-    readonly eventOptions: SelectOption[] = [
-        { label: 'Создание', value: 'created' },
-        { label: 'Изменение', value: 'updated' },
-        { label: 'Удаление', value: 'deleted' },
-        { label: 'Восстановление', value: 'restored' },
-    ];
+    private readonly filters = signal<LogFilters>({ event: null, user: null });
+    protected readonly filterCount = computed<number>(
+        () => Number(!!this.filters().event) + Number(!!this.filters().user),
+    );
 
     private search: string = '';
     private currentSort: string = '';
@@ -79,8 +73,8 @@ export class LogListingComponent implements OnInit {
                 page: this.page(),
                 per_page: this.pageSize(),
                 query: this.search,
-                event: this.event() ?? undefined,
-                user_id: this.user()?.id,
+                event: this.filters().event ?? undefined,
+                user_id: this.filters().user?.id,
                 sort: this.currentSort,
                 direction: this.currentDirection,
             };
@@ -105,18 +99,15 @@ export class LogListingComponent implements OnInit {
     onCellClick(event: { row: LogRow; column: ListingColumn }): void {
         switch (event.column.key) {
             case 'user':
-                this.popupService.open(
-                    'Редактирование пользователя',
-                    UsersEditorComponent,
-                    { id: event.row.user_id },
-                    'with-tabs',
-                );
+                this.popupService.open('Редактирование пользователя', UsersEditorComponent, {
+                    id: event.row.user_id,
+                });
                 break;
         }
     }
 
     onDetails(log: LogModel): void {
-        this.popupService.open('Просмотр лога', LogDetailsComponent, { id: log.id }, 'with-tabs');
+        this.popupService.open('Просмотр лога', LogDetailsComponent, { id: log.id });
     }
 
     onSearch(query: string): void {
@@ -125,16 +116,18 @@ export class LogListingComponent implements OnInit {
         this.loadLogs();
     }
 
-    onEventChange(value: string | number | null): void {
-        this.event.set(value as LogIndexParams['event'] ?? null);
-        this.page.set(1);
-        this.loadLogs();
-    }
+    protected async openFilters(): Promise<void> {
+        const result = await this.popupService.open<LogFilters>(
+            'Фильтры журнала',
+            LogFiltersComponent,
+            { filters: this.filters() },
+            'filters-dialog',
+        );
+        if (!result) return;
 
-    onUserChange(user: UserShort | null): void {
-        this.user.set(user);
+        this.filters.set(result);
         this.page.set(1);
-        this.loadLogs();
+        void this.loadLogs();
     }
 
     onSort(sort: { key: string; direction: 'asc' | 'desc' }): void {

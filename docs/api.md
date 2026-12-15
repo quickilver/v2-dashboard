@@ -52,7 +52,7 @@
 | PUT    | `/attributes/{id}` | Обновить атрибут | `AttributeShortModel`     |
 | DELETE | `/attributes/{id}` | Удалить атрибут  | —                         |
 
-- **Query (index):** `page`, `per_page`, `query`, `sort`, `direction`.
+- **Query (index):** `page`, `per_page`, `query`, `sort`, `direction`, `is_filter` (0 или 1).
 
 ---
 
@@ -195,6 +195,8 @@
 ---
 
 ## Товары
+
+Полная карточка товара содержит необязательный уникальный `alias`. Пустая строка очищает сохранённое значение.
 
 Базовый путь: `/products/` — сервис `ProductService`.
 

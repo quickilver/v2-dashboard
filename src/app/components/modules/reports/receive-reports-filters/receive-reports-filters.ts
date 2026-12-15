@@ -3,10 +3,13 @@ import {
     Component,
     computed,
     inject,
+    input,
     model,
     OnInit,
     signal,
 } from '@angular/core';
+import { PopupService } from '../../../../services/popup.service';
+import { IconComponent } from '../../../icon/icon';
 import { CalendarFieldComponent } from '../../../fields/calendar-field/calendar-field';
 import { SelectFieldComponent } from '../../../fields/select-field/select-field';
 import type { SelectOption } from '../../../../models/fields/select-option.model';
@@ -23,13 +26,13 @@ import { ReceiveReportFilters } from '../../../../models/reports/receive-report-
     selector: 'app-receive-reports-filters',
     standalone: true,
     imports: [
+        IconComponent,
         CalendarFieldComponent,
         SelectFieldComponent,
         AutocompleteUsersFieldComponent,
         AutocompleteSuppliersFieldComponent,
     ],
     templateUrl: './receive-reports-filters.html',
-    styleUrl: './receive-reports-filters.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReceiveReportsFiltersComponent implements OnInit {
@@ -57,6 +60,34 @@ export class ReceiveReportsFiltersComponent implements OnInit {
         this.loadStores();
     }
 
+    private readonly popupService = inject(PopupService);
+    readonly defaults = input.required<ReceiveReportFilters>();
+
+    result() {
+        return {
+            filters: this.filters(),
+            selection: {
+                selectedManager: this.selectedManager(),
+                selectedSupplier: this.selectedSupplier(),
+            },
+        };
+    }
+
+    protected apply(): void {
+        this.popupService.resolve(this.result());
+    }
+
+    protected cancel(): void {
+        this.popupService.resolve();
+    }
+
+    reset(filters: ReceiveReportFilters): void {
+        this.filters.set(filters);
+        this.selectedManager.set(null);
+        this.selectedSupplier.set(null);
+        this.managerSearch.set('');
+    }
+
     onDateFromChange(value: string): void {
         this.filters.update((filters) => ({ ...filters, date_from: value }));
     }
@@ -73,10 +104,12 @@ export class ReceiveReportsFiltersComponent implements OnInit {
     }
 
     onManagerChange(user: UserShort | null): void {
+        this.selectedManager.set(user);
         this.filters.update((filters) => ({ ...filters, user_id: user?.id ?? null }));
     }
 
     onSupplierChange(supplier: SupplierModel | null): void {
+        this.selectedSupplier.set(supplier);
         this.filters.update((filters) => ({ ...filters, supplier_id: supplier?.id ?? null }));
     }
 

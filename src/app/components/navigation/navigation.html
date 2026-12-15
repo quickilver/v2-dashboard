@@ -1,43 +1,190 @@
-<nav class="sidebar-nav">
-    <ul class="nav-list">
-        @for (item of navigation(); track item.route) {
-            <li class="nav-item" [class.is-expanded]="isExpanded(item.route)">
-                <div class="nav-row">
-                    <a [routerLink]="item.route" routerLinkActive="active" class="nav-link">
+<aside
+    class="sidebar"
+    [class.collapsed]="collapsed()"
+    aria-label="Боковое меню"
+    (window:keydown)="onShortcut($event, quickActions)"
+>
+    <div class="brand-row">
+        @if (!collapsed()) {
+            <a class="brand" routerLink="/">
+                <app-icon name="material/asterisk" [size]="15" color="white" aria-hidden="true" />
+                Dashboard
+            </a>
+        }
+        <button
+            type="button"
+            class="icon-button collapse-button"
+            [attr.aria-expanded]="!collapsed()"
+            [attr.aria-label]="collapsed() ? 'Развернуть меню' : 'Свернуть меню'"
+            [title]="collapsed() ? 'Развернуть меню' : 'Свернуть меню'"
+            (click)="collapsed.set(!collapsed())"
+        >
+            <app-icon name="material/keyboard_double_arrow_left" [size]="15" aria-hidden="true" />
+        </button>
+    </div>
+
+    <button
+        type="button"
+        class="quick-actions"
+        aria-label="Быстрые действия"
+        title="Быстрые действия"
+        (click)="openQuickActions(quickActions)"
+    >
+        <app-icon name="material/bolt" [size]="15" aria-hidden="true" />
+        @if (!collapsed()) {
+            Быстрые действия
+            <kbd>⌘K</kbd>
+        }
+    </button>
+
+    @if (!collapsed()) {
+        <nav class="menu" aria-label="Основная навигация">
+            @for (item of primaryItems(); track item.route) {
+                @let expanded = isExpanded(item);
+                <div class="nav-group" [class.expanded]="expanded">
+                    <div class="nav-row">
+                        @if (hasRoute(item)) {
+                            <a
+                                class="nav-link"
+                                [routerLink]="item.route"
+                                routerLinkActive="active"
+                                [routerLinkActiveOptions]="activeMatch"
+                                ariaCurrentWhenActive="page"
+                            >
+                                @if (item.icon) {
+                                    <app-icon [name]="item.icon" [size]="15" aria-hidden="true" />
+                                }
+                                {{ item.title }}
+                            </a>
+                        } @else {
+                            <button
+                                type="button"
+                                class="nav-link"
+                                [attr.aria-expanded]="expanded"
+                                (click)="toggleItem(item)"
+                            >
+                                @if (item.icon) {
+                                    <app-icon [name]="item.icon" [size]="15" aria-hidden="true" />
+                                }
+                                {{ item.title }}
+                                <app-icon
+                                    class="chevron"
+                                    name="material/expand_more"
+                                    [size]="16"
+                                    aria-hidden="true"
+                                />
+                            </button>
+                        }
+                        @if (item.children?.length && hasRoute(item)) {
+                            <button
+                                type="button"
+                                class="icon-button"
+                                [attr.aria-label]="
+                                    (expanded ? 'Свернуть: ' : 'Развернуть: ') + item.title
+                                "
+                                [attr.aria-expanded]="expanded"
+                                (click)="toggleItem(item)"
+                            >
+                                <app-icon
+                                    class="chevron"
+                                    name="material/expand_more"
+                                    [size]="16"
+                                    aria-hidden="true"
+                                />
+                            </button>
+                        }
+                    </div>
+                    @if (expanded && item.children?.length) {
+                        <div class="sub-menu">
+                            @for (child of item.children; track child.route) {
+                                <a
+                                    class="sub-link"
+                                    [routerLink]="child.route"
+                                    routerLinkActive="active"
+                                    ariaCurrentWhenActive="page"
+                                    >{{ child.title }}</a
+                                >
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </nav>
+    }
+
+    <div class="sidebar-footer">
+        @if (!collapsed() && systemItems().length) {
+            <nav class="menu" aria-label="Системная навигация">
+                @for (item of systemItems(); track item.route) {
+                    <a
+                        class="nav-link"
+                        [routerLink]="item.route"
+                        routerLinkActive="active"
+                        ariaCurrentWhenActive="page"
+                    >
                         @if (item.icon) {
-                            <app-icon [name]="item.icon" class="nav-icon"></app-icon>
+                            <app-icon [name]="item.icon" [size]="15" aria-hidden="true" />
                         }
                         {{ item.title }}
                     </a>
-
-                    @if (item.children && item.children.length > 0) {
-                        <button
-                            type="button"
-                            class="nav-toggle"
-                            [class.is-open]="isExpanded(item.route)"
-                            (click)="toggleItem(item.route)"
-                        >
-                            <app-icon name="chevron-down" [size]="16" />
-                        </button>
-                    }
-                </div>
-
-                @if (item.children && item.children.length > 0 && isExpanded(item.route)) {
-                    <ul class="sub-nav-list">
-                        @for (child of item.children; track child.route) {
-                            <li class="sub-nav-item">
-                                <a
-                                    [routerLink]="child.route"
-                                    routerLinkActive="active"
-                                    class="sub-nav-link"
-                                >
-                                    {{ child.title }}
-                                </a>
-                            </li>
-                        }
-                    </ul>
                 }
-            </li>
+            </nav>
         }
-    </ul>
-</nav>
+        <app-user-info [compact]="collapsed()" />
+    </div>
+</aside>
+
+<dialog
+    #quickActions
+    class="quick-dialog"
+    aria-label="Быстрые действия"
+    (keydown)="onQuickKey($event, quickActions)"
+>
+    <div class="quick-search">
+        <app-icon name="material/bolt" [size]="15" aria-hidden="true" />
+        <input
+            #search
+            type="search"
+            autofocus
+            [placeholder]="
+                pageActions().length ? 'Введите команду или действие...' : 'Найти раздел…'
+            "
+            aria-label="Поиск быстрых действий"
+            [value]="query()"
+            (input)="query.set(search.value)"
+        />
+        <button
+            type="button"
+            class="quick-escape"
+            aria-label="Закрыть"
+            (click)="quickActions.close()"
+        >
+            ESC
+        </button>
+    </div>
+    <div class="quick-results">
+        @if (pageActions().length) {
+            @for (action of visibleActions(); track action.key) {
+                <button
+                    type="button"
+                    class="nav-link quick-command"
+                    (click)="runAction(action, quickActions)"
+                >
+                    <app-icon [name]="'material/' + action.icon" [size]="15" aria-hidden="true" />
+                    {{ action.title }}
+                    <kbd>{{ action.key.toUpperCase() }}</kbd>
+                </button>
+            } @empty {
+                <p>Действия не найдены</p>
+            }
+        } @else {
+            @for (item of quickLinks(); track item.route) {
+                <a class="nav-link" [routerLink]="item.route" (click)="quickActions.close()">{{
+                    item.title
+                }}</a>
+            } @empty {
+                <p>Разделы не найдены</p>
+            }
+        }
+    </div>
+</dialog>

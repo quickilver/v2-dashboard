@@ -1,0 +1,36 @@
+<header class="filters-header">
+    <h2>
+        <app-icon name="material/tune" [size]="18" aria-hidden="true" />
+        Фильтры
+        @if (activeCount()) {
+            <span class="filters-count">{{ activeCount() }}</span>
+        }
+    </h2>
+    <div class="filters-header-actions">
+        <button type="button" class="filters-reset" (click)="reset()">Сбросить</button>
+        <button type="button" class="filters-close" aria-label="Закрыть" (click)="cancel()">
+            <app-icon name="material/close" [size]="15" aria-hidden="true" />
+        </button>
+    </div>
+</header>
+<div class="filters-body">
+    <div class="filters-card">
+        <app-select-field
+            label="Событие"
+            placeholder="Все события"
+            [options]="eventOptions"
+            [value]="filters().event ?? null"
+            (valueChange)="setEvent($event)"
+        />
+        <app-autocomplete-users-field
+            label="Пользователь"
+            placeholder="Поиск пользователя"
+            [value]="filters().user"
+            (valueChange)="filters.set({ event: filters().event, user: $event })"
+        />
+    </div>
+</div>
+<footer class="filters-footer">
+    <button type="button" class="filters-cancel" (click)="cancel()">Отмена</button>
+    <button type="button" class="primary" (click)="apply()">Применить</button>
+</footer>

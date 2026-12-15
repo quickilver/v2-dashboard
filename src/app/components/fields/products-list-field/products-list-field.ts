@@ -34,6 +34,7 @@ export class ProductsListFieldComponent {
             'Выбор товаров',
             PopupProductFieldComponent,
             { multiple: true, inStockOnly: this.inStockOnly() },
+            'product-picker-dialog',
         );
 
         products?.forEach((product) => this.productSelected.emit(product));

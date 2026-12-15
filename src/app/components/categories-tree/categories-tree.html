@@ -1,4 +1,7 @@
-<ul class="tree-list" [class.is-selectable]="selectable()">
+<ul
+    class="tree-list"
+    [class.is-selectable]="selectable()"
+>
     @for (node of nodes(); track node.category.id) {
         <li class="tree-item">
             <div
@@ -6,13 +9,30 @@
                 [class.is-selected]="selectable() && isSelected(node.category.id)"
                 [class.is-ancestor]="selectable() && isAncestor(node.category.id)"
             >
-                <div class="tree-toggle" (click)="toggleNode(node)">
-                    <app-icon
-                        [name]="node.expanded ? 'chevron-down' : 'chevron-right'"
-                        [size]="16"
-                    />
-                </div>
-                <div class="tree-label" (click)="onClick(node.category)">
+                @if (searchQuery() || (!editable() && !hasChildren(node.category.id))) {
+                    <span class="tree-toggle-placeholder" aria-hidden="true"></span>
+                } @else {
+                    <div class="tree-toggle" (click)="toggleNode(node)">
+                        <app-icon
+                            [name]="node.expanded ? 'chevron-down' : 'chevron-right'"
+                            [size]="16"
+                        />
+                    </div>
+                }
+                <div
+                    class="tree-label"
+                    [class.tree-checkbox-label]="selectable()"
+                    (click)="onClick(node.category)"
+                >
+                    @if (selectable()) {
+                        <input
+                            class="tree-checkbox"
+                            type="checkbox"
+                            [checked]="isSelected(node.category.id)"
+                            (click)="$event.stopPropagation()"
+                            (change)="selectNode(node.category)"
+                        />
+                    }
                     {{ node.category.title }}
                 </div>
 
@@ -50,8 +70,12 @@
                     [selectable]="selectable()"
                     [multiple]="multiple()"
                     [showDisplay]="showDisplay()"
+                    [searchQuery]="searchQuery()"
+                    [categories]="categories() ?? allCategories()"
                     [(value)]="value"
                     [(selectedPaths)]="selectedPaths"
+                    (categorySelected)="categorySelected.emit($event)"
+                    (reloadRequested)="load()"
                 />
             }
         </li>
@@ -59,6 +83,16 @@
     @if (loading() && nodes().length === 0) {
         <li class="tree-item">
             <div class="tree-node">Загрузка ...</div>
+        </li>
+    }
+    @if (loadError() && nodes().length === 0) {
+        <li class="tree-item">
+            <div class="tree-node">Не удалось загрузить категории</div>
+        </li>
+    }
+    @if (searchQuery() && loaded() && !loading() && !loadError() && nodes().length === 0) {
+        <li class="tree-item">
+            <div class="tree-node">Категории не найдены</div>
         </li>
     }
     @if (editable() && !loading()) {

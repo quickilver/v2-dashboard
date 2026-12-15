@@ -1,12 +1,12 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { NavigationComponent } from '../navigation/navigation';
-import { UserInfoComponent } from '../user-info/user-info';
+import { BreadcrumbsComponent } from '../breadcrumbs/breadcrumbs';
 
 @Component({
     selector: 'app-layout',
     standalone: true,
-    imports: [RouterOutlet, NavigationComponent, UserInfoComponent],
+    imports: [RouterOutlet, NavigationComponent, BreadcrumbsComponent],
     templateUrl: './layout.html',
     styleUrl: './layout.scss',
 })

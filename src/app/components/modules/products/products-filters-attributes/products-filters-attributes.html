@@ -1,5 +1,10 @@
 <div class="filters-group">
-    <div class="filters-group-title" (click)="toggle()">
+    <button
+        type="button"
+        class="filters-group-title"
+        [attr.aria-expanded]="expanded()"
+        (click)="toggle()"
+    >
         <span>
             Характеристики
             @if (count()) {
@@ -7,9 +12,9 @@
             }
         </span>
         <span class="filters-group-arrow" [class.is-open]="expanded()">
-            <app-icon name="chevron-down" [size]="16" />
+            <app-icon name="material/expand_more" [size]="16" aria-hidden="true" />
         </span>
-    </div>
+    </button>
 
     @if (expanded()) {
         <div class="filters-group-content filters-attributes">
@@ -23,27 +28,34 @@
 </div>
 @for (filter of filters(); track filter.id) {
     <div class="filters-group filters-attribute-group">
-        <div class="filters-group-title" (click)="toggleGroup(filter.id)">
-            <div>
-                {{ filter.title }}
-                @if (filter.selectedValues.length) {
-                    <span class="filters-count">
-                        {{ filter.selectedValues.length }}
-                    </span>
-                }
-            </div>
+        <div class="filters-group-heading">
+            <button
+                type="button"
+                class="filters-group-title"
+                [attr.aria-expanded]="isExpanded(filter.id)"
+                (click)="toggleGroup(filter.id)"
+            >
+                <span
+                    >{{ filter.title }}
+                    @if (filter.selectedValues.length) {
+                        <span class="filters-count">
+                            {{ filter.selectedValues.length }}
+                        </span>
+                    }
+                </span>
+                <span class="filters-group-arrow" [class.is-open]="isExpanded(filter.id)">
+                    <app-icon name="material/expand_more" [size]="16" aria-hidden="true" />
+                </span>
+            </button>
             <div class="filters-attribute-actions">
                 <button
                     type="button"
                     class="filters-attribute-remove"
-                    (click)="remove(filter.id); $event.stopPropagation()"
-                    title="Убрать фильтр"
+                    (click)="remove(filter.id)"
+                    [attr.aria-label]="'Убрать фильтр: ' + filter.title"
                 >
-                    ✕
+                    <app-icon name="material/close" [size]="14" aria-hidden="true" />
                 </button>
-                <span class="filters-group-arrow" [class.is-open]="isExpanded(filter.id)">
-                    <app-icon name="chevron-down" [size]="16" />
-                </span>
             </div>
         </div>
 

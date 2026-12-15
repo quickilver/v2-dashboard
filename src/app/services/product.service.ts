@@ -18,10 +18,11 @@ export class ProductService {
     constructor(private http: HttpClient) {}
 
     searchImages(title: string, sku: string): Observable<string[]> {
-        return this.http.post<{ data: { image_urls: string[] } }>(
-            `${this.apiUrl}search-yandex-images`,
-            { title, sku },
-        ).pipe(map((response) => response.data.image_urls));
+        return this.http
+            .post<{
+                data: { image_urls: string[] };
+            }>(`${this.apiUrl}search-yandex-images`, { title, sku })
+            .pipe(map((response) => response.data.image_urls));
     }
 
     async index(params?: ProductIndexParams): Promise<ProductsIndexResponse> {
@@ -118,6 +119,8 @@ export class ProductService {
 
             if (Array.isArray(value) || typeof value === 'object') {
                 formData.append(key, JSON.stringify(value));
+            } else if (typeof value === 'boolean') {
+                formData.append(key, value ? '1' : '0');
             } else {
                 formData.append(key, String(value));
             }

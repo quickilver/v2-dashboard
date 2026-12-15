@@ -44,27 +44,26 @@ src/app/components/modules/products/
 
 ### `ProductsListingComponent`
 
-Селектор `app-products-listing`. Листинг на базе `ListingComponent` + панель фильтров слева.
+Селектор `app-products-listing`. Листинг на базе `ListingComponent` с поиском и кнопкой «Фильтры» в верхней панели.
 
 - **Колонки:** `id`, `title`, `sku` (все сортируемые).
 - **Состояние (signals):** `products: ProductIndex[]`, `loading`, `meta`, `pageSize` (50), `page` (1), `filters: ProductFilters`.
 - **Приватные поля:** `currentSearch`, `currentSort`, `currentDirection`.
-- **Методы:** `loadProducts()`, `onRowClick()`, `onEdit()`, `onDelete()`, `createClick()`, `onSearch()`, `onFiltersChange()`, `onSort()`, `onPageChange()`.
+- **Методы:** `loadProducts()`, `onRowClick()`, `onEdit()`, `onDelete()`, `createClick()`, `onSearch()`, `applyFilters()`, `onSort()`, `onPageChange()`.
 - **Особенности:**
-    - `[searchable]="false"` — поиск вынесен в панель фильтров;
-    - едитор открывается с классом `with-tabs`;
+    - фильтры открываются в правом попапе. Применение сбрасывает номер страницы, закрытие без применения сохраняет предыдущие условия;
+    - редактор открывается в правой панели и сохраняет настройку отображения товара;
     - удаление пока не реализовано: `onDelete()` показывает `NotificationService.info('Удаление товаров пока не реализовано')`.
 
 ### `ProductsFiltersComponent`
 
-Селектор `app-products-filters`. Панель фильтров с раскрывающимися группами.
+Селектор `app-products-filters`. Содержимое правого попапа с раскрывающимися группами, поиском категорий и черновиком условий. «Сбросить» очищает черновик, «Применить» передаёт его листингу.
 
 - **Модель:** `filters = model<ProductFilters>()`.
 - **Состояние:** `stores`, `prices`, `expandedGroups` (`categories` открыта по умолчанию).
 - **Computed:** `categoriesCount`, `storesCount`, `pricesCount`.
-- **Методы:** `toggleGroup()`, `isExpanded()`, `onQueryChange()`, `onCategoriesChange()`, `onStoreToggle()`, `onPriceRangeChange()`, `getPriceFilter()`, `isStoreSelected()`, `onAttributesChange()`, `reset()`.
+- **Методы:** `toggleGroup()`, `isExpanded()`, `onCategoriesChange()`, `onStoreToggle()`, `onPriceRangeChange()`, `getPriceFilter()`, `isStoreSelected()`, `onAttributesChange()`, `reset()`.
 - **Группы фильтров:**
-    - поиск по названию/артикулу/описанию (`app-input-field`);
     - категории (`app-categories-tree`, `selectable`, `multiple`);
     - склады (чекбоксы, список из `StoreService.index({ per_page: 100 })`);
     - теги (чекбоксы, список из `TagService.listAll()`);
@@ -82,11 +81,11 @@ src/app/components/modules/products/
 
 ### `ProductsEditorComponent`
 
-Селектор `app-products-editor`. Едитор товара в попапе с классом `with-tabs`.
+Селектор `app-products-editor`. Едитор товара в попапе.
 
 - **Вход:** `id: number | null`.
-- **Табы:** `info`, `description`, `categories`, `prices`, `stores`, `attributes`, `media` (в разработке).
-- **Модели полей:** `title`, `sku`, `description`, `categories` (`number | number[] | null`).
+- **Табы:** `info`, `description`, `categories`, `prices`, `stores`, `tags`, `attributes`, `media`.
+- **Модели полей:** `title`, `alias`, `sku`, `display`, `description`, `categories` (`number | number[] | null`).
 - **Состояние:** `isEditMode`, `loading`, `saving`, `tab`, `prices`, `stores`, `attributes`, `priceAmounts`, `storeCounts`.
 - **Computed:** `pricesCount`, `storesTotal`, `attributesCount`, `categoriesCount`.
 - **Методы:** `loadProduct()`, `loadPrices()`, `loadStores()`, `onSave()`, `onCancel()`, `isActiveTab()`, `changeTab()`, `onPriceAmountChange()`, `onStoreCountChange()`, приватный `getCategoryIds()`.

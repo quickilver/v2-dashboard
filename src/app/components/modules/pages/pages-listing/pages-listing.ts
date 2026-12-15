@@ -30,7 +30,15 @@ export class PagesListingComponent implements OnInit {
         { key: 'id', title: 'ID', sortable: true, width: '100px', isDefault: true },
         { key: 'title', title: 'Название', sortable: true, isDefault: true },
         { key: 'alias', title: 'Алиас', sortable: true, isDefault: true },
-        { key: 'position', title: 'Позиция', sortable: true, isDefault: true },
+        {
+            key: 'position',
+            title: 'Позиция',
+            type: 'position',
+            min: -2147483648,
+            sortable: true,
+            width: '120px',
+            isDefault: true,
+        },
         { key: 'display', title: 'Отображение', type: 'boolean', sortable: true, isDefault: true },
     ]);
 
@@ -38,7 +46,6 @@ export class PagesListingComponent implements OnInit {
 
     pages = signal<PageModel[]>([]);
     loading = signal<boolean>(false);
-    savingPosition = signal<boolean>(false);
     meta = signal<MetaModel | null>(null);
     pageSize = signal<number>(50);
     page = signal<number>(1);
@@ -78,35 +85,14 @@ export class PagesListingComponent implements OnInit {
         }
     }
 
-    async onPositionChange(page: PageModel, input: HTMLInputElement): Promise<void> {
-        const position: number = input.valueAsNumber;
-        if (this.savingPosition() || !Number.isInteger(position) || !input.validity.valid) {
-            input.value = String(page.position);
-            return;
-        }
-        if (position === page.position) return;
-
-        this.savingPosition.set(true);
-        try {
-            await this.pageService.update(page.id, { position });
-            this.pages.update((pages) =>
-                pages.map((item) => (item.id === page.id ? { ...item, position } : item)),
-            );
-            await this.loadPages();
-        } catch {
-            input.value = String(page.position);
-            this.notificationService.error('Не удалось сохранить позицию страницы');
-        } finally {
-            this.savingPosition.set(false);
-        }
-    }
+    readonly savePosition = (id: number, position: number): Promise<unknown> =>
+        this.pageService.update(id, { position });
 
     async onCreate(duplicateFromId: number | null = null): Promise<void> {
         await this.popupService.open(
             'Создание страницы',
             PagesEditorComponent,
             { duplicateFromId },
-            'with-tabs',
         );
         this.loadPages();
     }
@@ -120,7 +106,6 @@ export class PagesListingComponent implements OnInit {
             'Редактирование страницы',
             PagesEditorComponent,
             { id: page.id },
-            'with-tabs',
         );
         this.loadPages();
     }

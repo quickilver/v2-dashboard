@@ -12,6 +12,7 @@ export type CounterFieldSize = 'small' | 'regular' | 'big';
 })
 export class CounterFieldComponent {
     label = input<string>('');
+    inputLabel = input<string>('');
     min = input<number>(0);
     max = input<number | null>(null);
     /** Разрешить редактирование значения напрямую в инпуте. */

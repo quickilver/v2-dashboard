@@ -1,25 +1,28 @@
 @if (!todayOnly()) {
     <div class="header">
         <div class="title">Отчёт по продажам</div>
-        <div class="actions"></div>
+        <div class="actions">
+            <button
+                type="button"
+                class="filter-toggle"
+                aria-haspopup="dialog"
+                (click)="openFilters()"
+            >
+                <app-icon name="material/tune" [size]="14" aria-hidden="true" />
+                Фильтры
+            </button>
+        </div>
     </div>
 }
 
 <div class="order-reports-container" [class.is-embedded]="todayOnly()">
-    @if (!todayOnly()) {
-        <div class="order-reports-header">
-            <app-order-reports-filters
-                [filters]="filters()"
-                (filtersChange)="onFiltersChange($event)"
-            />
-        </div>
-    }
-
     <div class="order-reports-content">
         @if (loading()) {
             <app-skeleton [count]="6" width="100%" [height]="48" [gap]="12" />
         } @else if (todayOnly() && loadError()) {
-            <div class="order-reports-placeholder" role="alert">Не удалось загрузить продажи за сегодня</div>
+            <div class="order-reports-placeholder" role="alert">
+                Не удалось загрузить продажи за сегодня
+            </div>
         } @else if (days().length > 0) {
             @if (!todayOnly()) {
                 <div class="report-summary">
@@ -34,7 +37,9 @@
                         </div>
                         <div class="report-summary-item">
                             <span class="report-summary-label">Сумма</span>
-                            <span class="report-summary-value">{{ formatPrice(totalPrice()) }} ₽</span>
+                            <span class="report-summary-value"
+                                >{{ formatPrice(totalPrice()) }} ₽</span
+                            >
                         </div>
                     </div>
                     <div class="reports-summary-actions">
@@ -92,7 +97,10 @@
                                                             class="report-order-link"
                                                             (click)="openBuyer(buyer.id)"
                                                         >
-                                                            {{ accountName(order) || 'Клиент №' + buyer.id }}
+                                                            {{
+                                                                accountName(order) ||
+                                                                    'Клиент №' + buyer.id
+                                                            }}
                                                         </button>
                                                     } @else {
                                                         {{ accountName(order) || '—' }}

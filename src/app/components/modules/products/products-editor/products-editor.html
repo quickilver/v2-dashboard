@@ -1,72 +1,166 @@
 <div class="editor-container">
+    <header class="product-header">
+        <h2 class="popup-title">
+            {{ id() === null ? 'Создание товара' : 'Редактирование товара' }}
+        </h2>
+        @if (!loading() && !loadFailed()) {
+            <span class="product-status" [class.is-active]="display()">{{
+                    display() ? 'Активен' : 'Скрыт'
+                }}</span>
+        }
+        <button type="button" class="product-close" aria-label="Закрыть" (click)="onCancel()">
+            <app-icon name="material/close" [size]="16" aria-hidden="true"/>
+        </button>
+    </header>
     @if (loading()) {
         <div class="editor-loading">
-            <app-skeleton [count]="6" width="100%" [height]="36" [gap]="12" />
+            <app-skeleton [count]="6" width="100%" [height]="36" [gap]="12"/>
+        </div>
+    } @else if (loadFailed()) {
+        <div class="editor-loading">
+            <p>Не удалось загрузить данные товара.</p>
+            <button type="button" (click)="retryLoad()">Повторить</button>
         </div>
     } @else {
-        <div class="tabs">
-            <div [class.is-active]="isActiveTab('info')" (click)="changeTab('info')">
+        <nav class="tabs" aria-label="Разделы карточки товара">
+            <button
+                type="button"
+                [class.is-active]="isActiveTab('info')"
+                [attr.aria-pressed]="isActiveTab('info')"
+                (click)="changeTab('info')"
+            >
                 Информация
-            </div>
-            <div [class.is-active]="isActiveTab('description')" (click)="changeTab('description')">
+            </button>
+            <button
+                type="button"
+                [class.is-active]="isActiveTab('description')"
+                [attr.aria-pressed]="isActiveTab('description')"
+                (click)="changeTab('description')"
+            >
                 Описание
                 @if (hasDescription()) {
                     <span class="tag" role="img" aria-label="Описание заполнено">✓</span>
                 }
-            </div>
-            <div [class.is-active]="isActiveTab('categories')" (click)="changeTab('categories')">
+            </button>
+            <button
+                type="button"
+                [class.is-active]="isActiveTab('categories')"
+                [attr.aria-pressed]="isActiveTab('categories')"
+                (click)="changeTab('categories')"
+            >
                 Категории <span class="tag">{{ categoriesCount() }}</span>
-            </div>
-            <div [class.is-active]="isActiveTab('prices')" (click)="changeTab('prices')">
+            </button>
+            <button
+                type="button"
+                [class.is-active]="isActiveTab('prices')"
+                [attr.aria-pressed]="isActiveTab('prices')"
+                (click)="changeTab('prices')"
+            >
                 Цены <span class="tag">{{ pricesCount() }}</span>
-            </div>
-            <div [class.is-active]="isActiveTab('stores')" (click)="changeTab('stores')">
+            </button>
+            <button
+                type="button"
+                [class.is-active]="isActiveTab('stores')"
+                [attr.aria-pressed]="isActiveTab('stores')"
+                (click)="changeTab('stores')"
+            >
                 Остатки <span class="tag">{{ storesTotal() }}</span>
-            </div>
-            <div [class.is-active]="isActiveTab('tags')" (click)="changeTab('tags')">
+            </button>
+            <button
+                type="button"
+                [class.is-active]="isActiveTab('tags')"
+                [attr.aria-pressed]="isActiveTab('tags')"
+                (click)="changeTab('tags')"
+            >
                 Теги <span class="tag">{{ tags().length }}</span>
-            </div>
-            <div [class.is-active]="isActiveTab('attributes')" (click)="changeTab('attributes')">
+            </button>
+            <button
+                type="button"
+                [class.is-active]="isActiveTab('attributes')"
+                [attr.aria-pressed]="isActiveTab('attributes')"
+                (click)="changeTab('attributes')"
+            >
                 Характеристики <span class="tag">{{ attributesCount() }}</span>
-            </div>
-            <div [class.is-active]="isActiveTab('media')" (click)="changeTab('media')">
+            </button>
+            <button
+                type="button"
+                [class.is-active]="isActiveTab('media')"
+                [attr.aria-pressed]="isActiveTab('media')"
+                (click)="changeTab('media')"
+            >
                 Медиа <span class="tag">{{ picturesCount() }}</span>
-            </div>
-        </div>
+            </button>
+        </nav>
 
         <div class="editor-form">
             @if (isActiveTab('info')) {
-                <div class="editor-body">
-                    @if (isEditMode()) {
-                        <app-input-field label="ID" [value]="id() ?? ''" [readonly]="true" />
-                    }
-                    <app-input-field
-                        label="Название"
-                        placeholder="Введите название товара"
-                        [(value)]="title"
-                    />
-                    <app-input-field
-                        label="Артикул (SKU)"
-                        placeholder="Введите артикул"
-                        [(value)]="sku"
-                    />
+                <div class="info-cards">
+                    <section class="editor-body">
+                        <div class="card-heading">
+                            <h2>Основная информация</h2>
+                            <span class="required-note">Обязательные поля</span>
+                        </div>
+                        @if (isEditMode()) {
+                            <app-input-field label="ID" [value]="id() ?? ''" [readonly]="true"/>
+                        }
+                        <app-input-field
+                            label="Название товара"
+                            placeholder="Введите название товара"
+                            [(value)]="title"
+                        />
+                        <app-input-field
+                            label="Алиас"
+                            placeholder="Введите алиас (URL)"
+                            [maxLength]="255"
+                            [value]="alias()"
+                            (valueChange)="alias.set($event.toString())"
+                        />
+                        <app-input-field
+                            label="Артикул (SKU)"
+                            placeholder="Введите артикул"
+                            [(value)]="sku"
+                        />
+                    </section>
+                    <section class="editor-body">
+                        <h2>Настройки вывода</h2>
+                        <div class="status-switch" role="group" aria-label="Видимость товара">
+                            <button
+                                type="button"
+                                [attr.aria-pressed]="display()"
+                                (click)="display.set(true)"
+                            >
+                                Активен
+                            </button>
+                            <button
+                                type="button"
+                                [attr.aria-pressed]="!display()"
+                                (click)="display.set(false)"
+                            >
+                                Скрыт
+                            </button>
+                        </div>
+                    </section>
                 </div>
             }
 
             @if (isActiveTab('description')) {
-                <div class="editor-body editor-body--full">
+                <div class="description-panel">
                     <div>
                         <button
                             type="button"
                             class="primary"
-                            [disabled]="!title().trim() || generatingDescription() || searchingMedia() || saving()"
+                            [disabled]="
+                                !title().trim() ||
+                                generatingDescription() ||
+                                searchingMedia() ||
+                                saving()
+                            "
                             (click)="fillDescription()"
                         >
                             {{ generatingDescription() ? 'Поиск товара…' : 'Заполнить описание' }}
                         </button>
                     </div>
                     <app-wyswig-field
-                        label="Описание"
                         placeholder="Введите описание товара"
                         [(value)]="description"
                     />
@@ -74,54 +168,134 @@
             }
 
             @if (isActiveTab('categories')) {
-                <div class="editor-body">
-                    <app-categories-tree
-                        [selectable]="true"
-                        [multiple]="true"
-                        [(value)]="categories"
-                    />
+                <div class="info-cards categories-cards">
+                    <section class="editor-body">
+                        <div class="category-tools">
+                            <label class="category-search">
+                                <app-icon name="material/search" [size]="15" aria-hidden="true"/>
+                                <input
+                                    #categoryInput
+                                    type="search"
+                                    aria-label="Поиск категории"
+                                    placeholder="Поиск категории..."
+                                    [value]="categoryQuery()"
+                                    (input)="searchCategories(categoryInput.value)"
+                                />
+                            </label>
+                            @if (!categoryQuery()) {
+                                <button
+                                    type="button"
+                                    class="text-action"
+                                    (click)="categoryTree()?.collapseAll()"
+                                >
+                                    Свернуть все
+                                </button>
+                            }
+                        </div>
+                        <app-categories-tree
+                            #categoryTreeRef
+                            [selectable]="true"
+                            [multiple]="true"
+                            [searchQuery]="categoryQuery()"
+                            [(value)]="categories"
+                            (categorySelected)="rememberCategory($event)"
+                        />
+                    </section>
+                    <section class="editor-body">
+                        <div class="card-heading">
+                            <h2>
+                                Выбранные <span class="count">{{ categoriesCount() }}</span>
+                            </h2>
+                            @if (categoriesCount()) {
+                                <button
+                                    type="button"
+                                    class="text-action"
+                                    (click)="categories.set([])"
+                                >
+                                    Сбросить
+                                </button>
+                            }
+                        </div>
+                        @for (category of selectedCategories(); track category.id) {
+                            <div class="selected-category">
+                                <div>
+                                    {{ category.title }}
+                                    @if (categoryPath(category); as path) {
+                                        <small>{{ path }}</small>
+                                    }
+                                </div>
+                                <button
+                                    type="button"
+                                    class="product-close"
+                                    [attr.aria-label]="'Убрать: ' + category.title"
+                                    (click)="removeCategory(category.id)"
+                                >
+                                    <app-icon
+                                        name="material/close"
+                                        [size]="14"
+                                        aria-hidden="true"
+                                    />
+                                </button>
+                            </div>
+                        } @empty {
+                            <div class="muted">Категории не выбраны</div>
+                        }
+                    </section>
                 </div>
             }
 
             @if (isActiveTab('prices')) {
-                <div class="editor-body">
+                <section class="editor-body editor-rows" aria-label="Типы цен">
                     @for (price of prices(); track price.id) {
-                        <div class="inline-field">
-                            <label class="field-label"
-                                >{{ price.title }} ({{ price.currency }})</label
-                            >
-                            <input
-                                type="number"
-                                class="input-field"
-                                step="0.01"
-                                min="0"
-                                placeholder="0.00"
-                                [value]="priceAmounts()[price.id] ?? ''"
-                                (input)="onPriceAmountChange(price.id, $event)"
-                            />
-                        </div>
+                        <label
+                            class="inline-field"
+                            [class.has-value]="(priceAmounts()[price.id] ?? 0) > 0"
+                        >
+                            <span class="field-label">{{ price.title }}</span>
+                            <span class="price-input">
+                                <input
+                                    type="number"
+                                    step="0.01"
+                                    min="0"
+                                    placeholder="0.00"
+                                    [value]="priceAmounts()[price.id] ?? ''"
+                                    (input)="onPriceAmountChange(price.id, $event)"
+                                />
+                                <span>{{ price.currency === 'RUB' ? '₽' : price.currency }}</span>
+                            </span>
+                        </label>
+                    } @empty {
+                        <div class="muted empty-row">Нет типов цен</div>
                     }
-                </div>
+                </section>
             }
 
             @if (isActiveTab('stores')) {
-                <div class="editor-body">
+                <section class="editor-body editor-rows" aria-label="Остатки по складам">
                     @for (store of stores(); track store.id) {
-                        <div class="inline-field">
-                            <label class="field-label">{{ store.title }}</label>
+                        <div
+                            class="inline-field"
+                            [class.has-value]="(storeCounts()[store.id] ?? 0) > 0"
+                        >
+                            <span class="field-label">{{ store.title }}</span>
                             <app-counter-field
                                 [min]="0"
                                 [editable]="true"
                                 [value]="storeCounts()[store.id] ?? 0"
                                 (valueChange)="onStoreCountChange(store.id, $event)"
+                                [inputLabel]="'Количество на складе ' + store.title"
                             />
                         </div>
+                    } @empty {
+                        <div class="muted empty-row">Нет складов</div>
                     }
-                </div>
+                </section>
             }
 
             <div class="editor-body" [style.display]="isActiveTab('tags') ? null : 'none'">
-                <app-tags-field modelType="product"
+                <h2>Теги товара</h2>
+                <app-tags-field
+                    modelType="product"
                     [active]="isActiveTab('tags')"
                     [disabled]="saving()"
                     [(tags)]="tags"
@@ -130,39 +304,57 @@
             </div>
 
             @if (isActiveTab('attributes')) {
-                <div class="editor-body">
-                    <app-products-editor-attributes [(attributes)]="attributes" />
-                </div>
+                <app-products-editor-attributes [(attributes)]="attributes"/>
             }
 
             @if (isActiveTab('media')) {
-                <div class="editor-body">
-                    <div class="media-search-actions">
-                        <button
-                            type="button"
-                            class="primary"
-                            [disabled]="!title().trim() || searchingMedia() || generatingDescription() || saving()"
-                            (click)="findMedia()"
-                        >
-                            {{ searchingMedia() ? 'Подготавливаем фото…' : 'Найти фотографии' }}
-                        </button>
-                        <button
-                            type="button"
-                            [disabled]="!title().trim() || searchingMedia() || generatingDescription() || saving()"
-                            (click)="findMedia(true)"
-                        >
-                            Найти в Яндекс Картинках
-                        </button>
-                    </div>
-                    <app-products-editor-media [(pictures)]="pictures" />
-                </div>
+                <section class="product-media-card" aria-label="Медиафайлы">
+                    <header class="media-toolbar">
+                        <div class="media-search-actions">
+                            <button
+                                type="button"
+                                class="primary"
+                                [disabled]="
+                                    !title().trim() ||
+                                    searchingMedia() ||
+                                    generatingDescription() ||
+                                    saving()
+                                "
+                                (click)="findMedia()"
+                            >
+                                <app-icon name="image" [size]="16" aria-hidden="true"/>
+                                {{ searchingMedia() ? 'Подготавливаем фото…' : 'Найти фотографии' }}
+                            </button>
+                            <button
+                                type="button"
+                                [disabled]="
+                                    !title().trim() ||
+                                    searchingMedia() ||
+                                    generatingDescription() ||
+                                    saving()
+                                "
+                                (click)="findMedia(true)"
+                            >
+                                <app-icon name="material/search" [size]="16" aria-hidden="true"/>
+                                Найти в Яндекс Картинках
+                            </button>
+                        </div>
+                        <span>Поиск в интернете</span>
+                    </header>
+                    <app-products-editor-media [(pictures)]="pictures"/>
+                </section>
             }
         </div>
 
         <div class="editor-actions">
-            <button (click)="onCancel()">Отмена</button>
-            <button class="primary" (click)="onSave()" [disabled]="saving() || generatingDescription() || searchingMedia() || savingTag()">
-                {{ saving() ? 'Сохранение...' : isEditMode() ? 'Сохранить' : 'Создать' }}
+            @if (isActiveTab('attributes')) {
+                <span class="attributes-footer-count">
+                    Добавлено характеристик: {{ attributesCount() }}
+                </span>
+            }
+            <button type="button" (click)="onCancel()">Отмена</button>
+            <button type="button" class="primary" (click)="onSave()" [disabled]="!canSave()">
+                {{ saving() ? 'Сохранение...' : isEditMode() ? 'Сохранить' : 'Создать товар' }}
             </button>
         </div>
     }

@@ -27,6 +27,7 @@ export class InputFieldComponent {
     readonly: InputSignal<boolean> = input<boolean>(false);
     size: InputSignal<InputFieldSize> = input<InputFieldSize>('regular');
     mask: InputSignal<string> = input<string>('');
+    maxLength: InputSignal<number | null> = input<number | null>(null);
     value: ModelSignal<string | number> = model<string | number>('');
 
     handleInput(event: Event): void {

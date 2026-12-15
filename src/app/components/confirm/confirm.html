@@ -1,8 +1,16 @@
 @if (confirmService.isShow()) {
     <div class="confirm-overlay">
-        <div class="confirm-dialog">
-            <div class="confirm-title">{{ confirmService.title() }}</div>
-            <div class="confirm-description">{{ confirmService.description() }}</div>
+        <div
+            class="confirm-dialog"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="confirm-title"
+            aria-describedby="confirm-description"
+        >
+            <div id="confirm-title" class="confirm-title">{{ confirmService.title() }}</div>
+            <div id="confirm-description" class="confirm-description">
+                {{ confirmService.description() }}
+            </div>
             <div class="confirm-actions">
                 <button (click)="onCancel()">
                     {{ confirmService.cancelLabel() }}

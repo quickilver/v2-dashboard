@@ -1,7 +1,12 @@
-<div class="order-reports-filters">
-    <div class="filters-title">Фильтры</div>
-
-    <div class="filters-body">
+<header class="filters-header">
+    <h2><app-icon name="material/tune" [size]="18" aria-hidden="true" /> Фильтры</h2>
+    <button type="button" class="filters-reset" (click)="reset(defaults())">Сбросить</button>
+    <button type="button" class="filters-close" aria-label="Закрыть" (click)="cancel()">
+        <app-icon name="material/close" [size]="16" aria-hidden="true" />
+    </button>
+</header>
+<div class="filters-body">
+    <div class="filters-card">
         <app-calendar-field
             label="Дата от"
             placeholder="ДД.ММ.ГГГГ"
@@ -35,3 +40,7 @@
         />
     </div>
 </div>
+<footer class="filters-footer">
+    <button type="button" class="filters-cancel" (click)="cancel()">Отмена</button>
+    <button type="button" class="primary" (click)="apply()">Применить</button>
+</footer>

@@ -10,20 +10,23 @@ import { IconComponent } from '../../icon/icon';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FileManagerAddressComponent {
+    readonly rootPath = input<string>('');
     readonly path = input<string>('');
     readonly navigate = output<string>();
 
     readonly segments = computed<string[]>(() => {
-        return this.path()
-            ? this.path()
-                  .split('/')
-                  .filter((s) => s.length > 0)
-            : [];
+        const path: string = this.path();
+        const root: string = this.rootPath();
+        const relative: string =
+            path === root
+                ? ''
+                : root && path.startsWith(root + '/')
+                  ? path.slice(root.length + 1)
+                  : path;
+        return relative.split('/').filter(Boolean);
     });
 
     segmentPath(index: number): string {
-        return this.segments()
-            .slice(0, index + 1)
-            .join('/');
+        return [this.rootPath(), ...this.segments().slice(0, index + 1)].filter(Boolean).join('/');
     }
 }

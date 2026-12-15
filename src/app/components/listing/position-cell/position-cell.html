@@ -1,0 +1,12 @@
+<input
+    #positionInput
+    type="number"
+    step="1"
+    [min]="min()"
+    max="2147483647"
+    [value]="displayValue()"
+    [attr.aria-label]="'Позиция «' + title() + '»'"
+    [readOnly]="saving()"
+    (change)="onChange(positionInput)"
+    (keydown.enter)="$event.preventDefault(); positionInput.blur()"
+/>

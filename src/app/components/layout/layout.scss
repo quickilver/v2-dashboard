@@ -1,21 +1,22 @@
-@use 'variables' as *;
-
 .layout-container {
     display: flex;
     width: 100%;
-    min-height: 100%;
-}
-
-.sidebar {
-    display: flex;
-    flex-direction: column;
-    width: 300px;
-    padding: 20px;
-    border-right: 1px solid $grey-light-2;
+    min-height: 100vh;
+    background: #f3f3f1;
 }
 
 .content {
     flex: 1;
     min-width: 0;
-    margin: 20px;
+    padding: 24px;
+}
+
+@media (max-width: 1023px) {
+    .layout-container {
+        flex-direction: column;
+    }
+
+    .content {
+        padding: 20px;
+    }
 }

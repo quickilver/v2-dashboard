@@ -1,106 +1,166 @@
 @use 'variables' as *;
 
-.files-loading {
-    padding: 8px;
-}
-
 table {
     width: 100%;
+    min-width: 470px;
+    table-layout: fixed;
     border-spacing: 0;
+    color: #18181b;
+    font-size: 13px;
+    line-height: 18px;
+}
 
-    thead {
-        tr {
-            th {
-                text-align: left;
-                padding: 8px;
-                border-bottom: 1px solid $grey-light-2;
-                background: #ededed;
-            }
+th,
+td {
+    padding: 10px 16px;
+    border-bottom: 1px solid #e4e4e7;
+    text-align: start;
+    vertical-align: middle;
+}
+
+th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #f8f8f6;
+    color: #52525b;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+
+    &.column-time {
+        width: 40%;
+    }
+
+    &.column-size {
+        width: 84px;
+    }
+}
+
+.column-size {
+    text-align: end;
+}
+
+td.column-time,
+td.column-size {
+    color: #52525b;
+    font-family: monospace;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.clickable-row {
+    cursor: pointer;
+
+    &:hover {
+        background: #f8f8f6;
+    }
+
+    &.is-selected {
+        background: #f0e9fc;
+
+        &:hover {
+            background: #ebe0fc;
+        }
+    }
+}
+
+.file-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    > span:not(.file-icon) {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+.folder-name {
+    font-weight: 600;
+}
+
+.file-icon {
+    display: grid;
+    flex: 0 0 28px;
+    height: 28px;
+    place-items: center;
+    border-radius: $border-radius;
+}
+
+.folder-icon {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.document-icon {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.create-folder-row {
+    background: #f5f0ff;
+
+    td {
+        padding-block: 8px;
+    }
+}
+
+.create-folder-input {
+    box-sizing: border-box;
+    flex: 1;
+    min-width: 0;
+    padding: 6px 12px;
+    border: 1px solid $primary-color;
+    border-radius: $border-radius;
+    background: white;
+    color: inherit;
+    font: inherit;
+
+    &:focus {
+        outline: 0;
+        box-shadow: 0 0 0 2px rgba($primary-color, 0.25);
+    }
+}
+
+.create-folder-btn {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: $border-radius;
+    font-size: 12px;
+    line-height: 16px;
+
+    &.save {
+        background: #dcfce7;
+        color: #166534;
+
+        &:hover:not(:disabled) {
+            background: #bbf7d0;
         }
     }
 
-    tbody {
-        tr {
-            &.clickable-row {
-                cursor: pointer;
-            }
+    &.cancel {
+        background: #fee2e2;
+        color: #991b1b;
 
-            &.is-selected {
-                td {
-                    background: #ede4fb;
-                }
-            }
-
-            &:hover {
-                td {
-                    background: #ededed;
-                }
-            }
-
-            td {
-                text-align: left;
-                padding: 8px;
-                border-bottom: 1px solid $grey-light-2;
-                vertical-align: center;
-
-                .file-item {
-                    display: flex;
-                    align-items: center;
-                    gap: 10px;
-                }
-
-                app-icon {
-                    font-size: 18px;
-                    height: 18px !important;
-                    width: 18px !important;
-                }
-
-                .create-folder-btn {
-                    background: none;
-                    border: none;
-                    cursor: pointer;
-                    padding: 2px 6px;
-                    border-radius: 3px;
-                    font-size: 14px;
-
-                    &.save {
-                        color: #2e7d32;
-                        &:hover {
-                            background: #e8f5e9;
-                        }
-                    }
-
-                    &.cancel {
-                        color: #c62828;
-                        &:hover {
-                            background: #ffebee;
-                        }
-                    }
-                }
-
-                .create-folder-input {
-                    border: 1px solid $grey-light-2;
-                    border-radius: $input-radius;
-                    padding: 4px 8px;
-                    font-size: 13px;
-                    flex: 1;
-                    outline: none;
-
-                    &:focus {
-                        border-color: $primary-color;
-                    }
-                }
-            }
-        }
-
-        tr.create-folder-row {
-            td {
-                background: #f5f5f5;
-
-                .file-item {
-                    gap: 6px;
-                }
-            }
+        &:hover:not(:disabled) {
+            background: #fecaca;
         }
     }
+
+    &:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+}
+
+app-icon {
+    display: grid;
+    place-items: center;
 }

@@ -2,11 +2,12 @@ import { ChangeDetectionStrategy, Component, model, signal } from '@angular/core
 import { ProductAttribute } from '../../../../models/products/product-attribute.model';
 import { AutocompleteAttributesValuesFieldComponent } from '../../../fields/autocomplete-attributes-values-field/autocomplete-attributes-values-field';
 import type { AttributeFieldValue } from '../../../../models/fields/attribute-field-value.model';
+import { IconComponent } from '../../../icon/icon';
 
 @Component({
     selector: 'app-products-editor-attributes',
     standalone: true,
-    imports: [AutocompleteAttributesValuesFieldComponent],
+    imports: [AutocompleteAttributesValuesFieldComponent, IconComponent],
     templateUrl: './products-editor-attributes.html',
     styleUrl: './products-editor-attributes.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

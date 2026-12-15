@@ -28,7 +28,7 @@ src/app/components/modules/statuses/
 
 Селектор `app-statuses-listing`. Таблица на базе `ListingComponent`.
 
-- **Колонки:** `id`, `title`, `position`.
+- **Колонки:** `id`, `title`, `position`; позиция сохраняется прямо из таблицы через общий `PositionCellComponent`.
 - **Состояние (signals):** `statuses`, `loading`, `meta`, `pageSize` (50), `page` (1).
 - **Методы:** `loadStatuses()`, `onRowClick()`, `onEdit()`, `onDelete()`, `createClick()`, `onSearch()`, `onSort()`, `onPageChange()`.
 

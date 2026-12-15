@@ -29,6 +29,7 @@ import { SkeletonComponent } from '../../../skeleton/skeleton';
         SkeletonComponent,
     ],
     templateUrl: './attributes-editor.html',
+    styleUrl: './attributes-editor.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AttributesEditorComponent implements OnInit {
@@ -36,6 +37,7 @@ export class AttributesEditorComponent implements OnInit {
     private readonly popupService = inject(PopupService);
     private readonly notificationService = inject(NotificationService);
 
+    compact = input<boolean>(false);
     id = input<number | null>(null);
     duplicateFromId = input<number | null>(null);
 
@@ -53,6 +55,11 @@ export class AttributesEditorComponent implements OnInit {
 
     ngOnInit(): void {
         const attributeId: number | null = this.id() ?? this.duplicateFromId();
+        if (this.compact()) {
+            this.isDisplay.set(true);
+            this.isFilter.set(true);
+        }
+
         if (attributeId !== null) {
             this.isEditMode.set(this.id() !== null);
             this.loadAttribute(attributeId);
@@ -82,6 +89,7 @@ export class AttributesEditorComponent implements OnInit {
     }
 
     async onSave(): Promise<void> {
+        if (this.saving() || !this.title().trim()) return;
         this.saving.set(true);
 
         try {

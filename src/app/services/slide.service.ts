@@ -36,7 +36,11 @@ export class SlideService {
         return firstValueFrom(this.http.post<SlidesShowResponse>(this.apiUrl, data));
     }
 
-    async update(id: number, data: FormData): Promise<SlidesShowResponse> {
+    async update(id: number, data: FormData | { position: number }): Promise<SlidesShowResponse> {
+        if (!(data instanceof FormData)) {
+            return firstValueFrom(this.http.put<SlidesShowResponse>(`${this.apiUrl}${id}`, data));
+        }
+
         data.set('_method', 'PUT');
         return firstValueFrom(this.http.post<SlidesShowResponse>(`${this.apiUrl}${id}`, data));
     }

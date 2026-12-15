@@ -1,10 +1,10 @@
 <div class="dropdown-field" (mouseleave)="close()">
-    <div class="dropdown-label" type="button" (click)="toggle()">
+    <button class="dropdown-label" type="button" [attr.aria-expanded]="isOpen()" (click)="toggle()">
         <span>{{ label() }}</span>
         <span class="arrow" [class.open]="isOpen()">
             <app-icon name="chevron-down" [size]="20" />
         </span>
-    </div>
+    </button>
 
     @if (isOpen()) {
         <ul class="dropdown-menu">

@@ -1,32 +1,59 @@
-<div class="editor-body">
-    <div class="value-add field-container">
+<section class="values-card" aria-label="Значения характеристики">
+    <form class="value-add" (ngSubmit)="addValue()">
         <input
-            class="input-field"
-            placeholder="Введите новое значение"
+            name="newValue"
+            aria-label="Новое значение"
+            placeholder="Введите новое значение…"
             [(ngModel)]="newValue"
-            (keyup.enter)="addValue()"
         />
-        <button class="primary" (click)="addValue()">Добавить</button>
-    </div>
+        <button type="submit" class="primary" [disabled]="!newValue().trim()">
+            <app-icon name="material/add" [size]="16" aria-hidden="true" />
+            Добавить
+        </button>
+    </form>
 
-    @if (values().length === 0) {
-        <div class="values-empty">Нет значений</div>
-    } @else {
-        <div class="values-list">
-            @for (value of values(); track $index) {
-                <div class="value-item field-container">
-                    <input
-                        class="input-field value-input"
-                        [value]="value.value"
-                        #valInput
-                        (blur)="onValueBlur($index, valInput.value)"
-                        (keyup.enter)="onValueBlur($index, valInput.value); valInput.blur()"
-                    />
-                    <button class="value-delete" (click)="deleteValue($index)" title="Удалить">
-                        ✕
-                    </button>
-                </div>
-            }
+    <header class="values-header">
+        <div class="values-heading">
+            <h2>Все значения</h2>
+            <span>· редактируйте прямо в списке</span>
         </div>
-    }
-</div>
+        <label class="values-search">
+            <app-icon name="material/search" [size]="16" aria-hidden="true" />
+            <input
+                #searchInput
+                type="search"
+                aria-label="Поиск значения"
+                placeholder="Поиск значения…"
+                [value]="query()"
+                (input)="query.set(searchInput.value)"
+            />
+        </label>
+    </header>
+
+    <div class="values-list">
+        @for (index of visibleIndexes(); track index) {
+            @let value = values()[index];
+            <div class="value-item">
+                <input
+                    #valueInput
+                    class="value-input"
+                    [value]="value.value"
+                    [attr.aria-label]="'Значение ' + (index + 1)"
+                    (blur)="onValueBlur(index, valueInput)"
+                    (keydown.enter)="$event.preventDefault(); valueInput.blur()"
+                />
+                <button
+                    class="value-delete"
+                    type="button"
+                    [attr.aria-label]="'Удалить ' + value.value"
+                    title="Удалить"
+                    (click)="deleteValue(index)"
+                >
+                    <app-icon name="material/close" [size]="14" aria-hidden="true" />
+                </button>
+            </div>
+        } @empty {
+            <div class="values-empty">{{ values().length ? 'Значения не найдены' : 'Нет значений' }}</div>
+        }
+    </div>
+</section>

@@ -5,7 +5,8 @@ export interface ListingColumn {
     title: string;
     sortable?: boolean;
     width?: string;
-    type?: 'text' | 'boolean' | 'link' | 'image';
+    type?: 'text' | 'boolean' | 'link' | 'image' | 'position';
+    min?: number;
     labels?: { true: string; false: string };
     isDefault?: boolean;
     formatter?: (row: any) => string;

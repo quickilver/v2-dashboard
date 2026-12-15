@@ -35,7 +35,7 @@ src/app/components/modules/categories/
 
 ### `CategoriesEditorComponent`
 
-Селектор `app-categories-editor`. Едитор категории в попапе с классом `with-tabs`.
+Селектор `app-categories-editor`. Едитор категории в попапе.
 
 - **Входы:** `id: number | null` (редактирование), `parentId: number` (предзаполнение родителя при создании из узла дерева).
 - **Табы:** `info` («Информация») и `parent` («Родительская категория»).

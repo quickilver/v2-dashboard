@@ -30,16 +30,16 @@ src/app/components/modules/pages/
 
 Селектор `app-pages-listing`. Таблица на базе `ListingComponent`.
 
-- **Колонки:** `id`, `title`, `alias`, `display` (`type: 'boolean'`).
+- **Колонки:** `id`, `title`, `alias`, `position` (`type: 'position'`), `display` (`type: 'boolean'`). Позиция сохраняется прямо из таблицы через общий `PositionCellComponent`.
 - **Состояние (signals):** `pages: PageModel[]`, `loading`, `meta`, `pageSize` (50), `page` (1).
 - **Приватные поля:** `currentSearch`, `currentSort`, `currentDirection`.
 - **Методы:** `loadPages()`, `onCreate()`, `onRowClick()`, `onEdit()`, `onDelete()`, `onSearch()`, `onSort()`, `onPageChange()`.
-- **Открытие едитора:** `PopupService.open('Создание страницы' | 'Редактирование страницы', PagesEditorComponent, { id }, 'with-tabs')`.
+- **Открытие едитора:** `PopupService.open('Создание страницы' | 'Редактирование страницы', PagesEditorComponent, { id })`.
 - **Особенность:** создание реализовано отдельным методом `onCreate()` (а не `createClick()`), поэтому в шаблоне используется `(createClick)="onCreate()"`.
 
 ### `PagesEditorComponent`
 
-Селектор `app-pages-editor`. Едитор страницы в попапе с классом `with-tabs`.
+Селектор `app-pages-editor`. Едитор страницы в попапе.
 
 - **Вход:** `id: number | null`.
 - **Табы:** `info` («Информация»), `seo` («SEO»), `content` («Контент»).
@@ -67,6 +67,7 @@ interface PageModel {
     seo_title: string | null;
     seo_description: string | null;
     seo_keywords: string | null;
+    position: number;
     display: boolean;
     created_at: string;
     updated_at: string;

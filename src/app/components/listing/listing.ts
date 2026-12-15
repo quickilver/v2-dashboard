@@ -7,11 +7,13 @@ import {
     ChangeDetectionStrategy,
     effect,
     inject,
+    linkedSignal,
+    ElementRef,
+    viewChild,
     TemplateRef,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { IconComponent } from '../icon/icon';
-import { InputFieldComponent } from '../fields/input-field/input-field';
 import { DropdownFieldComponent } from '../fields/dropdown-field/dropdown-field';
 import { SkeletonComponent } from '../skeleton/skeleton';
 import { DropdownOption } from '../../models/dropdown.model';
@@ -22,6 +24,7 @@ import { ListingSizesService } from '../../services/listing-sizes.service';
 import { ListingColumnsSettingsComponent } from './listing-columns-settings/listing-columns-settings';
 import { ListingPageSizesComponent } from './listing-page-sizes/listing-page-sizes';
 import { ListingSizesComponent } from './listing-sizes/listing-sizes';
+import { PositionCellComponent } from './position-cell/position-cell';
 import type { SortState } from '../../models/listing/sort-state.model';
 
 @Component({
@@ -30,12 +33,12 @@ import type { SortState } from '../../models/listing/sort-state.model';
     imports: [
         NgTemplateOutlet,
         IconComponent,
-        InputFieldComponent,
         DropdownFieldComponent,
         SkeletonComponent,
         ListingColumnsSettingsComponent,
         ListingPageSizesComponent,
         ListingSizesComponent,
+        PositionCellComponent,
     ],
     templateUrl: './listing.html',
     styleUrl: './listing.scss',
@@ -45,6 +48,7 @@ import type { SortState } from '../../models/listing/sort-state.model';
     },
 })
 export class ListingComponent {
+    private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('search');
     private readonly listingColumnsService = inject(ListingColumnsService);
     private readonly listingSizesService = inject(ListingSizesService);
 
@@ -53,7 +57,18 @@ export class ListingComponent {
     columnsStorageKey = input<string>('');
     sizable = input<boolean>(false);
     pageSizable = input<boolean>(false);
+    pageSizeLabel = input<string>('строк на странице');
+    emptyText = input<string>('Нет данных');
+    selectable = input<boolean>(false);
+    showCheckboxes = input<boolean>();
+    protected readonly hasCheckboxColumn = computed<boolean>(
+        () => this.showCheckboxes() ?? this.selectable(),
+    );
     data = input<any[]>([]);
+    protected readonly selectedRows = linkedSignal({
+        source: this.data,
+        computation: (): Set<unknown> => new Set(),
+    });
     loading = input<boolean>(false);
     meta = input<MetaModel | null>(null);
     pageSize = input<number>(20);
@@ -66,6 +81,7 @@ export class ListingComponent {
     actionsColumn = input<boolean>(false);
     duplicable = input<boolean>(false);
     cellTemplates = input<Partial<Record<string, TemplateRef<{ $implicit: unknown }>>>>({});
+    positionSave = input<((id: number, position: number, title: string) => Promise<unknown>) | null>(null);
     rowActionsTemplate = input<TemplateRef<{ $implicit: unknown }> | null>(null);
 
     sortChange = output<SortState>();
@@ -78,6 +94,7 @@ export class ListingComponent {
     duplicateClick = output<{ id: number }>();
     deleteClick = output<any>();
     createClick = output();
+    positionSaved = output<void>();
 
     searchQuery = signal<string | number>('');
     private readonly selectedSort = signal<SortState | null>(null);
@@ -162,6 +179,11 @@ export class ListingComponent {
         return pages;
     });
 
+    focusSearch(): void {
+        const input: HTMLInputElement | undefined = this.searchInput()?.nativeElement;
+        input?.focus();
+    }
+
     onSearch(value: string | number): void {
         this.searchQuery.set(value);
         this.searchChange.emit(value);
@@ -172,7 +194,7 @@ export class ListingComponent {
     }
 
     onSort(column: ListingColumn): void {
-        if (!column.sortable) return;
+        if (!this.sortable() || !column.sortable) return;
 
         const current = this.sortState();
         let newDirection: 'asc' | 'desc' = 'asc';
@@ -188,9 +210,21 @@ export class ListingComponent {
 
     getSortIcon(key: string): string {
         const state = this.sortState();
-        if (!state || state.key !== key) return 'arrows-up-down';
+        if (!state || state.key !== key) return 'material/unfold_more';
 
         return state.direction === 'asc' ? 'chevron-up' : 'chevron-down';
+    }
+
+    protected toggleAllRows(): void {
+        this.selectedRows.set(
+            this.selectedRows().size === this.data().length ? new Set() : new Set(this.data()),
+        );
+    }
+
+    protected toggleRow(row: unknown): void {
+        const selected: Set<unknown> = new Set(this.selectedRows());
+        if (!selected.delete(row)) selected.add(row);
+        this.selectedRows.set(selected);
     }
 
     onPageChange(page: number): void {

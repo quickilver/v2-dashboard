@@ -1,0 +1,16 @@
+@if (items().length > 0) {
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        @for (item of items(); track item.title) {
+            @if (!$first) {
+                <app-icon name="material/chevron_right" [size]="13" aria-hidden="true" />
+            }
+            @if (item.current) {
+                <span aria-current="page">{{ item.title }}</span>
+            } @else if (item.route) {
+                <a [routerLink]="item.route">{{ item.title }}</a>
+            } @else {
+                <span>{{ item.title }}</span>
+            }
+        }
+    </nav>
+}

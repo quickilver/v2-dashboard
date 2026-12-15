@@ -1,9 +1,22 @@
-<div class="user-info">
-    <app-icon name="user" class="user-icon" />
-    <div class="greeting-text">
-        <span>Добро пожаловать,</span><br />{{ authService.user()?.name }}
-    </div>
-    <div class="logout" (click)="handleLogout()">
-        <app-icon name="logout" />
-    </div>
+<div
+    class="user-info"
+    [class.compact]="compact()"
+    [attr.title]="compact() ? authService.user()?.name : null"
+>
+    <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+    @if (!compact()) {
+        <div class="profile">
+            <span class="name">{{ authService.user()?.name }}</span>
+            <span class="email">{{ authService.user()?.email }}</span>
+        </div>
+        <button
+            class="logout"
+            type="button"
+            aria-label="Выйти"
+            title="Выйти"
+            (click)="handleLogout()"
+        >
+            <app-icon name="material/logout" [size]="15" aria-hidden="true" />
+        </button>
+    }
 </div>

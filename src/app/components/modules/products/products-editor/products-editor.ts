@@ -10,8 +10,11 @@ import {
     model,
     signal,
     OnInit,
+    viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { IconComponent } from '../../../icon/icon';
+import type { Category } from '../../../../models/category.model';
 import { InputFieldComponent } from '../../../fields/input-field/input-field';
 import { CounterFieldComponent } from '../../../fields/counter-field/counter-field';
 import { WyswigFieldComponent } from '../../../fields/wyswig-field/wyswig-field';
@@ -44,6 +47,7 @@ import { SkeletonComponent } from '../../../skeleton/skeleton';
         FormsModule,
         TagsFieldComponent,
         InputFieldComponent,
+        IconComponent,
         CounterFieldComponent,
         WyswigFieldComponent,
         CategoriesTreeComponent,
@@ -79,9 +83,31 @@ export class ProductsEditorComponent implements OnInit {
     tab = signal<string>('info');
 
     title = model<string>('');
+    protected readonly alias = signal<string>('');
+    protected readonly loadFailed = signal<boolean>(false);
+    display = model<boolean>(false);
     sku = model<string>('');
     description = model<string>('');
     categories = model<number | number[] | null>(null);
+
+    protected readonly categoryTree = viewChild<CategoriesTreeComponent>('categoryTreeRef');
+    protected readonly categoryQuery = signal<string>('');
+    private readonly knownCategories = signal<Record<number, Category>>({});
+    protected readonly selectedCategories = computed<Category[]>(() =>
+        this.getCategoryIds()
+            .map((id) => this.knownCategories()[id])
+            .filter((category) => category !== undefined),
+    );
+    protected readonly canSave = computed<boolean>(
+        () =>
+            Boolean(this.title().trim() && this.sku().trim()) &&
+            !this.loading() &&
+            !this.loadFailed() &&
+            !this.saving() &&
+            !this.generatingDescription() &&
+            !this.searchingMedia() &&
+            !this.savingTag(),
+    );
 
     prices = signal<PriceModel[]>([]);
     attributes = signal<ProductAttribute[]>([]);
@@ -133,16 +159,21 @@ export class ProductsEditorComponent implements OnInit {
 
     private async loadProduct(id: number): Promise<void> {
         this.loading.set(true);
+        this.loadFailed.set(false);
         try {
             const response = await this.productService.show(id);
             const product = response.data;
             this.title.set(product.title);
+            this.display.set(product.display);
+            this.alias.set(this.isEditMode() ? (product.alias ?? '') : '');
             this.sku.set(this.isEditMode() ? product.sku : '');
             this.description.set(product.description ?? '');
 
-            if (product.categories && product.categories.length > 0) {
-                this.categories.set(product.categories.map((c) => c.id));
-            }
+            const categories: Category[] = product.categories ?? [];
+            this.knownCategories.set(
+                Object.fromEntries(categories.map((category) => [category.id, category])),
+            );
+            this.categories.set(categories.map((category) => category.id));
 
             const priceAmounts: Record<number, number | undefined> = {};
             for (const price of product.prices) {
@@ -162,6 +193,7 @@ export class ProductsEditorComponent implements OnInit {
             this.tags.set(product.tags ?? []);
             this.storeCounts.set(storeCounts);
         } catch (err) {
+            this.loadFailed.set(true);
             this.notificationService.error('Не удалось загрузить данные товара');
         } finally {
             this.loading.set(false);
@@ -198,12 +230,13 @@ export class ProductsEditorComponent implements OnInit {
                     'Заполнить описание',
                     ProductsMetadataPopupComponent,
                     { title, replaceDescription: previousDescription.trim() !== '' },
-                    'with-tabs',
                 );
             if (!result) return;
 
             if (this.title().trim() !== title || this.description() !== previousDescription) {
-                this.notificationService.info('Название или описание изменилось. Запустите заполнение снова.');
+                this.notificationService.info(
+                    'Название или описание изменилось. Запустите заполнение снова.',
+                );
                 return;
             }
 
@@ -218,7 +251,10 @@ export class ProductsEditorComponent implements OnInit {
                 attributes.map((attribute) => attributeKey(attribute.title)),
             );
             const knownIds = new Set<number>(attributes.map((attribute) => attribute.id));
-            let position: number = Math.max(0, ...attributes.map((attribute) => attribute.position));
+            let position: number = Math.max(
+                0,
+                ...attributes.map((attribute) => attribute.position),
+            );
             for (const attribute of result.attributes) {
                 const id: number = attribute.attribute_id ?? 0;
                 const name: string = attribute.title.trim();
@@ -252,12 +288,13 @@ export class ProductsEditorComponent implements OnInit {
                     yandex ? 'Яндекс Картинки' : 'Поиск фотографий товара',
                     ProductsMetadataPopupComponent,
                     { title, sku, media: true, yandex },
-                    'with-tabs',
                 );
             if (!result?.image_urls?.length) return;
 
             if (this.title().trim() !== title || (yandex && this.sku().trim() !== sku)) {
-                this.notificationService.info('Данные товара изменились. Запустите поиск фото снова.');
+                this.notificationService.info(
+                    'Данные товара изменились. Запустите поиск фото снова.',
+                );
                 return;
             }
 
@@ -276,20 +313,27 @@ export class ProductsEditorComponent implements OnInit {
             'image/bmp': 'bmp',
             'image/x-ms-bmp': 'bmp',
         };
-        const existingUrls: Set<string | undefined> = new Set(this.pictures().map((picture) => picture.sourceUrl));
-        const pendingUrls: string[] = [...new Set(urls)].filter((url) => !existingUrls.has(url));
-        const downloads: PromiseSettledResult<{ file: File; sourceUrl: string }>[] = await Promise.allSettled(
-            pendingUrls.map(async (url: string, index: number) => {
-                const blob: Blob = await this.openRouter.productPhoto(url);
-                const extension: string | undefined = Object.hasOwn(extensions, blob.type) ? extensions[blob.type] : undefined;
-                if (!extension || !blob.size) throw new Error('Недоступное изображение');
-
-                return {
-                    file: new File([blob], `product-photo-${index + 1}.${extension}`, { type: blob.type }),
-                    sourceUrl: url,
-                };
-            }),
+        const existingUrls: Set<string | undefined> = new Set(
+            this.pictures().map((picture) => picture.sourceUrl),
         );
+        const pendingUrls: string[] = [...new Set(urls)].filter((url) => !existingUrls.has(url));
+        const downloads: PromiseSettledResult<{ file: File; sourceUrl: string }>[] =
+            await Promise.allSettled(
+                pendingUrls.map(async (url: string, index: number) => {
+                    const blob: Blob = await this.openRouter.productPhoto(url);
+                    const extension: string | undefined = Object.hasOwn(extensions, blob.type)
+                        ? extensions[blob.type]
+                        : undefined;
+                    if (!extension || !blob.size) throw new Error('Недоступное изображение');
+
+                    return {
+                        file: new File([blob], `product-photo-${index + 1}.${extension}`, {
+                            type: blob.type,
+                        }),
+                        sourceUrl: url,
+                    };
+                }),
+            );
         if (this.destroyRef.destroyed) return;
 
         const photos: { file: File; sourceUrl: string }[] = downloads.flatMap((download) =>
@@ -299,14 +343,19 @@ export class ProductsEditorComponent implements OnInit {
         if (photos.length) {
             this.pictures.update((pictures) => {
                 const hasMain: boolean = pictures.some((picture) => picture.is_main);
-                return [...pictures, ...photos.map(({ file, sourceUrl }, index: number): ProductPictureItem => ({
-                    id: null,
-                    file,
-                    sourceUrl,
-                    previewUrl: URL.createObjectURL(file),
-                    is_main: !hasMain && index === 0,
-                    position: pictures.length + index + 1,
-                }))];
+                return [
+                    ...pictures,
+                    ...photos.map(
+                        ({ file, sourceUrl }, index: number): ProductPictureItem => ({
+                            id: null,
+                            file,
+                            sourceUrl,
+                            previewUrl: URL.createObjectURL(file),
+                            is_main: !hasMain && index === 0,
+                            position: pictures.length + index + 1,
+                        }),
+                    ),
+                ];
             });
             this.changeTab('media');
         }
@@ -320,8 +369,40 @@ export class ProductsEditorComponent implements OnInit {
         }
     }
 
+    protected retryLoad(): void {
+        const id: number | null = this.id() ?? this.duplicateFromId();
+        if (id !== null) void this.loadProduct(id);
+    }
+
+    protected generateSku(): void {
+        const bytes: Uint8Array = crypto.getRandomValues(new Uint8Array(6));
+        this.sku.set(
+            'SKU-' +
+                Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0'))
+                    .join('')
+                    .toUpperCase(),
+        );
+    }
+
+    protected searchCategories(value: string): void {
+        this.categoryQuery.set(value.trim());
+    }
+
+    protected rememberCategory(category: Category): void {
+        this.knownCategories.update((items) => ({ ...items, [category.id]: category }));
+    }
+
+    protected removeCategory(id: number): void {
+        this.categories.set(this.getCategoryIds().filter((selectedId) => selectedId !== id));
+    }
+
+    protected categoryPath(category: Category): string {
+        const ancestors = category.ancestors ?? [];
+        return ancestors.length ? ancestors.map((item) => item.title).join(' › ') : '';
+    }
+
     async onSave(): Promise<void> {
-        if (this.saving() || this.savingTag()) return;
+        if (!this.canSave()) return;
 
         this.saving.set(true);
 
@@ -375,6 +456,8 @@ export class ProductsEditorComponent implements OnInit {
 
             const data: ProductCreateRequest = {
                 title: this.title().trim(),
+                alias: this.alias().trim(),
+                display: this.display(),
                 sku: this.sku().trim(),
                 description: this.description() || null,
                 categories: categoryIds,

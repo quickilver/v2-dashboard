@@ -1,10 +1,12 @@
 <div class="address-bar">
     <span class="address-label">Адрес:</span>
     <div class="address-breadcrumbs">
-        <span class="crumb" (click)="navigate.emit('')">/</span>
+        <button type="button" class="crumb" (click)="navigate.emit(rootPath())">/</button>
         @for (segment of segments(); track $index) {
             <app-icon name="chevron-right" class="crumb-separator" />
-            <span class="crumb" (click)="navigate.emit(segmentPath($index))">{{ segment }}</span>
+            <button type="button" class="crumb" (click)="navigate.emit(segmentPath($index))">
+                {{ segment }}
+            </button>
         }
     </div>
 </div>
