@@ -22,6 +22,8 @@ export class AttributeService {
             if (params.page) httpParams = httpParams.set('page', params.page);
             if (params.per_page) httpParams = httpParams.set('per_page', params.per_page);
             if (params.query) httpParams = httpParams.set('query', params.query);
+            if (params.is_filter !== undefined)
+                httpParams = httpParams.set('is_filter', params.is_filter);
             if (params.sort) httpParams = httpParams.set('sort', params.sort);
             if (params.direction) httpParams = httpParams.set('direction', params.direction);
         }

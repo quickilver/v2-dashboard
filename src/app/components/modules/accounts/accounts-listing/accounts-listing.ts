@@ -112,14 +112,13 @@ export class AccountsListingComponent implements OnInit {
                 'Редактирование клиента',
                 AccountsEditorComponent,
                 { id: account.id },
-                'with-tabs',
             )
             .then(() => this.loadAccounts());
     }
 
     createClick(duplicateFromId: number | null = null): void {
         this.popupService
-            .open('Создание клиента', AccountsEditorComponent, { duplicateFromId }, 'with-tabs')
+            .open('Создание клиента', AccountsEditorComponent, { duplicateFromId })
             .then(() => this.loadAccounts());
     }
 

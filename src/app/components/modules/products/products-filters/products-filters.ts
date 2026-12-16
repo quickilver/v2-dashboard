@@ -1,13 +1,17 @@
+import { PopupService } from '../../../../services/popup.service';
 import {
     ChangeDetectionStrategy,
     Component,
     computed,
     inject,
     model,
+    ElementRef,
+    viewChild,
     OnInit,
     signal,
 } from '@angular/core';
-import { InputFieldComponent } from '../../../fields/input-field/input-field';
+import { CategoriesService } from '../../../../services/categories.service';
+import type { Category } from '../../../../models/category.model';
 import { CategoriesTreeComponent } from '../../../categories-tree/categories-tree';
 import { IconComponent } from '../../../icon/icon';
 import { StoreService } from '../../../../services/store.service';
@@ -25,29 +29,43 @@ import { ProductsFiltersAttributesComponent } from '../products-filters-attribut
 @Component({
     selector: 'app-products-filters',
     standalone: true,
-    imports: [
-        InputFieldComponent,
-        CategoriesTreeComponent,
-        IconComponent,
-        ProductsFiltersAttributesComponent,
-    ],
+    imports: [CategoriesTreeComponent, IconComponent, ProductsFiltersAttributesComponent],
     templateUrl: './products-filters.html',
     styleUrl: './products-filters.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductsFiltersComponent implements OnInit {
+    private readonly categoriesService = inject(CategoriesService);
     private readonly storeService = inject(StoreService);
     private readonly tagService = inject(TagService);
     private readonly priceService = inject(PriceService);
     private readonly notificationService = inject(NotificationService);
 
-    filters = model<ProductFilters>({
-        query: '',
-        categories: [],
-        stores: [],
-        tags: [],
-        prices: [],
-        attributes: [],
+    private readonly popupService = inject(PopupService);
+
+    cancel(): void {
+        this.popupService.resolve();
+    }
+
+    filters = model.required<ProductFilters>();
+
+    private readonly categorySearchInput =
+        viewChild<ElementRef<HTMLInputElement>>('categorySearch');
+    protected readonly categoryQuery = signal<string>('');
+    protected readonly categoryMatches = signal<Category[]>([]);
+    protected readonly categoriesLoading = signal<boolean>(false);
+    protected readonly categorySearchFailed = signal<boolean>(false);
+    private categoryRequestId: number = 0;
+
+    protected readonly activeCount = computed<number>(() => {
+        const { categories, stores, tags, prices, attributes } = this.filters();
+        return (
+            categories.length +
+            stores.length +
+            tags.length +
+            prices.length +
+            attributes.filter((attribute) => attribute.values.length > 0).length
+        );
     });
 
     tags = signal<TagModel[]>([]);
@@ -109,8 +127,39 @@ export class ProductsFiltersComponent implements OnInit {
         }
     }
 
-    onQueryChange(value: string | number): void {
-        this.update({ query: String(value) });
+    protected async searchCategories(value: string): Promise<void> {
+        const query: string = value.trim();
+        const requestId: number = ++this.categoryRequestId;
+        this.categoryQuery.set(query);
+        this.categoryMatches.set([]);
+        this.categoriesLoading.set(Boolean(query));
+        this.categorySearchFailed.set(false);
+        if (!query) return;
+
+        try {
+            const response = await this.categoriesService.index({ query, per_page: 100 });
+            if (requestId === this.categoryRequestId) this.categoryMatches.set(response.data);
+        } catch {
+            if (requestId === this.categoryRequestId) this.categorySearchFailed.set(true);
+        } finally {
+            if (requestId === this.categoryRequestId) this.categoriesLoading.set(false);
+        }
+    }
+
+    protected toggleCategory(id: number, event: Event): void {
+        const checked: boolean = (event.target as HTMLInputElement).checked;
+        const selected: number[] = this.filters().categories;
+        this.update({
+            categories: checked ? [...selected, id] : selected.filter((item) => item !== id),
+        });
+    }
+
+    protected apply(): void {
+        const filters: ProductFilters = this.filters();
+        this.popupService.resolve({
+            ...filters,
+            attributes: filters.attributes.filter((attribute) => attribute.values.length > 0),
+        });
     }
 
     onCategoriesChange(value: number | number[] | null): void {
@@ -120,7 +169,9 @@ export class ProductsFiltersComponent implements OnInit {
     onTagToggle(tagId: number, event: Event): void {
         const checked: boolean = (event.target as HTMLInputElement).checked;
         const selected: number[] = this.filters().tags;
-        this.update({ tags: checked ? [...selected, tagId] : selected.filter((id) => id !== tagId) });
+        this.update({
+            tags: checked ? [...selected, tagId] : selected.filter((id) => id !== tagId),
+        });
     }
 
     onStoreToggle(storeId: number, event: Event): void {
@@ -166,7 +217,10 @@ export class ProductsFiltersComponent implements OnInit {
     }
 
     reset(): void {
-        this.update({ query: '', categories: [], stores: [], tags: [], prices: [], attributes: [] });
+        const input: HTMLInputElement | undefined = this.categorySearchInput()?.nativeElement;
+        if (input) input.value = '';
+        this.searchCategories('');
+        this.update({ categories: [], stores: [], tags: [], prices: [], attributes: [] });
     }
 
     private update(partial: Partial<ProductFilters>): void {

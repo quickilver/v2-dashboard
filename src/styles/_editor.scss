@@ -54,7 +54,7 @@
     padding: 8px 20px;
     border: 1px solid $grey-light-2;
     background: #fff;
-    border-radius: 6px;
+    border-radius: $border-radius;
     cursor: pointer;
     font-size: 14px;
     color: $main-font-color;
@@ -79,40 +79,141 @@
 }
 
 .popup-dialog {
-    &.with-tabs {
-        .popup-header {
-            padding-bottom: 0 !important;
-            border-bottom: none !important;
+    app-icon > svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+    .popup-body:has(> * > .editor-actions, > * > * > .editor-actions) {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+
+        > :has(> .editor-actions, > * > .editor-actions) {
+            display: contents;
         }
 
-        .popup-body {
-            overflow: hidden !important;
+        > * > :has(> .editor-actions) {
             display: flex;
+            flex: 1 1 auto;
             flex-direction: column;
+            min-height: 0;
+        }
 
-            > * {
-                display: contents;
+        .editor-form {
+            flex: 1 1 auto;
+            overflow-y: auto;
+        }
+
+        .create-attribute > .editor-body {
+            min-height: 0;
+            overflow-y: auto;
+        }
+
+        .editor-actions {
+            flex: 0 0 auto;
+            margin-top: auto;
+        }
+    }
+
+    .tabs {
+        display: flex;
+        flex: 0 0 auto;
+        flex-wrap: nowrap;
+        gap: 4px;
+        padding: 0 24px;
+        overflow-x: auto;
+        border-bottom: 1px solid #e4e4e7;
+        background: #fff;
+
+        > div,
+        > button {
+            display: inline-flex;
+            flex: 0 0 auto;
+            align-items: center;
+            gap: 6px;
+            padding: 12px 10px;
+            border: 0;
+            border-bottom: 2px solid transparent;
+            border-radius: 0;
+            background: none;
+            color: #52525b;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+
+            &:hover,
+            &.is-active {
+                color: $primary-color;
             }
 
-            .editor-container {
-                display: flex;
-                flex-direction: column;
-                height: 100%;
-
-                .tabs {
-                    border-bottom: 1px solid $input-border-color;
-                }
-
-                .editor-form {
-                    flex: 1 1 auto;
-                    min-height: 0;
-                    overflow-y: auto;
-                }
-
-                .editor-actions {
-                    border-top: 1px solid $input-border-color;
-                }
+            &.is-active {
+                border-bottom-color: $primary-color;
             }
+        }
+
+        .tag {
+            padding: 2px 6px;
+            border-radius: $border-radius;
+            background: #ede9fe;
+            color: #5b21b6;
+            font-size: 11px;
+        }
+    }
+
+    .editor-form {
+        min-height: 0;
+        padding: 20px;
+        background: #f3f3f1;
+
+        .editor-body {
+            gap: 12px;
+            padding: 16px;
+            border: 1px solid #e4e4e7;
+            border-radius: $border-radius;
+            background: #fff;
+            box-shadow: $shadow;
+        }
+    }
+
+    .editor-actions {
+        justify-content: flex-end;
+        padding: 12px 20px;
+        border-top: 1px solid #e4e4e7;
+        background: #fff;
+
+        > button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            border-radius: 999px;
+
+            &::before {
+                flex: 0 0 16px;
+                width: 16px;
+                height: 16px;
+                background-color: currentColor;
+                mask: url('/assets/icons/material/close.svg') center / contain no-repeat;
+                content: '';
+            }
+
+            &.primary::before {
+                mask-image: url('/assets/icons/material/check.svg');
+            }
+        }
+    }
+}
+
+@media (max-width: 640px) {
+    .popup-dialog {
+        .tabs {
+            padding-inline: 12px;
+        }
+
+        .editor-form {
+            padding: 12px;
         }
     }
 }

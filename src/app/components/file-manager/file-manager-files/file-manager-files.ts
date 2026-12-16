@@ -1,6 +1,9 @@
 import {
     ChangeDetectionStrategy,
     Component,
+    ElementRef,
+    viewChild,
+    computed,
     effect,
     inject,
     input,
@@ -24,6 +27,7 @@ export class FileManagerFilesComponent {
     private readonly fileManagerService = inject(FileManagerService);
 
     readonly path = input<string>('');
+    readonly query = input<string>('');
     readonly rootPath = input<string>('');
     readonly selectable = input<boolean>(false);
     readonly navigate = output<string>();
@@ -32,7 +36,19 @@ export class FileManagerFilesComponent {
 
     readonly directories = signal<FileManagerDirectoryEntry[]>([]);
     readonly files = signal<FileManagerFileEntry[]>([]);
+    readonly visibleFiles = computed<FileManagerFileEntry[]>(() => {
+        const query: string = this.query().trim().toLocaleLowerCase();
+        return this.files().filter((file) => file.name.toLocaleLowerCase().includes(query));
+    });
+    readonly visibleDirectories = computed<FileManagerDirectoryEntry[]>(() => {
+        const query: string = this.query().trim().toLocaleLowerCase();
+        return this.directories().filter((directory) =>
+            directory.name.toLocaleLowerCase().includes(query),
+        );
+    });
     readonly loading = signal<boolean>(false);
+    private readonly folderInput = viewChild<ElementRef<HTMLInputElement>>('folderInput');
+    readonly savingFolder = signal<boolean>(false);
     readonly creatingFolder = signal<boolean>(false);
     readonly newFolderName = signal<string>('');
     readonly selectedPath = signal<string | null>(null);
@@ -50,6 +66,7 @@ export class FileManagerFilesComponent {
     }
 
     constructor() {
+        effect(() => this.folderInput()?.nativeElement.focus());
         effect(() => {
             this.path();
             this.selectedPath.set(null);
@@ -80,7 +97,8 @@ export class FileManagerFilesComponent {
 
     async confirmCreateFolder(): Promise<void> {
         const name = this.newFolderName().trim();
-        if (!name) return;
+        if (!name || this.savingFolder()) return;
+        this.savingFolder.set(true);
 
         try {
             await this.fileManagerService.createFolder(name, this.path());
@@ -89,6 +107,8 @@ export class FileManagerFilesComponent {
             this.folderCreated.emit();
         } catch {
             // error handled by interceptor or notification
+        } finally {
+            this.savingFolder.set(false);
         }
     }
 
@@ -98,9 +118,12 @@ export class FileManagerFilesComponent {
     }
 
     onInputKeydown(event: KeyboardEvent): void {
+        if (this.savingFolder()) return;
         if (event.key === 'Enter') {
+            event.preventDefault();
             this.confirmCreateFolder();
         } else if (event.key === 'Escape') {
+            event.preventDefault();
             this.cancelCreateFolder();
         }
     }

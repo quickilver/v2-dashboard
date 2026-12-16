@@ -1,0 +1,16 @@
+@use 'variables' as *;
+
+:host {
+    display: block;
+}
+
+input {
+    box-sizing: border-box;
+    width: 7rem;
+    max-width: 100%;
+    padding: 4px 8px;
+    border: 1px solid $grey-light-2;
+    border-radius: $border-radius;
+    background: $input-background-color;
+    color: $main-font-color;
+}

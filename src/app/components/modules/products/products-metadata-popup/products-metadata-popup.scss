@@ -93,7 +93,7 @@ table .attribute-actions {
         aspect-ratio: 1;
         object-fit: contain;
         border: 1px solid $grey-light-2;
-        border-radius: 6px;
+        border-radius: $border-radius;
     }
 }
 

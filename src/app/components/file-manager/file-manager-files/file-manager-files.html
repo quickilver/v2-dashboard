@@ -1,9 +1,9 @@
 <table>
     <thead>
         <tr>
-            <th>Название</th>
-            <th class="column-time">Время создания/изменения</th>
-            <th class="column-size">Размер</th>
+            <th scope="col">Название</th>
+            <th scope="col" class="column-time">Время создания/изменения</th>
+            <th scope="col" class="column-size">Размер</th>
         </tr>
     </thead>
     <tbody>
@@ -18,7 +18,9 @@
                 <tr class="clickable-row" (click)="navigate.emit(parentPath)">
                     <td>
                         <div class="file-item">
-                            <app-icon name="folder" />
+                            <span class="file-icon folder-icon" aria-hidden="true"
+                                ><app-icon name="material/folder" [size]="16"
+                            /></span>
                             <span><strong>...</strong></span>
                         </div>
                     </td>
@@ -30,32 +32,54 @@
                 <tr class="create-folder-row">
                     <td colspan="3">
                         <div class="file-item">
-                            <app-icon name="folder" />
+                            <span class="file-icon folder-icon" aria-hidden="true"
+                                ><app-icon name="material/create_new_folder" [size]="16"
+                            /></span>
                             <input
                                 class="create-folder-input"
                                 [value]="newFolderName()"
                                 (input)="onInputChange($event)"
                                 (keydown)="onInputKeydown($event)"
                                 placeholder="Название папки"
-                                autofocus
+                                #folderInput
+                                aria-label="Название папки"
                             />
-                            <button class="create-folder-btn save" (click)="confirmCreateFolder()">
-                                сохранить
+                            <button
+                                type="button"
+                                class="create-folder-btn save"
+                                [disabled]="!newFolderName().trim() || savingFolder()"
+                                (click)="confirmCreateFolder()"
+                            >
+                                <app-icon name="material/check" [size]="14" aria-hidden="true" />
+                                Сохранить
                             </button>
-                            <button class="create-folder-btn cancel" (click)="cancelCreateFolder()">
-                                отмена
+                            <button
+                                type="button"
+                                class="create-folder-btn cancel"
+                                [disabled]="savingFolder()"
+                                (click)="cancelCreateFolder()"
+                            >
+                                <app-icon
+                                    name="material/close"
+                                    [size]="14"
+                                    color="#991b1b"
+                                    aria-hidden="true"
+                                />
+                                Отмена
                             </button>
                         </div>
                     </td>
                 </tr>
             }
-            @if (directories().length) {
-                @for (dir of directories(); track dir.path) {
+            @if (visibleDirectories().length) {
+                @for (dir of visibleDirectories(); track dir.path) {
                     <tr class="clickable-row" (click)="navigateTo(dir)">
                         <td>
                             <div class="file-item">
-                                <app-icon name="folder" />
-                                <strong>{{ dir.name }}</strong>
+                                <span class="file-icon folder-icon" aria-hidden="true"
+                                    ><app-icon name="material/folder" [size]="16"
+                                /></span>
+                                <span class="folder-name" [title]="dir.name">{{ dir.name }}</span>
                             </div>
                         </td>
                         <td class="column-time">{{ formatDate(dir.created_at) }}</td>
@@ -63,17 +87,21 @@
                     </tr>
                 }
             }
-            @if (files().length) {
-                @for (file of files(); track file.path) {
+            @if (visibleFiles().length) {
+                @for (file of visibleFiles(); track file.path) {
                     <tr
                         [class.clickable-row]="selectable()"
                         [class.is-selected]="isFileSelected(file)"
+                        [attr.tabindex]="selectable() ? 0 : null"
+                        (keydown.enter)="selectFile(file)"
                         (click)="selectFile(file)"
                     >
                         <td>
                             <div class="file-item">
-                                <app-icon name="file" />
-                                <span>{{ file.name }}</span>
+                                <span class="file-icon document-icon" aria-hidden="true"
+                                    ><app-icon name="material/description" [size]="16"
+                                /></span>
+                                <span [title]="file.name">{{ file.name }}</span>
                             </div>
                         </td>
                         <td class="column-time">{{ formatDate(file.last_modified) }}</td>
@@ -82,9 +110,9 @@
                 }
             }
 
-            @if (!files().length && !directories().length) {
+            @if (!creatingFolder() && !visibleFiles().length && !visibleDirectories().length) {
                 <tr>
-                    <td colspan="3">Нет данных</td>
+                    <td colspan="3">{{ query().trim() ? 'Файлы не найдены' : 'Папка пуста' }}</td>
                 </tr>
             }
         }

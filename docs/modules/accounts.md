@@ -36,12 +36,12 @@ src/app/components/modules/accounts/
 - **Состояние (signals):** `accounts`, `loading`, `meta`, `pageSize` (50), `page` (1).
 - **Приватное состояние:** `search`, `sort`, `direction`.
 - **Методы:** `loadAccounts()`, `onSearch()`, `onRowClick()`, `onEdit()`, `createClick()`, `onDelete()`, `onSort()`, `onPageChange()`.
-- **Открытие едитора:** `PopupService.open('Создание клиента' | 'Редактирование клиента', AccountsEditorComponent, { id }, 'with-tabs')`; после закрытия попапа листинг перезагружается.
+- **Открытие едитора:** `PopupService.open('Создание клиента' | 'Редактирование клиента', AccountsEditorComponent, { id })`; после закрытия попапа листинг перезагружается.
 - **Удаление:** подтверждение через `ConfirmService`, затем `AccountService.delete()`.
 
 ### `AccountsEditorComponent`
 
-Селектор `app-accounts-editor`. Едитор клиента в попапе с классом `with-tabs`.
+Селектор `app-accounts-editor`. Едитор клиента в попапе.
 
 - **Вход:** `id: number | null` — если передан, едитор работает в режиме редактирования и загружает данные через `AccountService.show(id)`.
 - **Табы:** `info` («Информация») и `orders` («Заказы» с счётчиком, доступен только в режиме редактирования).

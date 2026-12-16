@@ -1,16 +1,14 @@
 <div class="header">
     <div class="title">Отчёт по поступлениям</div>
-    <div class="actions"></div>
+    <div class="actions">
+        <button type="button" class="filter-toggle" aria-haspopup="dialog" (click)="openFilters()">
+            <app-icon name="material/tune" [size]="14" aria-hidden="true" />
+            Фильтры
+        </button>
+    </div>
 </div>
 
 <div class="receive-reports-container">
-    <div class="receive-reports-header">
-        <app-receive-reports-filters
-            [filters]="filters()"
-            (filtersChange)="onFiltersChange($event)"
-        />
-    </div>
-
     <div class="receive-reports-content">
         @if (loading()) {
             <app-skeleton [count]="6" width="100%" [height]="48" [gap]="12" />

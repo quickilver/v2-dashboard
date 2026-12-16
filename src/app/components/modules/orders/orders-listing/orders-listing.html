@@ -1,22 +1,39 @@
-<div class="orders-listing-container">
-    <app-orders-filters [filters]="filters()" (filtersChange)="onFiltersChange($event)" />
-    <app-listing
-        [columns]="columns()"
-        [availableColumns]="columns()"
-        [columnsStorageKey]="columnsStorageKey"
-        [data]="orders()"
-        [loading]="loading()"
-        [meta]="meta()"
-        [pageSize]="pageSize()"
-        [page]="page()"
-        title="Заказы"
-        [actionsColumn]="false"
-        [sizable]="true"
-        [searchable]="false"
-        (rowClick)="onRowClick($event)"
-        (sortChange)="onSort($event)"
-        (pageChange)="onPageChange($event)"
-        (pageSizeChange)="onPageSizeChange($event)"
-        (createClick)="createClick()"
-    />
-</div>
+<app-listing
+    [columns]="columns()"
+    [availableColumns]="columns()"
+    [columnsStorageKey]="columnsStorageKey"
+    [data]="orders()"
+    [loading]="loading()"
+    [meta]="meta()"
+    [pageSize]="pageSize()"
+    [page]="page()"
+    title="Заказы"
+    [actionsColumn]="false"
+    [sizable]="true"
+    searchPlaceholder="Поиск по номеру, телефону, email или ID"
+    pageSizeLabel="заказов на странице"
+    emptyText="По вашему запросу заказы не найдены."
+    [pageSizable]="true"
+    (rowClick)="onRowClick($event)"
+    (searchChange)="onSearch($event.toString())"
+    (sortChange)="onSort($event)"
+    (pageChange)="onPageChange($event)"
+    (pageSizeChange)="onPageSizeChange($event)"
+    (createClick)="createClick()"
+>
+    <button
+        filter-actions
+        type="button"
+        class="filter-toggle"
+        [class.is-active]="filterCount() > 0"
+        aria-haspopup="dialog"
+        [attr.aria-expanded]="filtersOpen()"
+        (click)="openFilters()"
+    >
+        <app-icon name="material/tune" [size]="14" aria-hidden="true" />
+        Фильтры
+        @if (filterCount()) {
+            <span class="filter-count">{{ filterCount() }}</span>
+        }
+    </button>
+</app-listing>

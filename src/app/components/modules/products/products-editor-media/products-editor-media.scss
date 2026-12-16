@@ -5,7 +5,7 @@
 }
 
 .media-upload {
-    margin-bottom: 20px;
+    margin-bottom: 16px;
 }
 
 .media-dropzone {
@@ -14,9 +14,9 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    padding: 30px;
+    padding: 24px;
     border: 2px dashed $grey-light-2;
-    border-radius: $input-radius;
+    border-radius: $border-radius;
     background: $input-background-color;
     color: $grey;
     font-size: 14px;
@@ -41,15 +41,16 @@
 
 .media-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 12px;
 }
 
 .media-item {
     position: relative;
     aspect-ratio: 1;
-    border: 2px solid transparent;
-    border-radius: $input-radius;
+    border: 2px solid #e4e4e7;
+    box-shadow: $shadow;
+    border-radius: $border-radius;
     overflow: hidden;
     background: $grey-light;
     cursor: grab;
@@ -77,7 +78,7 @@
         font-size: 11px;
         color: #ffffff;
         background: $primary-color;
-        border-radius: $input-radius;
+        border-radius: $border-radius;
     }
 
     .media-item-actions {
@@ -105,7 +106,7 @@
         color: #ffffff;
         background: rgba(0, 0, 0, 0.6);
         border: none;
-        border-radius: $input-radius;
+        border-radius: $border-radius;
         cursor: pointer;
 
         &:hover {
@@ -123,4 +124,43 @@
     text-align: center;
     color: $grey;
     font-size: 14px;
+}
+
+.media-dropzone {
+    position: relative;
+    background: #f8f8f6;
+    color: #18181b;
+    text-align: center;
+
+    input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+    }
+
+    app-icon {
+        display: inline-flex;
+        color: #52525b;
+    }
+
+    &:focus-within {
+        outline: 2px solid #722ed066;
+    }
+}
+
+.media-item:focus-within .media-item-actions {
+    opacity: 1;
+}
+
+@media (hover: none) {
+    .media-item .media-item-actions {
+        opacity: 1;
+    }
+}
+
+@media (max-width: 640px) {
+    .media-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }

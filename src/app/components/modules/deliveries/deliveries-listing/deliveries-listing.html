@@ -1,5 +1,8 @@
 <app-listing
+    [positionSave]="savePosition"
+    (positionSaved)="loadDeliveries()"
     [columns]="columns()"
+    [initialSort]="defaultSort"
     [availableColumns]="columns()"
     [columnsStorageKey]="columnsStorageKey"
     [data]="deliveries()"

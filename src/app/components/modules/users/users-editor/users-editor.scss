@@ -1,10 +1,9 @@
 @use 'variables' as *;
 
-.modules-list {
+.editor-form .editor-body.modules-list {
     display: flex;
     flex-direction: column;
     gap: 0;
-    overflow-y: auto;
 
     .checkbox-label {
         display: flex;
@@ -22,7 +21,6 @@
 
         &.parent {
             font-weight: 600;
-            margin-top: 4px;
         }
 
         &.child {

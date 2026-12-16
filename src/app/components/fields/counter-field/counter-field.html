@@ -16,6 +16,7 @@
             type="number"
             class="input-field counter-input"
             [value]="value()"
+            [attr.aria-label]="inputLabel() || label() || null"
             [readonly]="!editable()"
             (input)="onInput($event)"
         />

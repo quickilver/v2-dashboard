@@ -1,13 +1,26 @@
 <div class="columns-settings">
-    <button type="button" class="columns-settings-toggle" (click)="toggleOpen()">
-        <app-icon name="columns" [size]="20" class="toggle-icon" />
+    <button
+        type="button"
+        class="columns-settings-toggle"
+        [attr.aria-expanded]="isOpen()"
+        (click)="toggleOpen()"
+    >
+        <app-icon name="material/view_column" [size]="14" class="toggle-icon" aria-hidden="true" />
+        Колонки
     </button>
 
     @if (isOpen()) {
         <div class="columns-settings-panel">
             <div class="columns-settings-header">
                 <span>Настройка колонок</span>
-                <button type="button" class="columns-settings-close" (click)="close()">✕</button>
+                <button
+                    type="button"
+                    class="columns-settings-close"
+                    aria-label="Закрыть"
+                    (click)="close()"
+                >
+                    <app-icon name="material/close" [size]="16" aria-hidden="true" />
+                </button>
             </div>
 
             <ul class="columns-settings-list">
@@ -22,7 +35,12 @@
                     >
                         <span class="columns-settings-handle">
                             @if (isVisible(column.key)) {
-                                <app-icon name="sortable" [size]="16" class="sortable-icon" />
+                                <app-icon
+                                    name="material/drag_indicator"
+                                    [size]="14"
+                                    class="sortable-icon"
+                                    aria-hidden="true"
+                                />
                             }
                         </span>
                         <label class="columns-settings-label">

@@ -1,4 +1,6 @@
 <app-listing
+    [positionSave]="savePosition"
+    (positionSaved)="loadSlides()"
     [columns]="columns()"
     [initialSort]="defaultSort"
     [availableColumns]="columns()"

@@ -1,32 +1,88 @@
 @use 'variables' as *;
 
+.order-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 24px;
+    border-bottom: 1px solid #e4e4e7;
+    background: #fff;
+
+    .popup-title {
+        margin: 0;
+        color: #18181b;
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 24px;
+    }
+}
+
+.order-status {
+    padding: 4px 8px;
+    border-radius: $border-radius;
+    background: #f4f4f5;
+    color: #52525b;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.order-close {
+    display: grid;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    margin-left: auto;
+    padding: 0;
+    place-items: center;
+    border: 1px solid #e4e4e7;
+    border-radius: $border-radius;
+    background: #fff;
+    color: #52525b;
+    cursor: pointer;
+}
+
+.order-info-cards {
+    display: grid;
+    gap: 16px;
+}
+
+.order-summary-card {
+    padding: 0 !important;
+    overflow: hidden;
+}
+
 .info-block {
-    background: $grey-light;
-    padding: 5px 20px;
-    border-radius: $input-radius;
+    display: grid;
 
     .info-row {
-        display: flex;
-        align-items: flex-start;
-        gap: 16px;
-        padding: 10px 0;
-        border-bottom: 1px solid $grey;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        align-items: center;
+        gap: 12px;
+        padding: 12px 20px;
+        border-bottom: 1px solid #e4e4e7;
 
         &:last-child {
-            border-bottom: none;
+            border-bottom: 0;
         }
 
         .info-label {
-            flex: 0 0 200px;
-            font-size: 14px;
-            font-weight: bold;
-            color: $main-font-color;
+            color: #71717a;
+            font-size: 12px;
+            font-weight: 500;
         }
 
         .info-value {
-            flex: 1;
-            font-size: 14px;
-            color: $main-font-color;
+            min-width: 0;
+            color: #18181b;
+            font-size: 13px;
+            overflow-wrap: anywhere;
         }
+    }
+}
+
+@media (max-width: 640px) {
+    .info-block .info-row {
+        grid-template-columns: minmax(0, 1fr);
     }
 }

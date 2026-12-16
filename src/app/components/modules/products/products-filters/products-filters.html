@@ -1,16 +1,26 @@
-<div class="filters-title">Фильтры</div>
-<div class="products-filters">
-    <div class="filters-group filters-search">
-        <app-input-field
-            class="filters-search"
-            placeholder="Поиск по названию, артикулу или описанию"
-            [value]="filters().query"
-            (valueChange)="onQueryChange($event)"
-        />
+<header class="filters-header">
+    <h2 id="catalog-filter-title">
+        <app-icon name="material/tune" [size]="18" aria-hidden="true" />
+        Фильтры
+        @if (activeCount()) {
+            <span class="filters-count">{{ activeCount() }}</span>
+        }
+    </h2>
+    <div class="filters-header-actions">
+        <button type="button" class="filters-reset" (click)="reset()">Сбросить</button>
+        <button type="button" class="filters-close" aria-label="Закрыть" (click)="cancel()">
+            <app-icon name="material/close" [size]="15" aria-hidden="true" />
+        </button>
     </div>
-
+</header>
+<div class="filters-body">
     <div class="filters-group">
-        <div class="filters-group-title" (click)="toggleGroup('categories')">
+        <button
+            type="button"
+            class="filters-group-title"
+            [attr.aria-expanded]="isExpanded('categories')"
+            (click)="toggleGroup('categories')"
+        >
             <span>
                 Категории
                 @if (categoriesCount()) {
@@ -18,23 +28,63 @@
                 }
             </span>
             <span class="filters-group-arrow" [class.is-open]="isExpanded('categories')">
-                <app-icon name="chevron-down" [size]="16" />
+                <app-icon name="material/expand_more" [size]="16" aria-hidden="true" />
             </span>
-        </div>
+        </button>
         @if (isExpanded('categories')) {
             <div class="filters-group-content">
-                <app-categories-tree
-                    [selectable]="true"
-                    [multiple]="true"
-                    [value]="filters().categories"
-                    (valueChange)="onCategoriesChange($event)"
-                />
+                <label class="filters-search">
+                    <app-icon name="material/search" [size]="15" aria-hidden="true" />
+                    <input
+                        #categorySearch
+                        class="filters-input"
+                        type="search"
+                        placeholder="Поиск категории..."
+                        aria-label="Поиск категории"
+                        (input)="searchCategories(categorySearch.value)"
+                    />
+                </label>
+
+                @if (categoryQuery()) {
+                    @if (categoriesLoading()) {
+                        <div class="filters-empty" role="status">Загрузка...</div>
+                    } @else if (categorySearchFailed()) {
+                        <div class="filters-empty" role="status">
+                            Не удалось загрузить категории
+                        </div>
+                    } @else {
+                        @for (category of categoryMatches(); track category.id) {
+                            <label class="filters-option">
+                                <input
+                                    type="checkbox"
+                                    [checked]="filters().categories.includes(category.id)"
+                                    (change)="toggleCategory(category.id, $event)"
+                                />
+                                {{ category.title }}
+                            </label>
+                        } @empty {
+                            <div class="filters-empty">Категории не найдены</div>
+                        }
+                    }
+                } @else {
+                    <app-categories-tree
+                        [selectable]="true"
+                        [multiple]="true"
+                        [value]="filters().categories"
+                        (valueChange)="onCategoriesChange($event)"
+                    />
+                }
             </div>
         }
     </div>
 
     <div class="filters-group">
-        <div class="filters-group-title" (click)="toggleGroup('stores')">
+        <button
+            type="button"
+            class="filters-group-title"
+            [attr.aria-expanded]="isExpanded('stores')"
+            (click)="toggleGroup('stores')"
+        >
             <span>
                 Склады
                 @if (storesCount()) {
@@ -42,9 +92,9 @@
                 }
             </span>
             <span class="filters-group-arrow" [class.is-open]="isExpanded('stores')">
-                <app-icon name="chevron-down" [size]="16" />
+                <app-icon name="material/expand_more" [size]="16" aria-hidden="true" />
             </span>
-        </div>
+        </button>
         @if (isExpanded('stores')) {
             <div class="filters-group-content filters-options">
                 @for (store of stores(); track store.id) {
@@ -64,7 +114,12 @@
     </div>
 
     <div class="filters-group">
-        <div class="filters-group-title" (click)="toggleGroup('prices')">
+        <button
+            type="button"
+            class="filters-group-title"
+            [attr.aria-expanded]="isExpanded('prices')"
+            (click)="toggleGroup('prices')"
+        >
             <span>
                 Цены
                 @if (pricesCount()) {
@@ -72,9 +127,9 @@
                 }
             </span>
             <span class="filters-group-arrow" [class.is-open]="isExpanded('prices')">
-                <app-icon name="chevron-down" [size]="16" />
+                <app-icon name="material/expand_more" [size]="16" aria-hidden="true" />
             </span>
-        </div>
+        </button>
         @if (isExpanded('prices')) {
             <div class="filters-group-content filters-prices">
                 @for (price of prices(); track price.id) {
@@ -85,20 +140,22 @@
                         <div class="filters-price-range">
                             <input
                                 type="number"
-                                class="filters-price-input"
+                                class="filters-input"
                                 placeholder="от"
+                                [attr.aria-label]="price.title + ' от'"
                                 min="0"
                                 [value]="getPriceFilter(price.id)?.min ?? ''"
-                                (change)="onPriceRangeChange(price.id, 'min', $event)"
+                                (input)="onPriceRangeChange(price.id, 'min', $event)"
                             />
                             <span class="filters-price-separator">—</span>
                             <input
                                 type="number"
-                                class="filters-price-input"
+                                class="filters-input"
                                 placeholder="до"
+                                [attr.aria-label]="price.title + ' до'"
                                 min="0"
                                 [value]="getPriceFilter(price.id)?.max ?? ''"
-                                (change)="onPriceRangeChange(price.id, 'max', $event)"
+                                (input)="onPriceRangeChange(price.id, 'max', $event)"
                             />
                         </div>
                     </div>
@@ -110,7 +167,12 @@
     </div>
 
     <div class="filters-group">
-        <div class="filters-group-title" (click)="toggleGroup('tags')">
+        <button
+            type="button"
+            class="filters-group-title"
+            [attr.aria-expanded]="isExpanded('tags')"
+            (click)="toggleGroup('tags')"
+        >
             <span>
                 Теги
                 @if (tagsCount()) {
@@ -118,9 +180,9 @@
                 }
             </span>
             <span class="filters-group-arrow" [class.is-open]="isExpanded('tags')">
-                <app-icon name="chevron-down" [size]="16" />
+                <app-icon name="material/expand_more" [size]="16" aria-hidden="true" />
             </span>
-        </div>
+        </button>
         @if (isExpanded('tags')) {
             <div class="filters-group-content filters-options">
                 @for (tag of tags(); track tag.id) {
@@ -144,3 +206,7 @@
         (valueChange)="onAttributesChange($event)"
     />
 </div>
+<footer class="filters-footer">
+    <button type="button" class="filters-cancel" (click)="cancel()">Отмена</button>
+    <button type="button" class="primary" (click)="apply()">Применить</button>
+</footer>

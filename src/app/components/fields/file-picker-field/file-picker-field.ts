@@ -25,6 +25,8 @@ export class FilePickerFieldComponent {
         const file = await this.popupService.open<FileManagerFileEntry>(
             'Файловый менеджер',
             FileManagerPopupComponent,
+            {},
+            'file-manager-dialog',
         );
 
         if (file) {

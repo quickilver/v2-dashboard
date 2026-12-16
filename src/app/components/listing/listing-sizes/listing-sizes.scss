@@ -7,23 +7,27 @@
 .sizes-settings-toggle {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    padding: 8px 14px;
-    font-size: 14px;
+    gap: 6px;
+    padding: 6px 12px;
+    font-size: 13px;
+    line-height: 16px;
+    font-weight: 500;
     color: $main-font-color;
     background: #ffffff;
-    border: 1px solid $input-border-color;
-    border-radius: $input-radius;
+    border: 1px solid #e4e4e7;
+    box-shadow: $shadow;
+    border-radius: $border-radius;
     cursor: pointer;
     transition: 0.2s ease-in-out;
 
-    &:hover {
+    &:hover,
+    &[aria-expanded='true'] {
         border-color: $primary-color;
         color: $primary-color;
     }
 
     .toggle-icon {
-        font-size: 18px;
+        color: #52525b;
     }
 }
 
@@ -32,10 +36,10 @@
     top: calc(100% + 8px);
     right: 0;
     z-index: 100;
-    width: 220px;
+    width: 208px;
     padding: 12px;
     background: #ffffff;
-    border-radius: $input-radius;
+    border-radius: $border-radius;
     box-shadow: $shadow;
     border: 1px solid $grey-light-2;
 }
@@ -51,10 +55,12 @@
 
 .sizes-settings-close {
     padding: 0;
-    width: 20px;
-    height: 20px;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
     font-size: 12px;
-    color: $grey;
+    color: #52525b;
     background: none;
     border: none;
     cursor: pointer;
@@ -76,9 +82,12 @@
 .sizes-settings-item {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 6px 8px;
-    border-radius: $input-radius;
+    width: 100%;
+    padding: 8px 12px;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    border-radius: $border-radius;
     font-size: 14px;
     color: $main-font-color;
     cursor: pointer;
@@ -93,25 +102,14 @@
     }
 }
 
-.sizes-settings-preview {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-
-    &.preview-large {
-        font-size: 20px;
-    }
-
-    &.preview-normal {
-        font-size: 16px;
-    }
-
-    &.preview-small {
-        font-size: 13px;
+@media (max-width: 480px) {
+    .sizes-settings-panel {
+        right: auto;
+        left: 0;
     }
 }
 
-.sizes-settings-title {
-    flex: 1;
+app-icon {
+    display: inline-flex;
+    fill: currentColor;
 }

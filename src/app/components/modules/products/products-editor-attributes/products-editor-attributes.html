@@ -1,23 +1,27 @@
-<div class="attributes-add">
-    <app-autocomplete-attributes-values-field
-        label="Добавить характеристику"
-        [(value)]="newAttribute"
-        (submit)="addAttribute()"
-    />
-    <button class="primary" (click)="addAttribute()">Добавить</button>
-</div>
+<section class="attribute-card">
+    <h2>Добавить характеристику</h2>
+    <div class="attributes-add">
+        <app-autocomplete-attributes-values-field
+            [(value)]="newAttribute"
+            attributePlaceholder="Характеристика"
+            valuePlaceholder="Значение"
+            (submit)="addAttribute()"
+        />
+        <button type="button" class="primary" (click)="addAttribute()">Добавить</button>
+    </div>
+</section>
 
 @if (attributes().length === 0) {
-    <div class="attributes-empty">Нет характеристик</div>
+    <div class="attribute-card attributes-empty">Нет характеристик</div>
 } @else {
-    <div class="attributes-table">
+    <div class="attribute-card attributes-table">
         <table>
             <thead>
                 <tr>
-                    <th>Позиция</th>
-                    <th>Характеристика</th>
-                    <th>Значение</th>
-                    <th class="actions-th"></th>
+                    <th scope="col" class="position-th">Позиция</th>
+                    <th scope="col">Характеристика</th>
+                    <th scope="col">Значение</th>
+                    <th scope="col" class="actions-th" aria-label="Действия"></th>
                 </tr>
             </thead>
             <tbody>
@@ -28,6 +32,7 @@
                                 type="number"
                                 class="position-input"
                                 min="1"
+                                [attr.aria-label]="'Позиция: ' + attribute.title"
                                 [value]="attribute.position"
                                 (blur)="onPositionBlur(i, $event)"
                                 (keyup.enter)="onPositionEnter(i, $event)"
@@ -37,11 +42,12 @@
                         <td>{{ attribute.value }}</td>
                         <td class="actions-td">
                             <button
+                                type="button"
                                 class="value-delete"
                                 (click)="removeAttribute(i)"
-                                title="Удалить"
+                                [attr.aria-label]="'Удалить: ' + attribute.title"
                             >
-                                ✕
+                                <app-icon name="material/close" [size]="16" aria-hidden="true" />
                             </button>
                         </td>
                     </tr>

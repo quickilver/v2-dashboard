@@ -1,4 +1,15 @@
-import { Component, signal, ChangeDetectionStrategy, OnInit, inject } from '@angular/core';
+import {
+    Component,
+    signal,
+    ChangeDetectionStrategy,
+    OnInit,
+    inject,
+    DestroyRef,
+    viewChild,
+} from '@angular/core';
+import { QuickAction } from '../../../../models/quick-action.model';
+import { QuickActionsService } from '../../../../services/quick-actions.service';
+import { IconComponent } from '../../../icon/icon';
 import { ListingComponent } from '../../../listing/listing';
 import { ListingColumn } from '../../../../models/listing.model';
 import { AttributeService } from '../../../../services/attribute.service';
@@ -14,24 +25,28 @@ import { AttributeIndexParams } from '../../../../models/params/attribute-index.
 @Component({
     selector: 'app-attributes-listing',
     standalone: true,
-    imports: [ListingComponent],
+    imports: [ListingComponent, IconComponent],
     templateUrl: './attributes-listing.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AttributesListingComponent implements OnInit {
+    private readonly quickActions = inject(QuickActionsService);
+    private readonly destroyRef = inject(DestroyRef);
+    private readonly listing = viewChild.required(ListingComponent);
     private readonly attributeService = inject(AttributeService);
     private readonly confirmService = inject(ConfirmService);
     private readonly popupService = inject(PopupService);
     private readonly notificationService = inject(NotificationService);
 
     columns = signal<ListingColumn[]>([
-        { key: 'id', title: 'ID', sortable: true, width: '60px', isDefault: true },
+        { key: 'id', title: 'ID', sortable: true, width: '96px', isDefault: true },
         { key: 'title', title: 'Название', sortable: true, isDefault: true },
         {
             key: 'is_display',
             title: 'Отображение',
             sortable: true,
             type: 'boolean',
+            width: '160px',
             labels: { true: 'Да', false: 'Нет' },
             isDefault: true,
         },
@@ -40,6 +55,7 @@ export class AttributesListingComponent implements OnInit {
             title: 'Фильтр',
             sortable: true,
             type: 'boolean',
+            width: '160px',
             labels: { true: 'Да', false: 'Нет' },
             isDefault: true,
         },
@@ -54,15 +70,43 @@ export class AttributesListingComponent implements OnInit {
     pageSize = signal<number>(50);
     page = signal<number>(1);
 
+    protected readonly filterOnly = signal<boolean>(false);
+
+    private requestId: number = 0;
     private currentSearch: string = '';
     private currentSort: string = '';
     private currentDirection: 'asc' | 'desc' = 'asc';
 
     ngOnInit(): void {
+        const actions: QuickAction[] = [
+            {
+                title: 'Создать новую характеристику',
+                icon: 'add_circle',
+                key: 'n',
+                run: () => this.createClick(),
+            },
+            {
+                title: 'Переключить «Фильтры»',
+                icon: 'tune',
+                key: 'f',
+                run: () => this.toggleFilter(),
+            },
+            {
+                title: 'Перейти к поиску по таблице',
+                icon: 'search',
+                key: '/',
+                run: () => this.listing().focusSearch(),
+            },
+        ];
+        this.quickActions.actions.set(actions);
+        this.destroyRef.onDestroy(() => {
+            if (this.quickActions.actions() === actions) this.quickActions.actions.set([]);
+        });
         this.loadAttributes();
     }
 
     async loadAttributes(): Promise<void> {
+        const requestId: number = ++this.requestId;
         this.loading.set(true);
         try {
             const params: AttributeIndexParams = {
@@ -71,15 +115,19 @@ export class AttributesListingComponent implements OnInit {
                 query: this.currentSearch,
                 sort: this.currentSort,
                 direction: this.currentDirection,
+                is_filter: this.filterOnly() ? 1 : undefined,
             };
 
             const response: AttributesIndexResponse = await this.attributeService.index(params);
+            if (requestId !== this.requestId) return;
             this.attributes.set(response.data);
             this.meta.set(response.meta);
         } catch (error) {
-            this.notificationService.error('Ошибка при загрузке характеристик');
+            if (requestId === this.requestId) {
+                this.notificationService.error('Ошибка при загрузке характеристик');
+            }
         } finally {
-            this.loading.set(false);
+            if (requestId === this.requestId) this.loading.set(false);
         }
     }
 
@@ -93,7 +141,6 @@ export class AttributesListingComponent implements OnInit {
                 'Редактирование характеристики',
                 AttributesEditorComponent,
                 { id: attribute.id },
-                'with-tabs',
             )
             .then(() => {
                 this.loadAttributes();
@@ -122,10 +169,10 @@ export class AttributesListingComponent implements OnInit {
     createClick(duplicateFromId: number | null = null): void {
         this.popupService
             .open(
-                'Создание характеристики',
+                duplicateFromId === null ? 'Новая характеристика' : 'Создание характеристики',
                 AttributesEditorComponent,
-                { duplicateFromId },
-                'with-tabs',
+                { duplicateFromId, compact: duplicateFromId === null },
+                duplicateFromId === null ? 'attribute-create-dialog' : undefined,
             )
             .then(() => {
                 this.loadAttributes();
@@ -141,6 +188,12 @@ export class AttributesListingComponent implements OnInit {
 
     onSearch(query: string): void {
         this.currentSearch = query;
+        this.page.set(1);
+        this.loadAttributes();
+    }
+
+    protected toggleFilter(): void {
+        this.filterOnly.update((value) => !value);
         this.page.set(1);
         this.loadAttributes();
     }

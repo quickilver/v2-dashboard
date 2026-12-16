@@ -86,7 +86,7 @@ export class TasksBoardComponent implements OnInit {
 
     createTask(group: TaskGroupModel): void {
         this.popupService
-            .open('Создание задачи', TaskEditorComponent, { groupId: group.id }, 'with-tabs')
+            .open('Создание задачи', TaskEditorComponent, { groupId: group.id })
             .then(() => {
                 this.loadGroups();
             });
@@ -98,7 +98,7 @@ export class TasksBoardComponent implements OnInit {
         }
 
         this.popupService
-            .open(task.title, TaskViewerComponent, { id: task.id }, 'with-tabs')
+            .open(task.title, TaskViewerComponent, { id: task.id })
             .then(() => {
                 this.loadGroups();
             });

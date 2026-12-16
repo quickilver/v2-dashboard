@@ -9,6 +9,7 @@ import {
     signal,
 } from '@angular/core';
 import { SkeletonComponent } from '../../../skeleton/skeleton';
+import { IconComponent } from '../../../icon/icon';
 import { TextareaFieldComponent } from '../../../fields/textarea-field/textarea-field';
 import { SelectFieldComponent } from '../../../fields/select-field/select-field';
 import type { SelectOption } from '../../../../models/fields/select-option.model';
@@ -29,6 +30,7 @@ import { OrdersProductsTabComponent } from '../orders-products-tab/orders-produc
     standalone: true,
     imports: [
         SkeletonComponent,
+        IconComponent,
         TextareaFieldComponent,
         SelectFieldComponent,
         OrdersAccountTabComponent,
@@ -75,7 +77,9 @@ export class OrdersEditorComponent implements OnInit {
     });
 
     private readonly availableDeliveryOptions = signal<SelectOption[] | null>(null);
-    readonly deliveryOptionsReady = computed<boolean>(() => this.availableDeliveryOptions() !== null);
+    readonly deliveryOptionsReady = computed<boolean>(
+        () => this.availableDeliveryOptions() !== null,
+    );
     readonly deliveryOptions = computed<SelectOption[]>(() => {
         const options: SelectOption[] | null = this.availableDeliveryOptions();
         const delivery = this.order()?.delivery;

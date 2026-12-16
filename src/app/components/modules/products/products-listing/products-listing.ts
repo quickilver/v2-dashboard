@@ -1,4 +1,12 @@
-import { Component, signal, ChangeDetectionStrategy, OnInit, inject } from '@angular/core';
+import {
+    Component,
+    computed,
+    signal,
+    ChangeDetectionStrategy,
+    OnInit,
+    inject,
+} from '@angular/core';
+import { IconComponent } from '../../../icon/icon';
 import { ListingComponent } from '../../../listing/listing';
 import { ListingColumn } from '../../../../models/listing.model';
 import { ProductService } from '../../../../services/product.service';
@@ -16,9 +24,8 @@ import { ProductFilters } from '../../../../models/products/product-filters.mode
 @Component({
     selector: 'app-products-listing',
     standalone: true,
-    imports: [ListingComponent, ProductsFiltersComponent],
+    imports: [ListingComponent, IconComponent],
     templateUrl: './products-listing.html',
-    styleUrl: './products-listing.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductsListingComponent implements OnInit {
@@ -37,14 +44,14 @@ export class ProductsListingComponent implements OnInit {
             isDefault: true,
             imageUrl: (row: ProductIndex) => row.picture?.preview_url ?? row.picture?.url ?? '',
         },
-        { key: 'id', title: 'ID', sortable: true, width: '50px', isDefault: true },
+        { key: 'id', title: 'ID', sortable: true, width: '64px', isDefault: true },
         { key: 'title', title: 'Название', sortable: true, isDefault: true },
         { key: 'sku', title: 'Артикул', sortable: true, isDefault: true },
         {
             key: 'total_count',
             title: 'Кол-во',
             sortable: false,
-            width: '50px',
+            width: '80px',
             isDefault: true,
             formatter: (row: ProductIndex) => String(row.total_count ?? 0),
         },
@@ -58,12 +65,12 @@ export class ProductsListingComponent implements OnInit {
     pageSize = signal<number>(50);
     page = signal<number>(1);
 
+    private requestId: number = 0;
     private currentSearch: string = '';
     private currentSort: string = '';
     private currentDirection: 'asc' | 'desc' = 'asc';
 
     filters = signal<ProductFilters>({
-        query: '',
         categories: [],
         stores: [],
         tags: [],
@@ -71,11 +78,18 @@ export class ProductsListingComponent implements OnInit {
         attributes: [],
     });
 
+    protected readonly filtersOpen = signal<boolean>(false);
+    protected readonly filterCount = computed<number>(() => {
+        const { categories, stores, tags, prices, attributes } = this.filters();
+        return categories.length + stores.length + tags.length + prices.length + attributes.length;
+    });
+
     ngOnInit(): void {
         this.loadProducts();
     }
 
     async loadProducts(): Promise<void> {
+        const requestId: number = ++this.requestId;
         this.loading.set(true);
         try {
             const params: ProductIndexParams = {
@@ -92,18 +106,24 @@ export class ProductsListingComponent implements OnInit {
             };
 
             const response: ProductsIndexResponse = await this.productService.index(params);
+            if (requestId !== this.requestId) return;
             this.products.set(response.data);
             this.meta.set(response.meta);
         } catch (error) {
             console.error('Failed to load products:', error);
         } finally {
-            this.loading.set(false);
+            if (requestId === this.requestId) this.loading.set(false);
         }
     }
 
     onRowClick(product: ProductIndex): void {
         this.popupService
-            .open('Редактирование товара', ProductsEditorComponent, { id: product.id }, 'with-tabs')
+            .open(
+                'Редактирование товара',
+                ProductsEditorComponent,
+                { id: product.id },
+                'product-editor-dialog',
+            )
             .then(() => {
                 this.loadProducts();
             });
@@ -111,7 +131,12 @@ export class ProductsListingComponent implements OnInit {
 
     onEdit(product: ProductIndex): void {
         this.popupService
-            .open('Редактирование товара', ProductsEditorComponent, { id: product.id }, 'with-tabs')
+            .open(
+                'Редактирование товара',
+                ProductsEditorComponent,
+                { id: product.id },
+                'product-editor-dialog',
+            )
             .then(() => {
                 this.loadProducts();
             });
@@ -132,7 +157,12 @@ export class ProductsListingComponent implements OnInit {
 
     createClick(duplicateFromId: number | null = null): void {
         this.popupService
-            .open('Создание товара', ProductsEditorComponent, { duplicateFromId }, 'with-tabs')
+            .open(
+                'Создание товара',
+                ProductsEditorComponent,
+                { duplicateFromId },
+                'product-editor-dialog',
+            )
             .then(() => {
                 this.loadProducts();
             });
@@ -144,11 +174,23 @@ export class ProductsListingComponent implements OnInit {
         this.loadProducts();
     }
 
-    onFiltersChange(filters: ProductFilters): void {
-        this.filters.set(filters);
-        this.currentSearch = filters.query;
-        this.page.set(1);
-        this.loadProducts();
+    protected async openFilters(): Promise<void> {
+        if (this.filtersOpen()) return;
+        this.filtersOpen.set(true);
+        try {
+            const filters = await this.popupService.open<ProductFilters>(
+                'Фильтры',
+                ProductsFiltersComponent,
+                { filters: this.filters() },
+                'filters-dialog',
+            );
+            if (!filters) return;
+            this.filters.set(filters);
+            this.page.set(1);
+            void this.loadProducts();
+        } finally {
+            this.filtersOpen.set(false);
+        }
     }
 
     onSort(sort: { key: string; direction: 'asc' | 'desc' }): void {

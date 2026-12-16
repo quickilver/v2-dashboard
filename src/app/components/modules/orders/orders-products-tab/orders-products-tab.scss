@@ -1,17 +1,24 @@
 @use 'variables' as *;
 
+.products-table-wrap {
+    overflow-x: auto;
+    border: 1px solid #e4e4e7;
+    border-radius: $border-radius;
+}
+
 .products-table {
-    margin-top: var(--products-table-margin-top, 5px);
     width: 100%;
+    min-width: 640px;
     border-spacing: 0;
 
     th {
         padding: 12px 10px;
         text-align: left;
         font-size: 13px;
-        font-weight: bold;
-        color: $main-font-color;
-        background: $grey-light;
+        font-weight: 600;
+        color: #52525b;
+        background: #f8f8f6;
+        border-bottom: 1px solid #e4e4e7;
 
         &.col-id {
             width: 60px;
@@ -27,9 +34,9 @@
 
     td {
         padding: 10px;
-        font-size: 14px;
-        color: $main-font-color;
-        border-bottom: 1px solid $grey-light;
+        font-size: 13px;
+        color: #18181b;
+        border-bottom: 1px solid #e4e4e7;
     }
 
     tbody tr:last-child td {
@@ -41,7 +48,7 @@
         width: 40px;
         height: 40px;
         overflow: hidden;
-        border-radius: $input-radius;
+        border-radius: $border-radius;
         background-color: $grey-light-2;
 
         img {
@@ -71,7 +78,7 @@
         color: #d4380d;
         background: none;
         border: 1px solid $grey-light-2;
-        border-radius: $input-radius;
+        border-radius: $border-radius;
         cursor: pointer;
 
         &:hover {
@@ -82,7 +89,7 @@
     tfoot {
         td {
             color: $main-font-color;
-            background: $grey-light;
+            background: #f8f8f6;
         }
 
         .footer-label {
@@ -97,8 +104,15 @@
 }
 
 .products-empty {
-    padding: 40px 20px;
+    display: grid;
+    gap: 4px;
+    padding: 48px 20px;
     text-align: center;
-    color: $grey;
-    font-size: 14px;
+    color: #71717a;
+    font-size: 13px;
+
+    strong {
+        color: #18181b;
+        font-size: 15px;
+    }
 }

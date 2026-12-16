@@ -24,13 +24,6 @@
     gap: 20px;
     width: 100%;
 
-    .order-reports-header {
-        width: 100%;
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 15px;
-    }
-
     .order-reports-content {
         min-width: 0;
         padding: 20px;

@@ -1,0 +1,84 @@
+@use 'variables' as *;
+
+.create-attribute {
+    display: flex;
+    flex-direction: column;
+    color: #18181b;
+
+    .editor-body {
+        display: grid;
+        gap: 12px;
+        margin: 20px;
+        padding: 16px;
+        border: 1px solid #e4e4e7;
+        border-radius: $border-radius;
+        background: #fff;
+        box-shadow: $shadow;
+    }
+}
+
+.attribute-name {
+    display: grid;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+
+    input {
+        width: 100%;
+        padding: 6px 12px;
+        border: 1px solid #e4e4e7;
+        border-radius: $border-radius;
+        background: white;
+        font-size: 14px;
+        line-height: 20px;
+    }
+}
+
+.attribute-flag {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-block: 4px;
+    font-size: 13px;
+    cursor: pointer;
+
+    input {
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        accent-color: #722ed0;
+        cursor: pointer;
+    }
+}
+
+.create-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 20px;
+    border-top: 1px solid #e4e4e7;
+    background: #fff;
+
+    button {
+        padding: 8px 14px;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 16px;
+    }
+
+    .attribute-cancel {
+        border: 1px solid #e4e4e7;
+        background: white;
+        cursor: pointer;
+
+        &:hover {
+            background: #f8f8f6;
+        }
+    }
+
+    .primary:disabled {
+        opacity: 0.6;
+        cursor: default;
+    }
+}

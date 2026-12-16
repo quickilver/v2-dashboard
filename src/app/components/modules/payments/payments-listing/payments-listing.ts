@@ -26,7 +26,14 @@ export class PaymentsListingComponent implements OnInit {
 
     columns = signal<ListingColumn[]>([
         { key: 'id', title: 'ID', sortable: true, width: '60px', isDefault: true },
-        { key: 'position', title: 'Позиция', sortable: true, width: '100px', isDefault: true },
+        {
+            key: 'position',
+            title: 'Позиция',
+            type: 'position',
+            sortable: true,
+            width: '120px',
+            isDefault: true,
+        },
         { key: 'title', title: 'Название', sortable: true, isDefault: true },
         { key: 'description', title: 'Описание', sortable: false, isDefault: true },
     ]);
@@ -40,31 +47,39 @@ export class PaymentsListingComponent implements OnInit {
     page = signal<number>(1);
 
     private currentSearch: string = '';
-    private currentSort: string = 'position';
-    private currentDirection: 'asc' | 'desc' = 'asc';
+    readonly defaultSort = { key: 'position', direction: 'asc' } as const;
+    private currentSort: { key: string; direction: 'asc' | 'desc' } = this.defaultSort;
+
+    readonly savePosition = (id: number, position: number, title: string): Promise<unknown> =>
+        this.paymentService.update(id, { title, position });
+
+    private latestLoadId: number = 0;
 
     ngOnInit(): void {
         this.loadPayments();
     }
 
     async loadPayments(): Promise<void> {
+        const loadId: number = ++this.latestLoadId;
         this.loading.set(true);
         try {
             const params: PaymentIndexParams = {
                 page: this.page(),
                 per_page: this.pageSize(),
                 query: this.currentSearch,
-                sort: this.currentSort,
-                direction: this.currentDirection,
+                sort: this.currentSort.key,
+                direction: this.currentSort.direction,
             };
 
             const response: PaymentsIndexResponse = await this.paymentService.index(params);
+            if (loadId !== this.latestLoadId) return;
             this.payments.set(response.data);
             this.meta.set(response.meta);
         } catch (error) {
+            if (loadId !== this.latestLoadId) return;
             this.notificationService.error('Ошибка при загрузке способов оплаты');
         } finally {
-            this.loading.set(false);
+            if (loadId === this.latestLoadId) this.loading.set(false);
         }
     }
 
@@ -114,8 +129,7 @@ export class PaymentsListingComponent implements OnInit {
     }
 
     onSort(sort: { key: string; direction: 'asc' | 'desc' }): void {
-        this.currentSort = sort.key;
-        this.currentDirection = sort.direction;
+        this.currentSort = sort;
         this.page.set(1);
         this.loadPayments();
     }

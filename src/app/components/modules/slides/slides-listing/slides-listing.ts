@@ -33,7 +33,14 @@ export class SlidesListingComponent implements OnInit {
         { key: 'alias', title: 'Алиас', sortable: true, isDefault: true },
         { key: 'href', title: 'Ссылка', sortable: true, isDefault: false },
         { key: 'button', title: 'Текст кнопки', sortable: true, isDefault: false },
-        { key: 'position', title: 'Позиция', sortable: true, isDefault: true },
+        {
+            key: 'position',
+            title: 'Позиция',
+            type: 'position',
+            sortable: true,
+            width: '120px',
+            isDefault: true,
+        },
         { key: 'display', title: 'Отображение', type: 'boolean', sortable: true, isDefault: true },
     ]);
 
@@ -49,11 +56,21 @@ export class SlidesListingComponent implements OnInit {
     readonly defaultSort: SortState = { key: 'position', direction: 'desc' };
     private currentSort: SortState = this.defaultSort;
 
+    readonly savePosition = async (id: number, position: number): Promise<void> => {
+        const { data } = await this.slideService.update(id, { position });
+        if (data.position !== position) {
+            throw new Error('API не сохранил позицию слайда');
+        }
+    };
+
+    private latestLoadId: number = 0;
+
     ngOnInit(): void {
         this.loadSlides();
     }
 
     async loadSlides(): Promise<void> {
+        const loadId: number = ++this.latestLoadId;
         this.loading.set(true);
         try {
             const params: SlideIndexParams = {
@@ -65,22 +82,19 @@ export class SlidesListingComponent implements OnInit {
             };
 
             const response: SlidesIndexResponse = await this.slideService.index(params);
+            if (loadId !== this.latestLoadId) return;
             this.slides.set(response.data);
             this.meta.set(response.meta);
         } catch {
+            if (loadId !== this.latestLoadId) return;
             this.notificationService.error('Ошибка при загрузке слайдов');
         } finally {
-            this.loading.set(false);
+            if (loadId === this.latestLoadId) this.loading.set(false);
         }
     }
 
     async onCreate(): Promise<void> {
-        await this.popupService.open(
-            'Создание слайда',
-            SlidesEditorComponent,
-            {},
-            'with-tabs',
-        );
+        await this.popupService.open('Создание слайда', SlidesEditorComponent, {});
         this.loadSlides();
     }
 
@@ -93,7 +107,6 @@ export class SlidesListingComponent implements OnInit {
             'Редактирование слайда',
             SlidesEditorComponent,
             { id: slide.id },
-            'with-tabs',
         );
         this.loadSlides();
     }

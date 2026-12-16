@@ -32,11 +32,13 @@ export class FileManagerInitComponent {
     readonly path = input<string>('');
     readonly selectable = input<boolean>(false);
 
+    readonly query = signal<string>('');
     readonly activePath = signal<string>('');
     readonly expandTreePath = signal<string>('');
     readonly treeRefresh = signal<number>(0);
 
     readonly fileSelected = output<FileManagerFileEntry>();
+    readonly directoryChanged = output<void>();
 
     readonly filesComponent = viewChild(FileManagerFilesComponent);
 
@@ -47,6 +49,8 @@ export class FileManagerInitComponent {
     }
 
     onNavigate(fullPath: string): void {
+        if (fullPath !== this.activePath()) this.directoryChanged.emit();
+        this.query.set('');
         this.activePath.set(fullPath);
 
         const root = this.path();
@@ -58,8 +62,15 @@ export class FileManagerInitComponent {
         this.expandTreePath.set(relative);
     }
 
-    createFolder(): void {
-        this.filesComponent()?.startCreateFolder();
+    toggleCreateFolder(): void {
+        const files: FileManagerFilesComponent | undefined = this.filesComponent();
+        if (!files || files.savingFolder()) return;
+
+        if (files.creatingFolder()) {
+            files.cancelCreateFolder();
+        } else {
+            files.startCreateFolder();
+        }
     }
 
     onUploadComplete(): void {
@@ -73,6 +84,10 @@ export class FileManagerInitComponent {
 
     onFileSelected(file: FileManagerFileEntry): void {
         this.fileSelected.emit(file);
+    }
+
+    fileSize(bytes: number): string {
+        return this.filesComponent()?.formatSize(bytes) ?? '—';
     }
 
     private refreshTree(): void {

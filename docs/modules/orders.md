@@ -1,6 +1,6 @@
 # Модуль «Заказы» (orders)
 
-Оформление заказов: листинг с фильтрами и едитор с тремя табами (информация, клиент, товары).
+Оформление заказов: листинг с поиском и попапом фильтров, едитор с тремя вкладками (информация, клиент, товары).
 Создание и редактирование выполняются в одном и том же едиторе.
 
 ## Расположение
@@ -11,7 +11,7 @@ src/app/components/modules/orders/
 │   ├── orders-listing.ts
 │   ├── orders-listing.html
 │   └── orders-listing.scss
-├── orders-filters/            # панель фильтров (левая колонка)
+├── orders-filters/            # содержимое попапа фильтров
 │   ├── orders-filters.ts
 │   ├── orders-filters.html
 │   └── orders-filters.scss
@@ -41,7 +41,7 @@ src/app/components/modules/orders/
 
 ### `OrdersListingComponent`
 
-Селектор `app-orders-listing`. Двухколоночная раскладка: слева `app-orders-filters`, справа `app-listing`.
+Селектор `app-orders-listing`. Использует `app-listing` с поиском по номеру, телефону, email или ID. Кнопка «Фильтры» открывает `OrdersFiltersComponent` через `PopupService`; изменения применяются по кнопке «Применить», закрытие отменяет черновик.
 
 - **Колонки:** `number`, `id`, `contact_phone`, `contact_email`, `contact_last_name`, `contact_first_name`, `status`, `total_price`.
 - **Форматтеры:** `status` → `row.status?.title` (объект `StatusModel` нельзя выводить напрямую);
@@ -51,22 +51,22 @@ src/app/components/modules/orders/
 - **Состояние (signals):** `orders`, `loading`, `meta`, `pageSize` (50), `page` (1), `filters`.
 - **Приватное состояние:** `currentSort`, `currentDirection`.
 - **Методы:** `loadOrders()`, `onFiltersChange()`, `onRowClick()`, `createClick()`, `onSort()`, `onPageChange()`.
-- **Открытие едитора:** `PopupService.open('Заказ {number}' | 'Создание заказа', OrdersEditorComponent, { id }, 'with-tabs')`; после закрытия попапа листинг перезагружается.
-- **Особенности:** `[actionsColumn]="false"` и `[searchable]="false"` — поиск вынесен в панель фильтров.
+- **Открытие едитора:** `PopupService.open('Заказ {number}' | 'Создание заказа', OrdersEditorComponent, { id }, 'order-editor-dialog')`; после закрытия попапа листинг перезагружается.
+- **Особенности:** `[actionsColumn]="false"`; строка поиска находится в панели листинга, активные фильтры показываются счётчиком на кнопке.
 
 ### `OrdersFiltersComponent`
 
-Селектор `app-orders-filters`. Панель фильтров с раскрывающимися группами.
+Селектор `app-orders-filters`. Попап с раскрывающимися группами, заголовком и кнопками «Сбросить», «Отмена», «Применить».
 
-- **Модель:** `filters: OrderFilters` (`query`, `account_id`, `product_id`, `date_from`, `date_to`).
+- **Модель:** `filters: OrderFilters` (`query`, `account_id`, `product_id`, `date_from`, `date_to`); `query` редактируется в строке поиска листинга.
 - **Состояние (signals):** `expandedGroups` (`account`, `product`, `date`), `accountSearch`, `selectedAccount`, `productSearch`, `selectedProduct`.
 - **Computed:** `accountCount`, `productCount`, `dateCount` — счётчики активных фильтров в группах.
 - **Методы:** `isExpanded()`, `toggleGroup()`, `onQueryChange()`, `onAccountChange()`, `onProductChange()`, `onDateFromChange()`, `onDateToChange()`.
-- **Поля:** `app-input-field` (поиск), `app-autocomplete-accounts-field` (клиент), `app-autocomplete-products-field` (товар), `app-calendar-field` (даты от/до).
+- **Поля:** `app-autocomplete-accounts-field` (клиент), `app-autocomplete-products-field` (товар), `app-calendar-field` (даты от/до).
 
 ### `OrdersEditorComponent`
 
-Селектор `app-orders-editor`. Едитор заказа в попапе с классом `with-tabs`.
+Селектор `app-orders-editor`. Едитор заказа в попапе.
 
 - **Вход:** `id: number | null` — если передан, едитор работает в режиме редактирования и загружает заказ через `OrderService.show(id)`.
 - **Табы:** `info` («Информация»), `account` («Клиент» — `app-orders-account-tab`), `products` («Товары» — `app-orders-products-tab`, со счётчиком).
@@ -74,7 +74,7 @@ src/app/components/modules/orders/
 - **Состояние (signals):** `isEditMode`, `loading`, `saving`, `tab`, `order`, `statusOptions`, `products`, `counts`, `amounts`.
 - **Computed:** `productsCount`, `totalPrice`, `accountName`.
 - **Методы:** `loadStatuses()`, `loadOrder()`, `onSave()`, `onCancel()`, `isActiveTab()`, `changeTab()`.
-- **Таб «Информация»:** в режиме редактирования сверху выводятся read-only строки (номер, ID, дата оформления, сумма), ниже — селект статуса и комментарий.
+- **Вкладка «Информация»:** в режиме редактирования отдельная карточка со строками ID, номера, даты оформления и суммы; ниже карточка с параметрами заказа.
 
 ### `OrdersAccountTabComponent`
 

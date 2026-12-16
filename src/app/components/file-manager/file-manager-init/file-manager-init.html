@@ -1,39 +1,67 @@
 <div class="file-manager-layout">
     <div class="file-manager-tools">
         <div class="file-manager-tools-group">
-            <div class="button" (click)="createFolder()">
-                <app-icon name="folder" class="icon" />
+            <button
+                type="button"
+                class="button"
+                [attr.aria-pressed]="filesComponent()?.creatingFolder() ?? false"
+                [disabled]="filesComponent()?.savingFolder() ?? false"
+                (click)="toggleCreateFolder()"
+            >
+                <app-icon name="material/create_new_folder" [size]="16" aria-hidden="true" />
                 <span class="create-folder">Создать папку</span>
-            </div>
+            </button>
             <app-file-manager-upload
                 [path]="activePath()"
                 (uploadComplete)="onUploadComplete()"
-                class="button"
             />
         </div>
+        <label class="file-search">
+            <app-icon name="material/search" [size]="16" aria-hidden="true" />
+            <input
+                #search
+                type="search"
+                aria-label="Поиск файла"
+                placeholder="Поиск файла…"
+                [value]="query()"
+                (input)="query.set(search.value)"
+            />
+        </label>
     </div>
     <app-file-manager-address
         [path]="activePath()"
+        [rootPath]="path()"
         (navigate)="onNavigate($event)"
     ></app-file-manager-address>
     <div class="file-manager-content">
-        <aside class="file-manager-left">
+        <aside class="file-manager-left" aria-label="Дерево папок">
+            <button
+                type="button"
+                class="root-folder"
+                [class.active]="activePath() === path()"
+                (click)="onNavigate(path())"
+            >
+                <app-icon name="material/folder_open" [size]="16" aria-hidden="true" />
+                Корневая папка
+            </button>
             <app-file-manager-tree
                 [path]="path()"
                 [expandToPath]="expandTreePath()"
+                [activePath]="activePath()"
                 [refresh]="treeRefresh()"
                 (navigate)="onNavigate($event)"
             />
         </aside>
-        <main class="file-manager-right">
+        <section class="file-manager-right" aria-label="Файлы папки">
             <app-file-manager-files
                 [path]="activePath()"
                 [rootPath]="path()"
+                [query]="query()"
                 [selectable]="selectable()"
                 (navigate)="onNavigate($event)"
                 (folderCreated)="onFolderCreated()"
                 (fileSelected)="onFileSelected($event)"
             />
-        </main>
+        </section>
     </div>
 </div>

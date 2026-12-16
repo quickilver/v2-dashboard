@@ -5,51 +5,111 @@
 
     <div class="wyswig-field">
         <div class="toolbar">
-            <div class="buttons">
-                <button type="button" (click)="executeCommand('bold')" title="Bold">Жирный</button>
-                <button type="button" (click)="executeCommand('italic')" title="Italic">
-                    Курсив
-                </button>
-                <button type="button" (click)="executeCommand('underline')" title="Underline">
-                    Подчеркивание
-                </button>
-
-                <div class="divider"></div>
-
-                <button type="button" (click)="executeCommand('justifyLeft')" title="Align Left">
-                    L
-                </button>
-                <button
-                    type="button"
-                    (click)="executeCommand('justifyCenter')"
-                    title="Align Center"
+            <div class="buttons" (mousedown)="keepEditorFocus($event)">
+                <div class="button-group">
+                    <button
+                        type="button"
+                        aria-label="Жирный"
+                        title="Жирный"
+                        [disabled]="htmlMode()"
+                        (click)="executeCommand('bold')"
+                    >
+                        <strong>B</strong>
+                    </button>
+                    <button
+                        type="button"
+                        aria-label="Курсив"
+                        title="Курсив"
+                        [disabled]="htmlMode()"
+                        (click)="executeCommand('italic')"
+                    >
+                        <i>I</i>
+                    </button>
+                    <button
+                        type="button"
+                        aria-label="Подчёркнутый"
+                        title="Подчёркнутый"
+                        [disabled]="htmlMode()"
+                        (click)="executeCommand('underline')"
+                    >
+                        <u>U</u>
+                    </button>
+                </div>
+                <div class="button-group">
+                    <button
+                        type="button"
+                        aria-label="По левому краю"
+                        title="По левому краю"
+                        [disabled]="htmlMode()"
+                        (click)="executeCommand('justifyLeft')"
+                    >
+                        <span class="align-icon" aria-hidden="true"></span>
+                    </button>
+                    <button
+                        type="button"
+                        aria-label="По центру"
+                        title="По центру"
+                        [disabled]="htmlMode()"
+                        (click)="executeCommand('justifyCenter')"
+                    >
+                        <span class="align-icon center" aria-hidden="true"></span>
+                    </button>
+                    <button
+                        type="button"
+                        aria-label="По правому краю"
+                        title="По правому краю"
+                        [disabled]="htmlMode()"
+                        (click)="executeCommand('justifyRight')"
+                    >
+                        <span class="align-icon right" aria-hidden="true"></span>
+                    </button>
+                </div>
+                <button type="button" (click)="insertFile()" [disabled]="htmlMode()">Файл</button>
+                <select
+                    #blockStyle
+                    aria-label="Стиль блока"
+                    [disabled]="htmlMode()"
+                    (pointerdown)="saveSelection()"
+                    (change)="changeBlockStyle(blockStyle)"
                 >
-                    C
-                </button>
-                <button type="button" (click)="executeCommand('justifyRight')" title="Align Right">
-                    R
-                </button>
-
-                <div class="divider"></div>
-
-                <button type="button" (click)="insertFile()" title="Вставить файл">Файл</button>
-
-                <div class="divider"></div>
-
-                <select (change)="changeFontSize($any($event.target).value)" title="Font Size">
-                    <option value="1">Маленький</option>
-                    <option value="3" selected>Обычный</option>
-                    <option value="5">Большой</option>
-                    <option value="7">Огромный</option>
+                    <option value="p">Обычный</option>
+                    <option value="h2">Заголовок 2</option>
+                    <option value="h3">Заголовок 3</option>
                 </select>
             </div>
-            <app-dropdown-field label="Нейросеть" [options]="aiOptions" />
+            <div class="toolbar-end">
+                <div class="mode-switch" role="group" aria-label="Режим редактора">
+                    <button
+                        type="button"
+                        [attr.aria-pressed]="!htmlMode()"
+                        (click)="htmlMode.set(false)"
+                    >
+                        Визуальный
+                    </button>
+                    <button
+                        type="button"
+                        [attr.aria-pressed]="htmlMode()"
+                        (click)="closeImagePanel(); htmlMode.set(true)"
+                    >
+                        HTML
+                    </button>
+                </div>
+                <app-dropdown-field
+                    class="wyswig-ai-dropdown"
+                    label="Нейросеть"
+                    [options]="aiOptions"
+                />
+            </div>
         </div>
 
         <div
             #editorEl
             class="editor"
             contenteditable="true"
+            [hidden]="htmlMode()"
+            role="textbox"
+            aria-multiline="true"
+            [attr.aria-label]="label() || placeholder() || 'Редактор текста'"
             [attr.placeholder]="placeholder()"
             (input)="value.set($any($event.target).innerHTML)"
             (blur)="value.set($any($event.target).innerHTML)"
@@ -57,6 +117,15 @@
             (mouseup)="saveSelection()"
             (click)="onEditorClick($event)"
         ></div>
+
+        @if (htmlMode()) {
+            <textarea
+                class="editor source-editor"
+                aria-label="HTML"
+                [value]="value()"
+                (input)="value.set($any($event.target).value)"
+            ></textarea>
+        }
 
         @if (selectedImage()) {
             <app-wyswig-media-settings

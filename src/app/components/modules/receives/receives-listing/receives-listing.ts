@@ -119,7 +119,6 @@ export class ReceivesListingComponent implements OnInit {
                         'Редактирование пользователя',
                         UsersEditorComponent,
                         { id: event.row.user.id },
-                        'with-tabs',
                     );
                 }
                 break;
@@ -149,7 +148,7 @@ export class ReceivesListingComponent implements OnInit {
 
     createClick(duplicateFromId: number | null = null): void {
         this.popupService
-            .open('Создание поступления', ReceivesEditorComponent, { duplicateFromId }, 'with-tabs')
+            .open('Создание поступления', ReceivesEditorComponent, { duplicateFromId })
             .then(() => this.loadReceives());
     }
 
@@ -173,7 +172,7 @@ export class ReceivesListingComponent implements OnInit {
 
     private openEditor(id: number): void {
         this.popupService
-            .open('Редактирование поступления', ReceivesEditorComponent, { id }, 'with-tabs')
+            .open('Редактирование поступления', ReceivesEditorComponent, { id })
             .then(() => this.loadReceives());
     }
 

@@ -43,6 +43,12 @@ export class OrdersProductsTabComponent implements OnInit {
     private defaultPriceIdPromise: Promise<number | null> | null = null;
 
     productsCount = computed<number>(() => this.products().length);
+    totalCount = computed<number>(() =>
+        this.products().reduce(
+            (sum: number, product: ProductIndex) => sum + this.getCount(product.id),
+            0,
+        ),
+    );
 
     totalPrice = computed<number>(() =>
         OrderProductsHelper.getProductsTotal(this.products(), this.counts(), this.amounts()),

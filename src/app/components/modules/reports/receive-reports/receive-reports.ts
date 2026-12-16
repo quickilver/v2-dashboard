@@ -21,7 +21,7 @@ import { ReceiveReportDay } from '../../../../models/reports/receive-report-day.
 @Component({
     selector: 'app-receive-reports',
     standalone: true,
-    imports: [ReceiveReportsFiltersComponent, SkeletonComponent, IconComponent],
+    imports: [SkeletonComponent, IconComponent],
     templateUrl: './receive-reports.html',
     styleUrl: './receive-reports.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -79,6 +79,29 @@ export class ReceiveReportsComponent implements OnInit {
         }
     }
 
+    private appliedSelection:
+        | ReturnType<ReceiveReportsFiltersComponent['result']>['selection']
+        | undefined;
+
+    protected async openFilters(): Promise<void> {
+        const result = await this.popupService.open<
+            ReturnType<ReceiveReportsFiltersComponent['result']>
+        >(
+            'Фильтры',
+            ReceiveReportsFiltersComponent,
+            {
+                filters: this.filters(),
+                defaults: this.defaultFilters(),
+                ...this.appliedSelection,
+            },
+            'filters-dialog',
+        );
+        if (!result) return;
+
+        this.appliedSelection = result.selection;
+        this.onFiltersChange(result.filters);
+    }
+
     onFiltersChange(filters: ReceiveReportFilters): void {
         this.filters.set(filters);
         this.loadReceives();
@@ -86,12 +109,7 @@ export class ReceiveReportsComponent implements OnInit {
 
     openReceive(receive: ReceiveModel): void {
         this.popupService
-            .open(
-                `Поступление №${receive.id}`,
-                ReceivesEditorComponent,
-                { id: receive.id },
-                'with-tabs',
-            )
+            .open(`Поступление №${receive.id}`, ReceivesEditorComponent, { id: receive.id })
             .then(() => this.loadReceives());
     }
 

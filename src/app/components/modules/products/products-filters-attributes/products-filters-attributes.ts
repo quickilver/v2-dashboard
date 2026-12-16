@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, model, signal } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    inject,
+    model,
+    OnInit,
+    signal,
+} from '@angular/core';
 import { IconComponent } from '../../../icon/icon';
 import { AttributeService } from '../../../../services/attribute.service';
 import { AttributeShortModel } from '../../../../models/attributes/attribute-short.model';
@@ -15,7 +23,7 @@ import type { AttributeFilterView } from './attribute-filter-view.model';
     styleUrl: './products-filters-attributes.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ProductsFiltersAttributesComponent {
+export class ProductsFiltersAttributesComponent implements OnInit {
     private readonly attributeService = inject(AttributeService);
 
     value = model<ProductAttributeFilter[]>([]);
@@ -44,6 +52,10 @@ export class ProductsFiltersAttributesComponent {
             loading: loadingValues[filter.id] ?? false,
         }));
     });
+
+    ngOnInit(): void {
+        for (const filter of this.value()) this.loadValues(filter.id);
+    }
 
     toggle(): void {
         this.expanded.update((expanded) => !expanded);
@@ -74,6 +86,7 @@ export class ProductsFiltersAttributesComponent {
 
         try {
             const response = await this.attributeService.show(attributeId);
+            this.titles.update((state) => ({ ...state, [attributeId]: response.data.title }));
             this.values.update((state) => ({ ...state, [attributeId]: response.data.values }));
         } catch {
             this.values.update((state) => ({ ...state, [attributeId]: [] }));

@@ -4,6 +4,8 @@ import { ProductStoreRequest } from './product-store-request.model';
 
 export interface ProductCreateRequest {
     title: string;
+    alias?: string | null;
+    display?: boolean;
     sku: string;
     description?: string | null;
     tag_ids?: number[];

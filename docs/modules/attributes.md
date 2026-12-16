@@ -36,13 +36,13 @@ src/app/components/modules/attributes/
 - **Состояние (signals):** `attributes: AttributeShortModel[]`, `loading`, `meta`, `pageSize` (50), `page` (1).
 - **Приватные поля:** `currentSearch`, `currentSort`, `currentDirection`.
 - **Методы:** `loadAttributes()`, `onRowClick()`, `onEdit()`, `onDelete()`, `createClick()`, `onSearch()`, `onSort()`, `onPageChange()`.
-- **Открытие едитора:** `PopupService.open('Создание характеристики' | 'Редактирование характеристики', AttributesEditorComponent, { id }, 'with-tabs')`; после закрытия листинг перезагружается.
+- **Открытие едитора:** `PopupService.open('Создание характеристики' | 'Редактирование характеристики', AttributesEditorComponent, { id })`; после закрытия листинг перезагружается.
 - **Удаление:** подтверждение через `ConfirmService`, затем `AttributeService.delete()`.
 - **Размер таблицы:** включён переключатель «Размеры» (`[sizable]="true"`) — крупный / обычный / мелкий; выбор хранится в `localStorage` (`listing_size:attributes`).
 
 ### `AttributesEditorComponent`
 
-Селектор `app-attributes-editor`. Едитор в попапе с классом `with-tabs`.
+Селектор `app-attributes-editor`. Едитор в попапе.
 
 - **Вход:** `id: number | null` — при наличии включает режим редактирования и грузит данные через `AttributeService.show(id)`.
 - **Табы:** `info` («Информация») и `values` («Значения» со счётчиком `values().length`).

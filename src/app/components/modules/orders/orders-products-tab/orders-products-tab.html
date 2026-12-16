@@ -1,85 +1,102 @@
 <div class="editor-body">
     <app-products-list-field
         [inStockOnly]="inStockOnly()"
-        searchLabel="Добавьте товар в заказ через поиск"
+        searchLabel="Добавить товар по названию или артикулу"
         (productSelected)="onProductSelected($event)"
     />
 
     @if (productsCount() > 0) {
-        <table class="products-table">
-            <thead>
-                <tr>
-                    <th class="col-id">{{ showProductPicture() ? 'Фото' : 'ID' }}</th>
-                    <th>Товар</th>
-                    <th class="col-amount">Цена</th>
-                    <th class="col-count">Кол-во</th>
-                    <th class="col-total">Сумма</th>
-                    <th class="col-actions"></th>
-                </tr>
-            </thead>
-            <tbody>
-                @for (product of products(); track product.id) {
+        <div class="products-table-wrap">
+            <table class="products-table">
+                <thead>
                     <tr>
-                        <td>
-                            @if (showProductPicture()) {
-                                <span class="product-picture" aria-hidden="true">
-                                    @if (product.picture?.preview_url || product.picture?.url; as pictureUrl) {
-                                        <img #picture [src]="pictureUrl" alt="" (error)="picture.hidden = true" />
-                                    }
-                                </span>
-                            } @else {
-                                {{ product.id }}
-                            }
+                        <th class="col-id">{{ showProductPicture() ? 'Фото' : 'ID' }}</th>
+                        <th>Товар</th>
+                        <th class="col-amount">Цена</th>
+                        <th class="col-count">Кол-во</th>
+                        <th class="col-total">Сумма</th>
+                        <th class="col-actions"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (product of products(); track product.id) {
+                        <tr>
+                            <td>
+                                @if (showProductPicture()) {
+                                    <span class="product-picture" aria-hidden="true">
+                                        @if (
+                                            product.picture?.preview_url || product.picture?.url;
+                                            as pictureUrl
+                                        ) {
+                                            <img
+                                                #picture
+                                                [src]="pictureUrl"
+                                                alt=""
+                                                (error)="picture.hidden = true"
+                                            />
+                                        }
+                                    </span>
+                                } @else {
+                                    {{ product.id }}
+                                }
+                            </td>
+                            <td>
+                                <div>{{ product.title }}</div>
+                                <div class="product-sku">{{ product.sku }}</div>
+                                @if (inStockOnly()) {
+                                    @let stock = product.total_count ?? 0;
+                                    <div class="product-stock" [class.is-unavailable]="stock <= 0">
+                                        В наличии: {{ stock }}
+                                    </div>
+                                }
+                            </td>
+                            <td>
+                                <app-input-field
+                                    size="small"
+                                    type="number"
+                                    placeholder="0"
+                                    [value]="getAmount(product.id)"
+                                    (valueChange)="onAmountChange(product.id, $event)"
+                                />
+                            </td>
+                            <td>
+                                <app-counter-field
+                                    size="small"
+                                    [min]="1"
+                                    [max]="inStockOnly() ? (product.total_count ?? 0) : null"
+                                    [value]="getCount(product.id)"
+                                    (valueChange)="onCountChange(product.id, $event)"
+                                />
+                            </td>
+                            <td>{{ getTotal(product.id).toLocaleString('ru-RU') }} ₽</td>
+                            <td>
+                                <button
+                                    type="button"
+                                    class="remove-button"
+                                    (click)="onProductRemoved(product)"
+                                >
+                                    Удалить
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="4" class="footer-label">
+                            Позиций: {{ productsCount() }} · {{ totalCount() }} шт.
                         </td>
-                        <td>
-                            <div>{{ product.title }}</div>
-                            <div class="product-sku">{{ product.sku }}</div>
-                            @if (inStockOnly()) {
-                                @let stock = product.total_count ?? 0;
-                                <div class="product-stock" [class.is-unavailable]="stock <= 0">
-                                    В наличии: {{ stock }}
-                                </div>
-                            }
-                        </td>
-                        <td>
-                            <app-input-field
-                                size="small"
-                                type="number"
-                                placeholder="0"
-                                [value]="getAmount(product.id)"
-                                (valueChange)="onAmountChange(product.id, $event)"
-                            />
-                        </td>
-                        <td>
-                            <app-counter-field
-                                size="small"
-                                [min]="1"
-                                [max]="inStockOnly() ? (product.total_count ?? 0) : null"
-                                [value]="getCount(product.id)"
-                                (valueChange)="onCountChange(product.id, $event)"
-                            />
-                        </td>
-                        <td>{{ getTotal(product.id) }} ₽</td>
-                        <td>
-                            <button
-                                type="button"
-                                class="remove-button"
-                                (click)="onProductRemoved(product)"
-                            >
-                                Удалить
-                            </button>
+                        <td colspan="2" class="footer-total">
+                            Итого {{ totalPrice().toLocaleString('ru-RU') }} ₽
                         </td>
                     </tr>
-                }
-            </tbody>
-            <tfoot>
-                <tr>
-                    <td colspan="4" class="footer-label">Итого</td>
-                    <td colspan="2" class="footer-total">{{ totalPrice() }} ₽</td>
-                </tr>
-            </tfoot>
-        </table>
+                </tfoot>
+            </table>
+        </div>
     } @else {
-        <div class="products-empty">Товары не добавлены</div>
+        <div class="products-empty">
+            <strong>В заказе пока нет товаров</strong>
+            <span>Добавьте позиции в заказ, чтобы рассчитать итоговую сумму</span>
+        </div>
     }
 </div>

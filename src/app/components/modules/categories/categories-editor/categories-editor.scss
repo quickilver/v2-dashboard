@@ -1,25 +1,81 @@
 @use 'variables' as *;
 
-.breadcrumbs {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 12px 20px;
-    font-size: 13px;
-    color: #888;
-    flex-wrap: wrap;
+:host {
+    display: block;
+}
 
-    .breadcrumb-item {
-        color: #555;
-        cursor: default;
+.editor-container {
+    .tabs {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 4px;
+        padding: 0 24px;
+        overflow-x: auto;
+        border-bottom: 1px solid #e4e4e7;
+        background: white;
 
-        &:hover {
-            color: $primary-color;
+        > button {
+            display: inline-flex;
+            flex: 0 0 auto;
+            align-items: center;
+            padding: 12px 10px;
+            border: 0;
+            border-bottom: 2px solid transparent;
+            border-radius: 0;
+            background: none;
+            color: #52525b;
+            font-size: 13px;
             cursor: pointer;
+
+            &:hover,
+            &.is-active {
+                color: $primary-color;
+            }
+
+            &.is-active {
+                border-bottom-color: $primary-color;
+            }
         }
     }
 
-    .breadcrumb-separator {
-        color: #ccc;
+    .editor-form {
+        display: block;
+        min-height: 0;
+        padding: 20px;
+        background: #f3f3f1;
+    }
+
+    .editor-body {
+        gap: 12px;
+        padding: 16px;
+        border: 1px solid #e4e4e7;
+        border-radius: $border-radius;
+        background: white;
+        box-shadow: $shadow;
+    }
+
+    .category-info-card {
+        box-sizing: border-box;
+        width: 100%;
+        background-color: #fff;
+    }
+
+    .editor-actions {
+        justify-content: flex-end;
+        padding: 12px 20px;
+        border-top: 1px solid #e4e4e7;
+        background: white;
+    }
+}
+
+@media (max-width: 640px) {
+    .editor-container {
+        .tabs {
+            padding-inline: 12px;
+        }
+
+        .editor-form {
+            padding: 12px;
+        }
     }
 }

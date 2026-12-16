@@ -1,3 +1,4 @@
+import { IconComponent } from '../../../icon/icon';
 import { ChangeDetectionStrategy, Component, computed, inject, model, signal } from '@angular/core';
 import { ConfirmService } from '../../../../services/confirm.service';
 import { ProductPictureItem } from '../../../../models/products/product-picture-item.model';
@@ -5,7 +6,7 @@ import { ProductPictureItem } from '../../../../models/products/product-picture-
 @Component({
     selector: 'app-products-editor-media',
     standalone: true,
-    imports: [],
+    imports: [IconComponent],
     templateUrl: './products-editor-media.html',
     styleUrl: './products-editor-media.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

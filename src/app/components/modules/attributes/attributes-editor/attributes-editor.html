@@ -1,49 +1,84 @@
-<div class="editor-container">
-    @if (loading()) {
-        <div class="editor-loading">
-            <app-skeleton [count]="5" width="100%" [height]="36" [gap]="12" />
+@if (compact()) {
+    <form class="create-attribute" (ngSubmit)="onSave()">
+        <div class="editor-body">
+        <label class="attribute-name">
+            Название
+            <input
+                name="title"
+                type="text"
+                required
+                maxlength="255"
+                placeholder="Например, Угол обзора"
+                [(ngModel)]="title"
+            />
+        </label>
+        <label class="attribute-flag">
+            Отображать в карточке товара
+            <input type="checkbox" name="display" [(ngModel)]="isDisplay" />
+        </label>
+        <label class="attribute-flag">
+            Использовать в фильтре
+            <input type="checkbox" name="filter" [(ngModel)]="isFilter" />
+        </label>
         </div>
-    } @else {
-        <div class="tabs">
-            <div [class.is-active]="isActiveTab('info')" (click)="changeTab('info')">
-                Информация
-            </div>
-            <div [class.is-active]="isActiveTab('values')" (click)="changeTab('values')">
-                Значения<span class="tag">{{ values().length }}</span>
-            </div>
-        </div>
-
-        <div class="editor-form">
-            @if (isActiveTab('info')) {
-                <div class="editor-body">
-                    <app-input-field
-                        label="GUID"
-                        placeholder="Введите GUID характеристики"
-                        [(value)]="guid"
-                    />
-
-                    <app-input-field
-                        label="Название"
-                        placeholder="Введите название характеристики"
-                        [(value)]="title"
-                    />
-
-                    <app-checkbox-field label="Отображать на сайте" [(checked)]="isDisplay" />
-
-                    <app-checkbox-field label="Использовать как фильтр" [(checked)]="isFilter" />
-                </div>
-            }
-
-            @if (isActiveTab('values')) {
-                <app-attribute-values-tab [(values)]="values" />
-            }
-        </div>
-
-        <div class="editor-actions">
-            <button (click)="onCancel()">Отмена</button>
-            <button class="primary" (click)="onSave()" [disabled]="saving()">
-                {{ saving() ? 'Сохранение...' : isEditMode() ? 'Сохранить' : 'Создать' }}
+        <div class="create-footer editor-actions">
+            <button type="button" class="attribute-cancel" (click)="onCancel()">Отмена</button>
+            <button type="submit" class="primary" [disabled]="saving() || !title().trim()">
+                {{ saving() ? 'Сохранение…' : 'Сохранить' }}
             </button>
         </div>
-    }
-</div>
+    </form>
+} @else {
+    <div class="editor-container">
+        @if (loading()) {
+            <div class="editor-loading">
+                <app-skeleton [count]="5" width="100%" [height]="36" [gap]="12" />
+            </div>
+        } @else {
+            <div class="tabs">
+                <div [class.is-active]="isActiveTab('info')" (click)="changeTab('info')">
+                    Информация
+                </div>
+                <div [class.is-active]="isActiveTab('values')" (click)="changeTab('values')">
+                    Значения<span class="tag">{{ values().length }}</span>
+                </div>
+            </div>
+
+            <div class="editor-form">
+                @if (isActiveTab('info')) {
+                    <div class="editor-body">
+                        <app-input-field
+                            label="GUID"
+                            placeholder="Введите GUID характеристики"
+                            [(value)]="guid"
+                        />
+
+                        <app-input-field
+                            label="Название"
+                            placeholder="Введите название характеристики"
+                            [(value)]="title"
+                        />
+
+                        <app-checkbox-field label="Отображать на сайте" [(checked)]="isDisplay" />
+
+                        <app-checkbox-field
+                            label="Использовать как фильтр"
+                            [(checked)]="isFilter"
+                        />
+                    </div>
+                }
+
+                @if (isActiveTab('values')) {
+                    <app-attribute-values-tab [(values)]="values" />
+                }
+            </div>
+
+            <div class="editor-actions">
+                <button (click)="onCancel()">Отмена</button>
+                <button class="primary" (click)="onSave()" [disabled]="saving()">
+                    {{ saving() ? 'Сохранение...' : isEditMode() ? 'Сохранить' : 'Создать' }}
+                </button>
+            </div>
+        }
+    </div>
+}

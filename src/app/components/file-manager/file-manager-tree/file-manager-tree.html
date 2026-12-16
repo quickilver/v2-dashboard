@@ -4,17 +4,20 @@
     <ul class="tree-list">
         @for (dir of directories(); track dir.path) {
             <li class="tree-item">
-                <div
+                <button
+                    type="button"
                     class="tree-folder"
+                    [class.active]="activePath() === fullPath(dir)"
                     (click)="navigate.emit(fullPath(dir)); toggleExpand(dir.name)"
                 >
                     <app-icon name="folder" />
                     <span class="folder-name">{{ dir.name }}</span>
-                </div>
+                </button>
                 @if (isExpanded(dir.name)) {
                     <div class="tree-children">
                         <app-file-manager-tree
                             [path]="fullPath(dir)"
+                            [activePath]="activePath()"
                             [expandToPath]="childExpandPath()"
                             [refresh]="refresh()"
                             (navigate)="onNavigate($event)"

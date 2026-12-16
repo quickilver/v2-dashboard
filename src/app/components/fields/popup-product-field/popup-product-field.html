@@ -1,5 +1,5 @@
 <div class="popup-product-field">
-    <aside class="categories-panel">
+    <aside class="categories-panel" aria-label="Категории каталога">
         <app-categories-tree
             [selectable]="true"
             [multiple]="false"
@@ -24,47 +24,50 @@
                 {{ showSelected() ? 'Товары не выбраны' : 'В категории нет товаров' }}
             </div>
         } @else {
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th class="col-check"></th>
-                        <th class="col-id">ID</th>
-                        <th>Название</th>
-                        <th class="col-sku">Артикул</th>
-                        <th class="col-stock">Кол-во</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @for (product of products(); track product.id) {
-                        @let stock = product.total_count ?? 0;
-                        <tr
-                            [class.is-selected]="isSelected(product.id)"
-                            [class.is-unavailable]="!canSelect(product)"
-                            (click)="toggleProduct(product)"
-                        >
-                            <td class="col-check">
-                                <input
-                                    type="checkbox"
-                                    [checked]="isSelected(product.id)"
-                                    [disabled]="!canSelect(product)"
-                                    (click)="$event.stopPropagation()"
-                                    (change)="toggleProduct(product)"
-                                />
-                            </td>
-                            <td class="col-id">{{ product.id }}</td>
-                            <td>{{ product.title }}</td>
-                            <td class="col-sku">{{ product.sku }}</td>
-                            <td
-                                class="col-stock"
-                                [class.stock-positive]="stock > 0"
-                                [class.stock-non-positive]="stock <= 0"
-                            >
-                                {{ stock }}
-                            </td>
+            <div class="table-card">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="col-check" aria-label="Выбор"></th>
+                            <th class="col-id">ID</th>
+                            <th>Название</th>
+                            <th class="col-sku">Артикул</th>
+                            <th class="col-stock">Кол-во</th>
                         </tr>
-                    }
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        @for (product of products(); track product.id) {
+                            @let stock = product.total_count ?? 0;
+                            <tr
+                                [class.is-selected]="isSelected(product.id)"
+                                [class.is-unavailable]="!canSelect(product)"
+                                (click)="toggleProduct(product)"
+                            >
+                                <td class="col-check">
+                                    <input
+                                        type="checkbox"
+                                        [attr.aria-label]="'Выбрать ' + product.title"
+                                        [checked]="isSelected(product.id)"
+                                        [disabled]="!canSelect(product)"
+                                        (click)="$event.stopPropagation()"
+                                        (change)="toggleProduct(product)"
+                                    />
+                                </td>
+                                <td class="col-id">{{ product.id }}</td>
+                                <td>{{ product.title }}</td>
+                                <td class="col-sku">{{ product.sku }}</td>
+                                <td
+                                    class="col-stock"
+                                    [class.stock-positive]="stock > 0"
+                                    [class.stock-non-positive]="stock <= 0"
+                                >
+                                    {{ stock }}
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
         }
     </section>
 </div>
@@ -74,12 +77,20 @@
         type="button"
         class="selected-count"
         [class.is-active]="showSelected()"
+        [attr.aria-pressed]="showSelected()"
         (click)="showSelectedProducts()"
     >
         Выбрано: {{ selectedProducts().length }}
     </button>
     <div class="buttons">
         <button type="button" (click)="onCancel()">Отмена</button>
-        <button type="button" class="primary" (click)="onConfirm()">Добавить</button>
+        <button
+            type="button"
+            class="primary"
+            [disabled]="!selectedProducts().length"
+            (click)="onConfirm()"
+        >
+            Добавить
+        </button>
     </div>
 </div>

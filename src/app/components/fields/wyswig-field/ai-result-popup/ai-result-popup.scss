@@ -34,7 +34,7 @@
 
 .skeleton-line {
     height: 16px;
-    border-radius: 4px;
+    border-radius: $border-radius;
     background: linear-gradient(90deg, $grey-light 25%, #e8e8e8 50%, $grey-light 75%);
     background-size: 200% 100%;
     animation: skeleton-shimmer 1.5s ease-in-out infinite;

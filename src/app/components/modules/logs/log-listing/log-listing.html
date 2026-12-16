@@ -18,17 +18,18 @@
     (pageChange)="onPageChange($event)"
     (pageSizeChange)="onPageSizeChange($event)"
 >
-    <div filter-actions class="log-filters">
-        <app-select-field
-            placeholder="Все события"
-            [options]="eventOptions"
-            [value]="event()"
-            (valueChange)="onEventChange($event)"
-        />
-        <app-autocomplete-users-field
-            placeholder="Пользователь"
-            [value]="user()"
-            (valueChange)="onUserChange($event)"
-        />
-    </div>
+    <button
+        filter-actions
+        type="button"
+        class="filter-toggle"
+        [class.is-active]="filterCount() > 0"
+        aria-haspopup="dialog"
+        (click)="openFilters()"
+    >
+        <app-icon name="material/tune" [size]="14" aria-hidden="true" />
+        Фильтры
+        @if (filterCount()) {
+            <span class="filter-count">{{ filterCount() }}</span>
+        }
+    </button>
 </app-listing>

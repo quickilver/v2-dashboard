@@ -48,12 +48,12 @@ src/app/components/modules/receives/
 - **Ссылки в ячейках:** `Контрагент` и `Менеджер` имеют `type: 'link'` — клик открывает `SuppliersEditorComponent` / `UsersEditorComponent` в попапе, не открывая поступление (`onCellClick`).
 - **Состояние (signals):** `receives: ReceiveModel[]`, `rows` (computed, `ReceiveRow[]`), `loading`, `meta`, `pageSize` (50), `page`.
 - **Методы:** `loadReceives()`, `onRowClick()`, `onEdit()`, `onCellClick()`, `onDelete()`, `createClick()`, `onSort()`, `onPageChange()`.
-- **Открытие едитора:** `PopupService.open('Создание поступления' | 'Редактирование поступления', ReceivesEditorComponent, { id }, 'with-tabs')`; после закрытия попапа листинг перезагружается.
+- **Открытие едитора:** `PopupService.open('Создание поступления' | 'Редактирование поступления', ReceivesEditorComponent, { id })`; после закрытия попапа листинг перезагружается.
 - **Удаление:** подтверждение через `ConfirmService`, затем `ReceiveService.delete()`.
 
 ### `ReceivesEditorComponent`
 
-Селектор `app-receives-editor`. Едитор поступления в попапе с классом `with-tabs`.
+Селектор `app-receives-editor`. Едитор поступления в попапе.
 
 - **Вход:** `id: number | null` — если передан, едитор работает в режиме редактирования и загружает данные через `ReceiveService.show(id)`.
 - **Табы:** `form` («Форма») и `products` («Товары» с счётчиком добавленных товаров).

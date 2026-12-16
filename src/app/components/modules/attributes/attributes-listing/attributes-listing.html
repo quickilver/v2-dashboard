@@ -8,10 +8,15 @@
     [pageSize]="pageSize()"
     [page]="page()"
     title="Характеристики"
+    searchPlaceholder="Поиск характеристик..."
+    pageSizeLabel="характеристик на странице"
+    emptyText="По вашему запросу характеристик не найдено."
+    [selectable]="true"
     [actionsColumn]="true"
     [duplicable]="true"
     [searchable]="true"
     [sizable]="true"
+    [pageSizable]="true"
     (rowClick)="onRowClick($event)"
     (searchChange)="onSearch($event.toString())"
     (sortChange)="onSort($event)"
@@ -21,4 +26,16 @@
     (deleteClick)="onDelete($event)"
     (createClick)="createClick()"
     (duplicateClick)="createClick($event.id)"
-/>
+>
+    <button
+        filter-actions
+        type="button"
+        class="filter-toggle"
+        [attr.aria-pressed]="filterOnly()"
+        title="Показать характеристики, используемые в фильтре"
+        (click)="toggleFilter()"
+    >
+        <app-icon name="material/tune" [size]="14" aria-hidden="true" />
+        Фильтры
+    </button>
+</app-listing>

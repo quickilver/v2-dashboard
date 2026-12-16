@@ -33,6 +33,7 @@ export class WyswigFieldComponent implements AfterViewInit {
     label = input<string>('');
     value = model<string>('');
     placeholder = input<string>('');
+    protected readonly htmlMode = signal<boolean>(false);
 
     aiOptions: DropdownOption[] = [
         {
@@ -78,8 +79,27 @@ export class WyswigFieldComponent implements AfterViewInit {
         document.execCommand(command, false);
     }
 
-    changeFontSize(size: string): void {
-        document.execCommand('fontSize', false, size);
+    keepEditorFocus(event: MouseEvent): void {
+        if (event.target instanceof Element && event.target.closest('button')) {
+            event.preventDefault();
+        }
+    }
+
+    changeBlockStyle(select: HTMLSelectElement): void {
+        const editor: HTMLDivElement = this.editorRef.nativeElement;
+        editor.focus();
+        const selection: Selection | null = window.getSelection();
+        if (
+            selection &&
+            this.savedRange &&
+            editor.contains(this.savedRange.commonAncestorContainer)
+        ) {
+            selection.removeAllRanges();
+            selection.addRange(this.savedRange);
+        }
+        document.execCommand('formatBlock', false, select.value);
+        this.value.set(editor.innerHTML);
+        this.saveSelection();
     }
 
     saveSelection(): void {
@@ -98,6 +118,8 @@ export class WyswigFieldComponent implements AfterViewInit {
         const file = await this.popupService.open<FileManagerFileEntry>(
             'Файловый менеджер',
             FileManagerPopupComponent,
+            {},
+            'file-manager-dialog',
         );
 
         if (!file) return;
