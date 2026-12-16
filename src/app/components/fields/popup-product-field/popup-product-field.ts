@@ -27,6 +27,15 @@ export class PopupProductFieldComponent {
     private readonly popupService = inject(PopupService);
     private readonly notificationService = inject(NotificationService);
 
+    smartSearch = input<string>('');
+    page = signal<number>(1);
+    lastPage = signal<number>(1);
+    private requestId: number = 0;
+
+    ngOnInit(): void {
+        if (this.smartSearch() || this.categoryId()) void this.loadProducts();
+    }
+
     multiple = input<boolean>(true);
     inStockOnly = input<boolean>(false);
 
@@ -36,7 +45,6 @@ export class PopupProductFieldComponent {
     products = signal<ProductIndex[]>([]);
     loading = signal<boolean>(false);
     showSelected = signal<boolean>(false);
-    private categoryRequestId: number = 0;
 
     selectedIds = computed<number[]>(() => this.selectedProducts().map((product) => product.id));
 
@@ -47,38 +55,44 @@ export class PopupProductFieldComponent {
     }
 
     showSelectedProducts(): void {
-        this.categoryRequestId++;
+        this.requestId++;
         this.loading.set(false);
         this.categoryId.set(null);
         this.showSelected.set(true);
         this.products.set(this.selectedProducts());
     }
 
-    private async loadProducts(): Promise<void> {
-        const requestId: number = ++this.categoryRequestId;
+    async loadProducts(page: number = 1): Promise<void> {
+        const requestId: number = ++this.requestId;
+        this.loading.set(false);
         const categoryId: number | null = Array.isArray(this.categoryId())
             ? ((this.categoryId() as number[])[0] ?? null)
             : (this.categoryId() as number | null);
 
-        if (!categoryId) {
+        if (!categoryId && !this.smartSearch()) {
             this.products.set([]);
-            this.loading.set(false);
             return;
         }
 
         this.loading.set(true);
         try {
             const response = await this.productService.index({
-                categories: [categoryId],
+                categories: categoryId ? [categoryId] : undefined,
+                smart_search: this.smartSearch(),
+                in_stock_only: this.inStockOnly(),
+                page,
                 per_page: 100,
             });
-            if (requestId === this.categoryRequestId) this.products.set(response.data);
+            if (requestId !== this.requestId) return;
+            this.page.set(page);
+            this.lastPage.set(response.meta.last_page);
+            this.products.set(response.data);
         } catch {
-            if (requestId !== this.categoryRequestId) return;
+            if (requestId !== this.requestId) return;
             this.products.set([]);
             this.notificationService.error('Не удалось загрузить товары категории');
         } finally {
-            if (requestId === this.categoryRequestId) this.loading.set(false);
+            if (requestId === this.requestId) this.loading.set(false);
         }
     }
 
@@ -92,6 +106,7 @@ export class PopupProductFieldComponent {
 
     toggleProduct(product: ProductIndex): void {
         if (!this.canSelect(product)) return;
+
 
         if (!this.multiple()) {
             this.selectedProducts.set([product]);

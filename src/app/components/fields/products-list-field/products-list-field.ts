@@ -1,5 +1,6 @@
+import type { CatalogSearch } from '../../../models/products/catalog-search.model';
 import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
-import { AutocompleteProductsFieldComponent } from '../autocomplete-products-field/autocomplete-products-field';
+import { AutocompleteSmartProductsFieldComponent } from '../autocomplete-smart-products-field/autocomplete-smart-products-field';
 import { PopupProductFieldComponent } from '../popup-product-field/popup-product-field';
 import { PopupService } from '../../../services/popup.service';
 import { ProductIndex } from '../../../models/products/product-short.model';
@@ -7,7 +8,7 @@ import { ProductIndex } from '../../../models/products/product-short.model';
 @Component({
     selector: 'app-products-list-field',
     standalone: true,
-    imports: [AutocompleteProductsFieldComponent],
+    imports: [AutocompleteSmartProductsFieldComponent],
     templateUrl: './products-list-field.html',
     styleUrl: './products-list-field.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -20,6 +21,7 @@ export class ProductsListFieldComponent {
     catalogLabel = input<string>('или выберите товар из каталога');
 
     inStockOnly = input<boolean>(false);
+    showCategories = input<boolean>(false);
 
     productSelected = output<ProductIndex>();
 
@@ -29,11 +31,16 @@ export class ProductsListFieldComponent {
         }
     }
 
-    async openCatalog(): Promise<void> {
+    async openCatalog(search?: CatalogSearch): Promise<void> {
         const products = await this.popupService.open<ProductIndex[]>(
             'Выбор товаров',
             PopupProductFieldComponent,
-            { multiple: true, inStockOnly: this.inStockOnly() },
+            {
+                multiple: true,
+                inStockOnly: this.inStockOnly(),
+                smartSearch: search?.query ?? '',
+                categoryId: search?.categoryId ?? null,
+            },
             'product-picker-dialog',
         );
 

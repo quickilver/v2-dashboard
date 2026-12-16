@@ -5,8 +5,6 @@ import { CatalogPageComponent } from './pages/catalog/catalog';
 import { PurchasingPageComponent } from './pages/purchasing/purchasing';
 import { ContentPageComponent } from './pages/content/content';
 import { ReportsPageComponent } from './pages/reports/reports';
-import { OrderReportsComponent } from './components/modules/reports/order-reports/order-reports';
-import { ReceiveReportsComponent } from './components/modules/reports/receive-reports/receive-reports';
 import { ProductsListingComponent } from './components/modules/products/products-listing/products-listing';
 import { StoreListingComponent } from './components/modules/stores/store-listing/store-listing';
 import { PricesListingComponent } from './components/modules/prices/prices-listing/prices-listing';
@@ -21,10 +19,8 @@ import { PaymentsListingComponent } from './components/modules/payments/payments
 import { DeliveriesListingComponent } from './components/modules/deliveries/deliveries-listing/deliveries-listing';
 import { StatusesListingComponent } from './components/modules/statuses/statuses-listing/statuses-listing';
 import { SuppliersListingComponent } from './components/modules/suppliers/suppliers-listing/suppliers-listing';
-import { ReceivesListingComponent } from './components/modules/receives/receives-listing/receives-listing';
 import { BackupListingComponent } from './components/modules/backups/backup-listing/backup-listing';
 import { AccountsListingComponent } from './components/modules/accounts/accounts-listing/accounts-listing';
-import { OrdersListingComponent } from './components/modules/orders/orders-listing/orders-listing';
 import { TasksBoardComponent } from './components/modules/tasks/tasks-board/tasks-board';
 
 export const routes: Routes = [
@@ -39,15 +35,32 @@ export const routes: Routes = [
     { path: 'purchasing', component: PurchasingPageComponent, title: 'Закупка' },
     { path: 'content', component: ContentPageComponent, title: 'Контент' },
     { path: 'reports', component: ReportsPageComponent, title: 'Отчёты' },
-    { path: 'reports/orders', component: OrderReportsComponent, title: 'Отчёт по продажам' },
+    {
+        path: 'reports/orders',
+        loadComponent: () =>
+            import('./components/modules/reports/order-reports/order-reports').then(
+                (module) => module.OrderReportsComponent,
+            ),
+        title: 'Отчёт по продажам',
+    },
     {
         path: 'reports/receives',
-        component: ReceiveReportsComponent,
+        loadComponent: () =>
+            import('./components/modules/reports/receive-reports/receive-reports').then(
+                (module) => module.ReceiveReportsComponent,
+            ),
         title: 'Отчёт по поступлениям',
     },
     { path: 'team/users', component: UsersListingComponent, title: 'Менеджеры' },
     { path: 'team/tasks', component: TasksBoardComponent, title: 'Задачи' },
-    { path: 'receives', component: ReceivesListingComponent, title: 'Поступления' },
+    {
+        path: 'receives',
+        loadComponent: () =>
+            import('./components/modules/receives/receives-listing/receives-listing').then(
+                (module) => module.ReceivesListingComponent,
+            ),
+        title: 'Поступления',
+    },
     { path: 'settings', component: SettingsListingComponent, title: 'Настройки' },
     { path: 'suppliers', component: SuppliersListingComponent, title: 'Контрагенты' },
     { path: 'content/pages', component: PagesListingComponent, title: 'Страницы' },
@@ -58,5 +71,12 @@ export const routes: Routes = [
     { path: 'logs', component: LogListingComponent, title: 'Журнал' },
     { path: 'backups', component: BackupListingComponent, title: 'Резервные копии' },
     { path: 'accounts', component: AccountsListingComponent, title: 'Клиенты' },
-    { path: 'orders', component: OrdersListingComponent, title: 'Заказы' },
+    {
+        path: 'orders',
+        loadComponent: () =>
+            import('./components/modules/orders/orders-listing/orders-listing').then(
+                (module) => module.OrdersListingComponent,
+            ),
+        title: 'Заказы',
+    },
 ];

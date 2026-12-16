@@ -9,6 +9,11 @@
     </aside>
 
     <section class="products-panel">
+        @if (smartSearch()) {
+            <button type="button" (click)="onCategoryChange(null)">
+                Все результаты по запросу «{{ smartSearch() }}»
+            </button>
+        }
         @if (showSelected()) {
             <div class="panel-title">Выбранные товары</div>
         }
@@ -17,11 +22,11 @@
             <div class="panel-loading">
                 <app-skeleton [count]="6" width="100%" [height]="20" [gap]="12" />
             </div>
-        } @else if (!showSelected() && !categoryId()) {
+        } @else if (!showSelected() && !categoryId() && !smartSearch()) {
             <div class="panel-empty">Выберите категорию</div>
         } @else if (products().length === 0) {
             <div class="panel-empty">
-                {{ showSelected() ? 'Товары не выбраны' : 'В категории нет товаров' }}
+                {{ showSelected() ? 'Товары не выбраны' : 'Товары не найдены' }}
             </div>
         } @else {
             <div class="table-card">
@@ -68,6 +73,25 @@
                     </tbody>
                 </table>
             </div>
+            @if (!showSelected() && lastPage() > 1) {
+                <div class="buttons">
+                    <button
+                        type="button"
+                        [disabled]="page() <= 1"
+                        (click)="loadProducts(page() - 1)"
+                    >
+                        Назад
+                    </button>
+                    <span>{{ page() }} из {{ lastPage() }}</span>
+                    <button
+                        type="button"
+                        [disabled]="page() >= lastPage()"
+                        (click)="loadProducts(page() + 1)"
+                    >
+                        Далее
+                    </button>
+                </div>
+            }
         }
     </section>
 </div>

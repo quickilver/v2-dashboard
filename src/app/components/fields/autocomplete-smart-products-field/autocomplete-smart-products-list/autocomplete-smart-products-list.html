@@ -1,0 +1,37 @@
+<section class="result-section">
+    <div class="row product-heading">
+        <h2>Товары</h2>
+        <small>Показано {{ items().length }} из {{ total() }}</small>
+    </div>
+    @for (product of items(); track product.id) {
+        <div type="button" data-option class="product" (click)="selectItem.emit(product)">
+            @if (product.picture?.preview_url || product.picture?.url; as image) {
+                <img [src]="image" alt="" />
+            } @else {
+                <span class="blank"><app-icon name="basket" [size]="18" /></span>
+            }
+            <span class="info">
+                @for (part of product.title.split(pattern()); track $index) {
+                    @if ($odd) {
+                        <mark>{{ part }}</mark>
+                    } @else {
+                        <span>{{ part }}</span>
+                    }
+                }
+                <small
+                    >Арт.
+                    @for (part of (product.sku || '').split(skuPattern()); track $index) {
+                        @if ($odd) {
+                            <mark>{{ part }}</mark>
+                        } @else {
+                            <span>{{ part }}</span>
+                        }
+                    }
+                </small>
+            </span>
+            <span class="stock" [class.available]="(product.total_count ?? 0) > 0"
+                >{{ product.total_count ?? 0 }} шт.</span
+            >
+        </div>
+    }
+</section>
