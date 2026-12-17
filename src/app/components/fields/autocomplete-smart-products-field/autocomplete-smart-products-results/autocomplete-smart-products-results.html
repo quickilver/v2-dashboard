@@ -1,0 +1,103 @@
+@if (!term()) {
+    <div class="history-title">
+        <strong>История</strong
+        >
+        <button type="button" (click)="saveHistory.emit([])">Очистить</button>
+    </div>
+    @for (entry of history().slice(0, 5); track entry) {
+        <div class="history-item">
+            <button type="button" data-option (click)="refine.emit({ query: entry })">
+                {{ entry }}
+            </button>
+            <button
+                type="button"
+                aria-label="Удалить из истории"
+                (click)="removeHistory.emit(entry)"
+            >
+                ×
+            </button>
+        </div>
+    }
+} @else if (loading()) {
+    <div class="status">{{ loadingText() }}</div>
+} @else if (failed()) {
+    <div class="status" role="alert">
+        Не удалось загрузить товары
+        <button type="button" (click)="refine.emit({ query: term() })">Повторить</button>
+    </div>
+} @else if (!items().length) {
+    <div class="status">{{ emptyText() }}</div>
+} @else {
+    @let hints = suggestions();
+    @if (hints && hints.taps.length) {
+        <section class="refinements" aria-label="Уточнить запрос">
+            <div class="refinements-heading">
+                <h2>Уточнить запрос</h2>
+                <span class="refinements-count">
+                    {{ hints.taps.length }}
+                    {{ tapsLabel(hints.taps.length) }}
+                </span>
+            </div>
+            <div class="chips">
+                @for (tap of hints.taps; track tap.query) {
+                    <button
+                        type="button"
+                        data-option
+                        class="chip"
+                        (click)="refine.emit({ query: tap.query })"
+                    >
+                        {{ tap.title }} <small>{{ tap.count }}</small>
+                    </button>
+                }
+            </div>
+        </section>
+    }
+    <div class="results">
+        @if (hints && hasSidebar(hints)) {
+            <aside>
+                @if (showQueries() && hints.queries.length) {
+                    <section class="result-section">
+                        <h2>Варианты поиска</h2>
+                        @for (query of hints.queries; track query) {
+                            <button
+                                type="button"
+                                data-option
+                                (click)="refine.emit({ query: query })"
+                            >
+                                {{ query }}
+                            </button>
+                        }
+                    </section>
+                }
+                @if (showCategories() && !category() && hints.categories.length) {
+                    <section class="result-section">
+                        <h2>Найти в категории</h2>
+                        <div class="categories-list">
+                            @for (item of hints.categories; track item.id) {
+                                <div
+                                    type="button"
+                                    data-option
+                                    class="row"
+                                    (click)="refine.emit({ query: term(), category: item })"
+                                >
+                                    {{ item.title }} <small>{{ item.count }}</small>
+                                </div>
+                            }
+                        </div>
+                    </section>
+                }
+            </aside>
+        }
+        <app-autocomplete-smart-products-list
+            [items]="items()"
+            [total]="total()"
+            [pattern]="pattern()"
+            [skuPattern]="skuPattern()"
+            (selectItem)="selectItem.emit($event)"
+        />
+    </div>
+    <button type="button" data-option class="all" (click)="openCatalog.emit()">
+        Показать все товары ({{ total() }})
+        <app-icon name="chevron-right" [size]="16" />
+    </button>
+}

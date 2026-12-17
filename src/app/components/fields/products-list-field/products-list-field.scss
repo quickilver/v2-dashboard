@@ -5,22 +5,17 @@
 }
 
 .products-list-field {
-    display: flex;
     margin: 0 auto;
     background: $grey-light;
     padding: 20px;
     border-radius: $input-radius;
 
-    .search-autocomplete,
-    .search-catalog {
-        &.search-autocomplete {
-            border-right: 1px dashed $grey-light-2;
-            padding-right: 20px;
-            flex: 1;
-        }
+    .search-toolbar {
+        display: flex;
+        gap: 12px;
 
-        &.search-catalog {
-            padding-left: 20px;
+        .search-autocomplete {
+            flex: 1;
         }
     }
 

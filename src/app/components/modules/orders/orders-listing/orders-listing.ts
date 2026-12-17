@@ -11,7 +11,7 @@ import { PopupService } from '../../../../services/popup.service';
 import { NotificationService } from '../../../../services/notification.service';
 import { OrdersFiltersComponent } from '../orders-filters/orders-filters';
 import { OrdersEditorComponent } from '../orders-editor/orders-editor';
-import { PriceHelper } from '../../../../helpers/price.helper';
+import type { SortState } from '../../../../models/listing/sort-state.model';
 
 @Component({
     selector: 'app-orders-listing',
@@ -26,8 +26,21 @@ export class OrdersListingComponent implements OnInit {
     private readonly popupService = inject(PopupService);
     private readonly notificationService = inject(NotificationService);
 
+    private readonly dateFormat: Intl.DateTimeFormat = new Intl.DateTimeFormat('ru-RU', {
+        dateStyle: 'short',
+        timeStyle: 'short',
+    });
+
     columns = signal<ListingColumn[]>([
         { key: 'number', title: 'Номер', sortable: true, isDefault: true },
+        {
+            key: 'created_at',
+            title: 'Дата создания',
+            sortable: true,
+            isDefault: true,
+            formatter: (row: OrderModel): string =>
+                row.created_at ? this.dateFormat.format(new Date(row.created_at)) : '—',
+        },
         { key: 'id', title: 'ID', sortable: true, width: '80px' },
         { key: 'contact_phone', title: 'Телефон', sortable: false, isDefault: true },
         { key: 'contact_email', title: 'Email', sortable: false, isDefault: true },
@@ -65,8 +78,8 @@ export class OrdersListingComponent implements OnInit {
         date_to: '',
     });
 
-    private currentSort: string = '';
-    private currentDirection: 'asc' | 'desc' = 'asc';
+    readonly defaultSort: SortState = { key: 'created_at', direction: 'desc' };
+    private currentSort: SortState = this.defaultSort;
 
     ngOnInit(): void {
         this.loadOrders();
@@ -80,8 +93,8 @@ export class OrdersListingComponent implements OnInit {
                 page: this.page(),
                 per_page: this.pageSize(),
                 query: this.filters().query,
-                sort: this.currentSort,
-                direction: this.currentDirection,
+                sort: this.currentSort.key,
+                direction: this.currentSort.direction,
                 account_id: this.filters().account_id,
                 product_id: this.filters().product_id,
                 date_from: this.filters().date_from || null,
@@ -116,9 +129,8 @@ export class OrdersListingComponent implements OnInit {
             .then(() => this.loadOrders());
     }
 
-    onSort(sort: { key: string; direction: 'asc' | 'desc' }): void {
-        this.currentSort = sort.key;
-        this.currentDirection = sort.direction;
+    onSort(sort: SortState): void {
+        this.currentSort = sort;
         this.page.set(1);
         this.loadOrders();
     }

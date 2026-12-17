@@ -9,6 +9,11 @@
     </aside>
 
     <section class="products-panel">
+        @if (smartSearch()) {
+            <button type="button" class="reset-category" (click)="onCategoryChange(null)">
+                Все результаты по запросу «{{ smartSearch() }}»
+            </button>
+        }
         @if (showSelected()) {
             <div class="panel-title">Выбранные товары</div>
         }
@@ -17,20 +22,21 @@
             <div class="panel-loading">
                 <app-skeleton [count]="6" width="100%" [height]="20" [gap]="12" />
             </div>
-        } @else if (!showSelected() && !categoryId()) {
+        } @else if (!showSelected() && !categoryId() && !smartSearch()) {
             <div class="panel-empty">Выберите категорию</div>
         } @else if (products().length === 0) {
             <div class="panel-empty">
-                {{ showSelected() ? 'Товары не выбраны' : 'В категории нет товаров' }}
+                {{ showSelected() ? 'Товары не выбраны' : 'Товары не найдены' }}
             </div>
         } @else {
             <table class="table">
                 <thead>
                     <tr>
                         <th class="col-check"></th>
-                        <th class="col-id">ID</th>
+                        <th class="col-photo">Фото</th>
                         <th>Название</th>
                         <th class="col-sku">Артикул</th>
+                        <th class="col-price">Цена</th>
                         <th class="col-stock">Кол-во</th>
                     </tr>
                 </thead>
@@ -51,9 +57,29 @@
                                     (change)="toggleProduct(product)"
                                 />
                             </td>
-                            <td class="col-id">{{ product.id }}</td>
-                            <td>{{ product.title }}</td>
+                            <td class="col-photo">
+                                @if (
+                                    product.picture?.preview_url || product.picture?.url;
+                                    as picture
+                                ) {
+                                    <img
+                                        class="product-photo"
+                                        [src]="picture"
+                                        alt=""
+                                        width="44"
+                                        height="44"
+                                        loading="lazy"
+                                    />
+                                } @else {
+                                    <span aria-label="Нет фото">—</span>
+                                }
+                            </td>
+                            <td>
+                                <span>{{ product.title }}</span>
+                                <small class="product-id">ID: {{ product.id }}</small>
+                            </td>
                             <td class="col-sku">{{ product.sku }}</td>
+                            <td class="col-price">{{ formatPrice(product.order_price) }}</td>
                             <td
                                 class="col-stock"
                                 [class.stock-positive]="stock > 0"
@@ -65,6 +91,25 @@
                     }
                 </tbody>
             </table>
+            @if (!showSelected() && lastPage() > 1) {
+                <nav class="search-pagination" aria-label="Страницы результатов">
+                    <button
+                        type="button"
+                        [disabled]="page() <= 1"
+                        (click)="loadProducts(page() - 1)"
+                    >
+                        Назад
+                    </button>
+                    <span>{{ page() }} из {{ lastPage() }}</span>
+                    <button
+                        type="button"
+                        [disabled]="page() >= lastPage()"
+                        (click)="loadProducts(page() + 1)"
+                    >
+                        Далее
+                    </button>
+                </nav>
+            }
         }
     </section>
 </div>

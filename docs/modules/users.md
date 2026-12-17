@@ -104,7 +104,7 @@ interface UserModel {
 | `delete` | DELETE | `/users/{id}` | Удалить пользователя  |
 
 - **Query (index):** `page`, `per_page`, `query`, `sort`, `direction`.
-- **Тело create/update:** `name`, `email`, `full_access`, `permissions`, `password` (опционально).
+- **Тело create/update:** `name`, `email`, `permissions`, `password` (опционально). Флажок «Полный доступ» и поле `full_access` доступны только администратору с полным доступом.
 
 ## Зависимости
 

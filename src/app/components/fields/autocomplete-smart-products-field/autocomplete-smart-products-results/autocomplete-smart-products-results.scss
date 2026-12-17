@@ -1,0 +1,167 @@
+@use 'variables' as *;
+
+:host {
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+button {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: $input-radius;
+    text-align: left;
+    overflow-wrap: anywhere;
+
+    &:hover,
+    &.active,
+    &:focus-visible {
+        background: $primary-light-color;
+        color: $primary-dark-color;
+    }
+}
+
+h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.chips,
+.results,
+.history-title,
+.all {
+    display: flex;
+    gap: 12px;
+}
+
+.row,
+.history-title,
+.history-item,
+.all {
+    align-items: center;
+    justify-content: space-between;
+}
+
+.results,
+.results aside,
+.refinements,
+.result-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.result-section {
+    padding-top: 12px;
+    border-top: 1px solid #e4e4e7;
+}
+
+.refinements-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: #52525b;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: 0.1px;
+}
+
+.refinements-count {
+    font-family: ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+}
+
+.chips,
+.categories-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    .chip,
+    .row {
+        display: flex;
+        gap: 12px;
+        padding: 6px 6px 6px 12px;
+        background: $grey-light;
+        cursor: pointer;
+
+        &:hover {
+            background: $primary-light-color;
+        }
+
+        small {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            background: $primary-color;
+            color: #fff;
+        }
+    }
+}
+
+.row,
+.history-item {
+    border-radius: $input-radius;
+    transition: background-color 0.15s ease;
+
+    &:hover {
+        background: $primary-light-color;
+    }
+}
+
+.history-item {
+    display: flex;
+    padding: 0 6px;
+    cursor: pointer;
+}
+
+aside button,
+.all {
+    width: 100%;
+}
+
+strong {
+    display: block;
+    padding: 12px;
+    font-size: 13px;
+}
+
+section {
+    flex: 1;
+    min-width: 0;
+}
+
+small,
+.stock {
+    color: #666;
+    font-size: 12px;
+}
+
+.stock {
+    white-space: nowrap;
+    padding: 6px;
+    border-radius: 4px;
+    background: $grey-light;
+}
+
+.all {
+    justify-content: center;
+    color: $primary-color;
+}
+
+.status {
+    padding: 12px;
+    text-align: center;
+}

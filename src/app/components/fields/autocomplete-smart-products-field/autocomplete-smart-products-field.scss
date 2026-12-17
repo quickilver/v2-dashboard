@@ -1,0 +1,65 @@
+@use 'variables' as *;
+
+:host {
+    display: block;
+    min-width: 0;
+}
+
+.search-input {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-field {
+    min-height: 36px;
+    padding-inline: 36px;
+    background: #fff;
+
+    &:focus {
+        outline: 2px solid rgba($primary-color, 0.2);
+        border-color: $primary-color;
+    }
+}
+
+.search-icon {
+    position: absolute;
+    left: 13px;
+    width: 11px;
+    height: 11px;
+    border: 1.5px solid $primary-color;
+    border-radius: 50%;
+    pointer-events: none;
+
+    &::after {
+        content: '';
+        position: absolute;
+        width: 6px;
+        height: 1.5px;
+        background: $primary-color;
+        top: 8px;
+        left: 7px;
+        transform: rotate(45deg);
+    }
+}
+
+.clear {
+    background: none;
+    position: absolute;
+    top: 0;
+    right: 0;
+    border-color: transparent;
+    font-size: 18px;
+    line-height: 1;
+}
+
+.autocomplete-menu {
+    top: calc(100% + 8px);
+    max-height: min(540px, 60vh);
+    overflow-y: auto;
+    padding: 0;
+    border-color: #e4e4e7;
+    border-radius: 8px;
+    font-size: 14px;
+    box-shadow: 0 10px 24px #0002;
+}

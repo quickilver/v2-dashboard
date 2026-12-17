@@ -30,6 +30,9 @@ export class ProductService {
             if (params.page) httpParams = httpParams.set('page', params.page);
             if (params.per_page) httpParams = httpParams.set('per_page', params.per_page);
             if (params.query) httpParams = httpParams.set('query', params.query);
+            if (params.smart_search) httpParams = httpParams.set('smart_search', params.smart_search);
+            if (params.in_stock_only) httpParams = httpParams.set('in_stock_only', '1');
+            if (params.include_order_price) httpParams = httpParams.set('include_order_price', '1');
             if (params.sort) httpParams = httpParams.set('sort', params.sort);
             if (params.direction) httpParams = httpParams.set('direction', params.direction);
             if (params.categories?.length)

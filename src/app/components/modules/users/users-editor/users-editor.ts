@@ -11,6 +11,7 @@ import {
 import { FormsModule } from '@angular/forms';
 import { InputFieldComponent } from '../../../fields/input-field/input-field';
 import { CheckboxFieldComponent } from '../../../fields/checkbox-field/checkbox-field';
+import { AuthService } from '../../../../services/auth.service';
 import { UserService } from '../../../../services/user.service';
 import { ModuleService } from '../../../../services/module.service';
 import { PopupService } from '../../../../services/popup.service';
@@ -29,6 +30,7 @@ import { SkeletonComponent } from '../../../skeleton/skeleton';
 })
 export class UsersEditorComponent implements OnInit {
     private readonly userService = inject(UserService);
+    private readonly authService = inject(AuthService);
     private readonly moduleService = inject(ModuleService);
     private readonly popupService = inject(PopupService);
     private readonly notificationService = inject(NotificationService);
@@ -45,6 +47,7 @@ export class UsersEditorComponent implements OnInit {
     email = model<string>('');
     password = model<string>('');
     fullAccess = model<boolean>(false);
+    readonly canSetFullAccess = computed<boolean>(() => this.authService.user()?.full_access === true);
 
     modules = signal<ModuleModel[]>([]);
     permissions = signal<number[]>([]);
@@ -110,9 +113,12 @@ export class UsersEditorComponent implements OnInit {
             const data: Partial<UserModel> & { permissions?: number[]; password?: string } = {
                 name: this.name().trim(),
                 email: this.email().trim(),
-                full_access: this.fullAccess(),
                 permissions: this.permissions(),
             };
+
+            if (this.canSetFullAccess()) {
+                data.full_access = this.fullAccess();
+            }
 
             const password = this.password().trim();
             if (password) {

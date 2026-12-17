@@ -1,15 +1,25 @@
 <div class="products-list-field">
-    <div class="search-autocomplete">
-        <div class="label">{{ searchLabel() }}</div>
-        <app-autocomplete-products-field
-            [placeholder]="placeholder()"
-            [showSelected]="false"
-            [inStockOnly]="inStockOnly()"
-            (valueChange)="onValueChange($event)"
-        />
-    </div>
-    <div class="search-catalog">
-        <div class="label">{{ catalogLabel() }}</div>
-        <button class="primary open-catalog" (click)="openCatalog()">Открыть каталог</button>
+    <div class="label">{{ searchLabel() }}</div>
+    <div class="search-toolbar">
+        <div class="search-autocomplete">
+            <app-autocomplete-smart-products-field
+                [placeholder]="placeholder()"
+                [showSelected]="false"
+                [inStockOnly]="inStockOnly()"
+                [showCategories]="showCategories()"
+                (catalog)="openCatalog($event)"
+                (valueChange)="onValueChange($event)"
+            />
+        </div>
+        <div class="search-catalog">
+            <button
+                type="button"
+                class="open-catalog"
+                [title]="catalogLabel()"
+                (click)="openCatalog()"
+            >
+                Открыть каталог
+            </button>
+        </div>
     </div>
 </div>

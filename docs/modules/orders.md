@@ -43,13 +43,13 @@ src/app/components/modules/orders/
 
 Селектор `app-orders-listing`. Двухколоночная раскладка: слева `app-orders-filters`, справа `app-listing`.
 
-- **Колонки:** `number`, `id`, `contact_phone`, `contact_email`, `contact_last_name`, `contact_first_name`, `status`, `total_price`.
+- **Колонки:** `number`, `created_at` («Дата создания», дата и время), `id`, `contact_phone`, `contact_email`, `contact_last_name`, `contact_first_name`, `status`, `total_price`.
 - **Форматтеры:** `status` → `row.status?.title` (объект `StatusModel` нельзя выводить напрямую);
   `total_price` → `PriceHelper.formatInteger(row.total_price)` (разделители тысяч).
 - **Колонки по умолчанию:** все, кроме `id` (`isDefault: true`).
 - **Ключ настроек колонок:** `orders` (`columnsStorageKey`).
 - **Состояние (signals):** `orders`, `loading`, `meta`, `pageSize` (50), `page` (1), `filters`.
-- **Приватное состояние:** `currentSort`, `currentDirection`.
+- **Сортировка:** по умолчанию `created_at DESC` (свежие сверху); заголовок «Дата создания» переключает направление.
 - **Методы:** `loadOrders()`, `onFiltersChange()`, `onRowClick()`, `createClick()`, `onSort()`, `onPageChange()`.
 - **Открытие едитора:** `PopupService.open('Заказ {number}' | 'Создание заказа', OrdersEditorComponent, { id }, 'with-tabs')`; после закрытия попапа листинг перезагружается.
 - **Особенности:** `[actionsColumn]="false"` и `[searchable]="false"` — поиск вынесен в панель фильтров.

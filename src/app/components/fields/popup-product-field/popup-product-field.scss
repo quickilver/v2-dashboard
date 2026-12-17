@@ -65,8 +65,28 @@
         }
     }
 
-    .col-id {
-        width: 70px;
+    .col-photo {
+        width: 74px;
+    }
+
+    .product-photo {
+        display: block;
+        object-fit: contain;
+        border-radius: 6px;
+        background: #fff;
+    }
+
+    .product-id {
+        display: block;
+        margin-top: 3px;
+        color: $grey;
+        font-size: 12px;
+    }
+
+    .col-price {
+        width: 122px;
+        text-align: right;
+        white-space: nowrap;
     }
 
     .col-stock {
@@ -150,4 +170,16 @@
             }
         }
     }
+}
+
+.reset-category {
+    margin-bottom: 12px;
+}
+
+.search-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 16px;
 }

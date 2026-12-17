@@ -1,0 +1,123 @@
+@use 'variables' as *;
+
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+    padding-top: 12px;
+    border-top: 1px solid #e4e4e7;
+}
+
+button {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    padding: 12px;
+    border-radius: $input-radius;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+button:hover,
+button.active,
+button:focus-visible {
+    background: $primary-light-color;
+    color: $primary-dark-color;
+}
+
+h2 {
+    margin: 0;
+    padding: 0;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.row,
+.product {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.product-heading {
+    margin-bottom: 12px;
+}
+
+.info {
+    flex: 1;
+    min-width: 0;
+}
+
+img,
+.blank {
+    width: 44px;
+    flex: 0 0 44px;
+    height: 44px;
+    object-fit: contain;
+    border-radius: $input-radius;
+    background: $grey-light;
+}
+
+small,
+.stock {
+    color: #666;
+    font-size: 12px;
+}
+
+.info small {
+    display: block;
+    margin-top: 4px;
+}
+
+.stock {
+    white-space: nowrap;
+}
+
+.available {
+    color: #257a3e;
+}
+
+mark {
+    background: $primary-light-color;
+    color: $primary-dark-color;
+    font-weight: 600;
+}
+
+.blank {
+    display: grid;
+    place-items: center;
+    border: 1px solid $grey-light-2;
+    color: #52525b;
+}
+
+.product {
+    width: 100%;
+    padding: 12px;
+    border-bottom: 1px solid $grey-light-2;
+
+    &:hover{
+        background: $primary-light-color;
+        cursor: pointer;
+    }
+}
+
+.stock {
+    background: $grey-light;
+    padding: 5px;
+}
+
+.stock.available {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.stock,
+.info small,
+.product-heading small {
+    font-variant-numeric: tabular-nums;
+}

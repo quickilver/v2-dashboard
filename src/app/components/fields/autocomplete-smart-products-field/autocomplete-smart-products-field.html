@@ -1,0 +1,77 @@
+<div class="field-container">
+    @if (label()) {
+        <label class="label-field">{{ label() }}</label>
+    }
+    @if (showSelected() && selectedLabel()) {
+        <div class="item-selected">
+            <button type="button" class="selected-chip" (click)="clearSelection()">
+                {{ selectedLabel() }} ×
+            </button>
+        </div>
+    } @else {
+        <div class="autocomplete-wrapper">
+            <div class="search-input">
+                <span class="search-icon" aria-hidden="true"></span>
+                <input
+                    #field
+                    class="input-field"
+                    type="text"
+                    autocomplete="off"
+                    maxlength="255"
+                    [placeholder]="placeholder()"
+                    [attr.aria-label]="label() || placeholder() || 'Поиск товаров'"
+                    [value]="search()"
+                    (input)="onInput($event)"
+                    (focus)="focus()"
+                    (click)="focus()"
+                    (keydown)="onKeydown($event)"
+                />
+                @if (search()) {
+                    <button
+                        type="button"
+                        class="clear"
+                        aria-label="Очистить поиск"
+                        (click)="clearSelection()"
+                    >
+                        ×
+                    </button>
+                }
+            </div>
+            @if (category(); as selected) {
+                <button type="button" class="chip" (click)="refine(term(), null)">
+                    {{ selected.title }} ×
+                </button>
+            }
+            @if (isOpen() && (term().length >= 2 || (!term() && history().length))) {
+                <div
+                    class="autocomplete-menu"
+                    (click)="$event.stopPropagation()"
+                    (keydown.escape)="close(); $event.stopPropagation()"
+                >
+                    <app-autocomplete-smart-products-results
+                        [term]="term()"
+                        [loading]="loading()"
+                        [failed]="failed()"
+                        [items]="filteredItems()"
+                        [total]="total()"
+                        [suggestions]="suggestions()"
+                        [category]="category()"
+                        [showCategories]="showCategories()"
+                        [showQueries]="showQueries()"
+                        [loadingText]="loadingText()"
+                        [emptyText]="emptyText()"
+                        [pattern]="pattern()"
+                        [skuPattern]="skuPattern()"
+                        [history]="history()"
+                        (refine)="onRefine($event)"
+                        (selectItem)="selectItem($event)"
+                        (openCatalog)="openCatalog()"
+                        (saveHistory)="saveHistory($event)"
+                        (removeHistory)="removeHistory($event)"
+                        (close)="close()"
+                    />
+                </div>
+            }
+        </div>
+    }
+</div>

@@ -33,7 +33,9 @@
                         [(value)]="password"
                     />
 
-                    <app-checkbox-field label="Полный доступ" [(checked)]="fullAccess" />
+                    @if (canSetFullAccess()) {
+                        <app-checkbox-field label="Полный доступ" [(checked)]="fullAccess" />
+                    }
                 </div>
             }
 

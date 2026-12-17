@@ -5,6 +5,9 @@ export interface ProductIndexParams {
     page?: number;
     per_page?: number;
     query?: string;
+    smart_search?: string;
+    in_stock_only?: boolean;
+    include_order_price?: boolean;
     sort?: string;
     direction?: 'asc' | 'desc';
     categories?: number[];

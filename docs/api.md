@@ -376,7 +376,7 @@ pictures[1][is_main]=0
 | POST  | `/orders/`     | Создать заказ с позициями    | `OrdersShowResponse`  |
 | PUT   | `/orders/{id}` | Обновить заказ и его позиции | `OrdersShowResponse`  |
 
-- **Query (index):** `page`, `per_page`, `query`, `sort`, `direction`, `account_id`, `product_id`, `date_from`, `date_to`.
+- **Query (index):** `page`, `per_page`, `query`, `sort`, `direction`, `account_id`, `product_id`, `date_from`, `date_to`. По умолчанию: `created_at DESC`.
 - `query` — поиск по номеру, контактным данным и ID.
 - `date_from` / `date_to` — даты оформления (`YYYY-MM-DD`).
 - **Тело запроса (create/update):**
@@ -629,3 +629,9 @@ pictures[1][is_main]=0
 ## Общие теги
 
 Товары, страницы, слайды и клиенты выбирают теги через `/tags` с указанием `model_type` (`product`, `page`, `slide` или `account`). Ответ содержит автоматически заполненный `slug`. В запросах сохранения передаётся `tag_ids`. Для слайдов с multipart это JSON-массив в строковом поле.
+
+### Подсказки для выбора товаров
+
+GET /products?smart_search=масло&per_page=5 ищет по словам в названии, артикуле и характеристиках. Параметр in_stock_only=1 ограничивает выборку положительной суммой остатков. Поддерживаются штатные фильтры, включая categories и page. На первой странице smart_search дополнительно возвращает suggestions с массивами taps (title, query, count), queries (строки) и categories (id, title, count). Общее число товаров находится в meta.total. Обычный query сохраняет прежнее поведение.
+
+Окно «Выбор товаров» передаёт `include_order_price=1`; `data[].order_price` содержит `amount` и `currency` из типа цены заказа по умолчанию или `null`.

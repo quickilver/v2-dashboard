@@ -27,6 +27,15 @@ export class PopupProductFieldComponent {
     private readonly popupService = inject(PopupService);
     private readonly notificationService = inject(NotificationService);
 
+    smartSearch = input<string>('');
+    page = signal<number>(1);
+    lastPage = signal<number>(1);
+    private requestId: number = 0;
+
+    ngOnInit(): void {
+        if (this.smartSearch() || this.categoryId()) void this.loadProducts();
+    }
+
     multiple = input<boolean>(true);
     inStockOnly = input<boolean>(false);
 
@@ -46,17 +55,21 @@ export class PopupProductFieldComponent {
     }
 
     showSelectedProducts(): void {
+        this.requestId++;
+        this.loading.set(false);
         this.categoryId.set(null);
         this.showSelected.set(true);
         this.products.set(this.selectedProducts());
     }
 
-    private async loadProducts(): Promise<void> {
+    async loadProducts(page: number = 1): Promise<void> {
+        const requestId: number = ++this.requestId;
+        this.loading.set(false);
         const categoryId: number | null = Array.isArray(this.categoryId())
             ? ((this.categoryId() as number[])[0] ?? null)
             : (this.categoryId() as number | null);
 
-        if (!categoryId) {
+        if (!categoryId && !this.smartSearch()) {
             this.products.set([]);
             return;
         }
@@ -64,16 +77,44 @@ export class PopupProductFieldComponent {
         this.loading.set(true);
         try {
             const response = await this.productService.index({
-                categories: [categoryId],
+                categories: categoryId ? [categoryId] : undefined,
+                smart_search: this.smartSearch(),
+                in_stock_only: this.inStockOnly(),
+                include_order_price: true,
+                page,
                 per_page: 100,
             });
+            if (requestId !== this.requestId) return;
+            this.page.set(page);
+            this.lastPage.set(response.meta.last_page);
             this.products.set(response.data);
         } catch {
+            if (requestId !== this.requestId) return;
             this.products.set([]);
             this.notificationService.error('Не удалось загрузить товары категории');
         } finally {
-            this.loading.set(false);
+            if (requestId === this.requestId) this.loading.set(false);
         }
+    }
+
+    protected formatPrice(price: ProductIndex['order_price']): string {
+        if (!price) return '—';
+
+        const currency = price.currency.trim();
+        if (!/^[a-z]{3}$/i.test(currency)) {
+            return [
+                new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(price.amount),
+                currency,
+            ]
+                .filter(Boolean)
+                .join(' ');
+        }
+
+        return new Intl.NumberFormat('ru-RU', {
+            style: 'currency',
+            currency,
+            maximumFractionDigits: 2,
+        }).format(price.amount);
     }
 
     isSelected(productId: number): boolean {
@@ -86,7 +127,6 @@ export class PopupProductFieldComponent {
 
     toggleProduct(product: ProductIndex): void {
         if (!this.canSelect(product)) return;
-
 
         if (!this.multiple()) {
             this.selectedProducts.set([product]);

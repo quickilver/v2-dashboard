@@ -52,3 +52,8 @@
         }
     }
 }
+
+.popup-overlay .popup-dialog.product-picker-dialog {
+    width: calc(100% - 20px);
+    max-width: 1200px;
+}
