@@ -1,5 +1,7 @@
 <div class="user-info">
-    <app-icon name="user" class="user-icon" />
+    <a class="user-home" routerLink="/" aria-label="На главную" title="На главную">
+        <app-icon name="user" class="user-icon" />
+    </a>
     <div class="greeting-text">
         <span>Добро пожаловать,</span><br />{{ authService.user()?.name }}
     </div>

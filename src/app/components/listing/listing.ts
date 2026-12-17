@@ -64,6 +64,7 @@ export class ListingComponent {
     initialSort = input<SortState | null>(null);
     title = input<string>('');
     actionsColumn = input<boolean>(false);
+    creatable = input<boolean>(true);
     duplicable = input<boolean>(false);
     cellTemplates = input<Partial<Record<string, TemplateRef<{ $implicit: unknown }>>>>({});
     rowActionsTemplate = input<TemplateRef<{ $implicit: unknown }> | null>(null);

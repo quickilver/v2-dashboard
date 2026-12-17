@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, model, signal } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    inject,
+    input,
+    model,
+    signal,
+} from '@angular/core';
 import { ConfirmService } from '../../../../services/confirm.service';
 import { ProductPictureItem } from '../../../../models/products/product-picture-item.model';
 
@@ -13,6 +21,9 @@ import { ProductPictureItem } from '../../../../models/products/product-picture-
 export class ProductsEditorMediaComponent {
     private readonly confirmService = inject(ConfirmService);
 
+    readonly uploadOnly = input<boolean>(false);
+    readonly disabled = input<boolean>(false);
+
     pictures = model<ProductPictureItem[]>([]);
     dragIndex = signal<number | null>(null);
 
@@ -22,7 +33,7 @@ export class ProductsEditorMediaComponent {
         const input = event.target as HTMLInputElement;
         const files = Array.from(input.files ?? []);
 
-        if (files.length > 0) {
+        if (!this.disabled() && files.length > 0) {
             this.addFiles(files);
         }
 
@@ -36,7 +47,7 @@ export class ProductsEditorMediaComponent {
             file.type.startsWith('image/'),
         );
 
-        if (files.length > 0) {
+        if (!this.disabled() && files.length > 0) {
             this.addFiles(files);
         }
     }
@@ -53,7 +64,7 @@ export class ProductsEditorMediaComponent {
             id: null,
             file,
             previewUrl: URL.createObjectURL(file),
-            is_main: !hasMain && index === 0,
+            is_main: !this.uploadOnly() && !hasMain && index === 0,
             position: items.length + index + 1,
         }));
 
@@ -68,7 +79,7 @@ export class ProductsEditorMediaComponent {
             'Отмена',
         );
 
-        if (!confirmed) return;
+        if (!confirmed || this.disabled() || !this.pictures().includes(item)) return;
 
         if (item.previewUrl.startsWith('blob:')) {
             URL.revokeObjectURL(item.previewUrl);
@@ -92,10 +103,11 @@ export class ProductsEditorMediaComponent {
     }
 
     onDragStart(index: number): void {
-        this.dragIndex.set(index);
+        if (!this.uploadOnly() && !this.disabled()) this.dragIndex.set(index);
     }
 
     onDrop(index: number): void {
+        if (this.uploadOnly() || this.disabled()) return;
         const from = this.dragIndex();
 
         if (from === null || from === index) {

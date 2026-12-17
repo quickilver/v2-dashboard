@@ -1,0 +1,76 @@
+@if (loading()) {
+    <p class="editor-loading" role="status">Загрузка работы…</p>
+} @else if (loadFailed()) {
+    <div class="editor-form"><p role="alert">Не удалось загрузить работу.</p></div>
+    <div class="editor-actions"><button type="button" (click)="cancel()">Закрыть</button></div>
+} @else {
+    <form class="editor-container" (submit)="save($event)">
+        <div class="tabs" role="tablist" aria-label="Разделы работы">
+            <div
+                role="tab"
+                tabindex="0"
+                [class.is-active]="activeTab() === 'info'"
+                [attr.aria-selected]="activeTab() === 'info'"
+                (click)="activeTab.set('info')"
+                (keydown.enter)="activeTab.set('info')"
+                (keydown.space)="$event.preventDefault(); activeTab.set('info')"
+            >
+                Информация
+            </div>
+            <div
+                role="tab"
+                tabindex="0"
+                [class.is-active]="activeTab() === 'photos'"
+                [attr.aria-selected]="activeTab() === 'photos'"
+                (click)="activeTab.set('photos')"
+                (keydown.enter)="activeTab.set('photos')"
+                (keydown.space)="$event.preventDefault(); activeTab.set('photos')"
+            >
+                Фото
+            </div>
+        </div>
+        <div class="editor-form">
+            @if (activeTab() === 'info') {
+                <div class="editor-body" role="tabpanel" aria-label="Информация">
+                    <app-input-field
+                        label="Название"
+                        [value]="name()"
+                        [readonly]="saving()"
+                        (valueChange)="name.set($event.toString())"
+                    />
+                    <app-input-field
+                        label="Авто"
+                        [value]="car()"
+                        [readonly]="saving()"
+                        (valueChange)="car.set($event.toString())"
+                    />
+                    <app-textarea-field
+                        label="Описание"
+                        [rows]="5"
+                        [readonly]="saving()"
+                        [(value)]="description"
+                    />
+                </div>
+            } @else {
+                <div class="editor-body" role="tabpanel" aria-label="Фото">
+                    <app-products-editor-media
+                        [pictures]="gallery()"
+                        [uploadOnly]="true"
+                        [disabled]="saving()"
+                        (picturesChange)="updateGallery($event)"
+                    />
+                </div>
+            }
+            @if (error(); as message) {
+                <p class="editor-error" role="alert">{{ message }}</p>
+            }
+        </div>
+
+        <div class="editor-actions">
+            <button type="button" [disabled]="saving()" (click)="cancel()">Отмена</button>
+            <button class="primary" type="submit" [disabled]="saving()">
+                {{ saving() ? 'Сохранение…' : recordId() === null ? 'Создать' : 'Сохранить' }}
+            </button>
+        </div>
+    </form>
+}

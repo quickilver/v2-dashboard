@@ -53,6 +53,12 @@ export const routes: Routes = [
     { path: 'suppliers', component: SuppliersListingComponent, title: 'Контрагенты' },
     { path: 'content/pages', component: PagesListingComponent, title: 'Страницы' },
     { path: 'content/slides', component: SlidesListingComponent, title: 'Слайды' },
+    {
+        path: 'content/our_works',
+        loadComponent: () => import('./components/modules/our-works/our-works-listing/our-works-listing')
+            .then(({ OurWorksListingComponent }) => OurWorksListingComponent),
+        title: 'Наши работы',
+    },
     { path: 'orders/statuses', component: StatusesListingComponent, title: 'Статусы' },
     { path: 'orders/payments', component: PaymentsListingComponent, title: 'Способы оплаты' },
     { path: 'orders/deliveries', component: DeliveriesListingComponent, title: 'Способы доставки' },
@@ -61,6 +67,12 @@ export const routes: Routes = [
         path: 'parser_sync',
         loadComponent: () => import('./pages/parser-sync/parser-sync').then((m) => m.ParserSyncPage),
         title: 'Синхронизация парсера',
+    },
+    {
+        path: 'installation-bookings',
+        loadComponent: () => import('./pages/installation-bookings/installation-bookings')
+            .then(({ InstallationBookingsPage }) => InstallationBookingsPage),
+        title: 'Записи на установку',
     },
     { path: 'logs', component: LogListingComponent, title: 'Журнал' },
     { path: 'backups', component: BackupListingComponent, title: 'Резервные копии' },

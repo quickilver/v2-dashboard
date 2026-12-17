@@ -1,6 +1,13 @@
 <div class="media-upload">
     <label class="media-dropzone" (dragover)="onDragOver($event)" (drop)="onDropFiles($event)">
-        <input type="file" accept="image/*" multiple hidden (change)="onFilesSelected($event)" />
+        <input
+            type="file"
+            accept="image/*"
+            multiple
+            hidden
+            [disabled]="disabled()"
+            (change)="onFilesSelected($event)"
+        />
         <span>Перетащите изображения сюда или нажмите для выбора</span>
         <span class="media-dropzone-hint">JPEG, PNG, GIF, WEBP, BMP</span>
     </label>
@@ -11,8 +18,8 @@
         @for (picture of pictures(); track $index; let i = $index) {
             <div
                 class="media-item"
-                [class.is-main]="picture.is_main"
-                draggable="true"
+                [class.is-main]="!uploadOnly() && picture.is_main"
+                [draggable]="!uploadOnly() && !disabled()"
                 (dragstart)="onDragStart(i)"
                 (dragover)="onDragOver($event)"
                 (drop)="onDrop(i)"
@@ -23,16 +30,17 @@
                     [alt]="'Изображение ' + (i + 1)"
                 />
 
-                @if (picture.is_main) {
+                @if (!uploadOnly() && picture.is_main) {
                     <span class="media-item-badge">Главная</span>
                 }
 
                 <div class="media-item-actions">
-                    @if (!picture.is_main) {
+                    @if (!uploadOnly() && !picture.is_main) {
                         <button
                             type="button"
                             class="media-item-action"
                             title="Сделать главной"
+                            [disabled]="disabled()"
                             (click)="onSetMain(picture)"
                         >
                             ★
@@ -42,6 +50,7 @@
                         type="button"
                         class="media-item-action media-item-action--danger"
                         title="Удалить"
+                        [disabled]="disabled()"
                         (click)="onDelete(picture)"
                     >
                         ✕

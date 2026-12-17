@@ -599,6 +599,26 @@ pictures[1][is_main]=0
 
 Для всех маршрутов требуются авторизация и доступ к модулю `parser_sync`.
 
+## Наши работы
+
+Раздел `/content/our_works/` использует `OurWorkService` и требует право `our_works`.
+
+| Метод | Путь | Описание |
+| --- | --- | --- |
+| GET | `/our_works` | Список с пагинацией |
+| GET | `/our_works/{id}` | Одна запись |
+| POST | `/our_works` | Создать запись |
+| PUT | `/our_works/{id}` | Обновить запись |
+| DELETE | `/our_works/{id}` | Удалить запись (204) |
+| POST | `/our_works/{id}/photos` | Загрузить фотографии (multipart) |
+| DELETE | `/our_works/{id}/photos/{photoId}` | Удалить фотографию |
+
+Список принимает `page`, `per_page`, `query` (название или авто), `sort` и `direction`. При создании и редактировании передаются `name`, `car`, `description`. Загрузка фотографий принимает повторяющееся поле `photos[]` (до 20 файлов по 10 МБ с учётом серверного ограничения запроса). Ответ для одной работы содержит `data` с полями записи, датами `created_at` и `updated_at` и массивом `photos` (`id`, `url`, `preview`, `position`). Загрузка и удаление фотографий возвращают обновлённую работу.
+
+См. [инструкцию модуля](./modules/our-works.md).
+
+---
+
 ## Слайды
 
 - CRUD: `/api/slides`, `/api/slides/{id}`.

@@ -20,9 +20,11 @@
                     (changed)="onColumnsChanged($event)"
                 />
             }
-            <button class="primary" (click)="onCreateClick()">
-                <span>Создать</span>
-            </button>
+            @if (creatable()) {
+                <button class="primary" (click)="onCreateClick()">
+                    <span>Создать</span>
+                </button>
+            }
         </div>
     </div>
 

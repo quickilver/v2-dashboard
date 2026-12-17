@@ -12,6 +12,18 @@
     z-index: 1000;
     position: relative;
 
+    .user-home {
+        display: flex;
+        flex: 0 0 34px;
+        color: inherit;
+        border-radius: 5px;
+
+        &:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: 3px;
+        }
+    }
+
     .user-icon {
         font-size: 34px;
         height: 34px !important;
