@@ -62,6 +62,14 @@
                         [disabled]="!deliveryOptionsReady()"
                         [(value)]="deliveryId"
                     />
+                    <app-select-field
+                        label="Контрагент"
+                        placeholder="Без контрагента"
+                        [options]="supplierOptions()"
+                        [disabled]="!supplierOptionsReady()"
+                        [value]="supplierId()"
+                        (valueChange)="setSupplierId($event)"
+                    />
                     <app-textarea-field
                         label="Комментарий"
                         placeholder="Комментарий к заказу"

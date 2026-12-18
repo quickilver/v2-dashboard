@@ -4,9 +4,12 @@ import { AccountModel } from './account.model';
 import { StatusModel } from './status.model';
 import type { OrderProductModel } from './orders/order-product.model';
 
+import type { SupplierOption } from './supplier-option.model';
+
 export interface OrderModel {
     id: number;
     number: string;
+    supplier?: SupplierOption | null;
     account: AccountModel | null;
     manager?: { id: number; name: string } | null;
     status: StatusModel | null;

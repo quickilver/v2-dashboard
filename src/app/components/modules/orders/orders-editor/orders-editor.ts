@@ -24,6 +24,8 @@ import { OrderProductsHelper } from '../../../../helpers/order-products.helper';
 import { OrdersAccountTabComponent } from '../orders-account-tab/orders-account-tab';
 import { OrdersProductsTabComponent } from '../orders-products-tab/orders-products-tab';
 
+import type { SupplierOption } from '../../../../models/supplier-option.model';
+
 @Component({
     selector: 'app-orders-editor',
     standalone: true,
@@ -51,6 +53,23 @@ export class OrdersEditorComponent implements OnInit {
     saving = signal<boolean>(false);
     tab = signal<string>('info');
     order = signal<OrderModel | null>(null);
+
+    readonly supplierId = model<number | null>(null);
+    private readonly availableSuppliers = signal<SupplierOption[] | null>(null);
+    readonly supplierOptionsReady = computed<boolean>(() => this.availableSuppliers() !== null);
+    readonly supplierOptions = computed<SelectOption[]>(() => {
+        const selected: SupplierOption | null = this.order()?.supplier ?? null;
+        const options: SupplierOption[] = this.availableSuppliers() ?? [];
+        const suppliers: SupplierOption[] =
+            selected && !options.some((supplier) => supplier.id === selected.id)
+                ? [selected, ...options]
+                : options;
+        return suppliers.map((supplier) => ({ value: supplier.id, label: supplier.title }));
+    });
+
+    setSupplierId(value: string | number | null): void {
+        this.supplierId.set(value === null ? null : Number(value));
+    }
 
     accountSearch = model<string>('');
     selectedAccount = model<AccountModel | null>(null);
@@ -103,6 +122,7 @@ export class OrdersEditorComponent implements OnInit {
 
     ngOnInit(): void {
         const orderId = this.id();
+        this.loadSupplierOptions();
         this.loadPaymentOptions();
         this.loadDeliveryOptions();
 
@@ -111,6 +131,14 @@ export class OrdersEditorComponent implements OnInit {
             this.loadOrder(orderId);
         } else {
             this.loadStatuses();
+        }
+    }
+
+    private async loadSupplierOptions(): Promise<void> {
+        try {
+            this.availableSuppliers.set(await this.orderService.supplierOptions());
+        } catch {
+            this.notificationService.error('Не удалось загрузить контрагентов');
         }
     }
 
@@ -156,6 +184,7 @@ export class OrdersEditorComponent implements OnInit {
             const order = response.data;
             this.order.set(order);
 
+            this.supplierId.set(order.supplier?.id ?? null);
             this.selectedAccount.set(order.account);
             this.accountSearch.set(this.accountName());
             this.statusId.set(order.status?.id ?? null);
@@ -198,6 +227,7 @@ export class OrdersEditorComponent implements OnInit {
         this.saving.set(true);
 
         const payload = {
+            ...(this.supplierOptionsReady() ? { supplier_id: this.supplierId() } : {}),
             account_id: this.selectedAccount()?.id ?? null,
             status_id: this.statusId(),
             ...(this.paymentOptionsReady() ? { payment_id: this.paymentId() } : {}),

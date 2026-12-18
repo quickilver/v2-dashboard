@@ -1,7 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { PaymentModel } from '../../models/payment.model';
-import { AccountModel } from '../../models/account.model';
+import type { SelectOption } from '../../models/fields/select-option.model';
+import type { SupplierOption } from '../../models/supplier-option.model';
+import { checkoutDefaultSupplier } from '../../helpers/checkout-default-supplier.helper';
 import { ProductIndex } from '../../models/products/product-short.model';
 import { OrderCreateRequest } from '../../models/orders/order-create-request.model';
 import type { OrderProductRequest } from '../../models/orders/order-product-request.model';
@@ -10,7 +12,7 @@ import { AuthService } from '../../services/auth.service';
 import { NotificationService } from '../../services/notification.service';
 import { PopupService } from '../../services/popup.service';
 import { OrderService } from '../../services/order.service';
-import { AutocompleteAccountsFieldComponent } from '../fields/autocomplete-accounts-field/autocomplete-accounts-field';
+import { SelectFieldComponent } from '../fields/select-field/select-field';
 import { OrderReportsComponent } from '../modules/reports/order-reports/order-reports';
 import { OrdersProductsTabComponent } from '../modules/orders/orders-products-tab/orders-products-tab';
 import type { CheckoutDraft } from '../../models/checkout/checkout-draft.model';
@@ -18,7 +20,7 @@ import type { CheckoutDraft } from '../../models/checkout/checkout-draft.model';
 @Component({
     selector: 'app-checkout',
     standalone: true,
-    imports: [AutocompleteAccountsFieldComponent, OrdersProductsTabComponent, OrderReportsComponent],
+    imports: [SelectFieldComponent, OrdersProductsTabComponent, OrderReportsComponent],
     templateUrl: './checkout.html',
     styleUrl: './checkout.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,8 +43,19 @@ export class CheckoutComponent implements OnInit {
     readonly paymentsLoading = signal<boolean>(true);
     readonly paymentsError = signal<boolean>(false);
 
-    readonly buyerSearch = signal<string>('');
-    readonly buyer = signal<AccountModel | null>(null);
+    private readonly suppliers = signal<SupplierOption[]>([]);
+    private readonly supplierChoice = signal<number | null | undefined>(undefined);
+    readonly suppliersLoading = signal<boolean>(true);
+    readonly suppliersError = signal<boolean>(false);
+    readonly supplierOptions = computed<SelectOption[]>(() =>
+        this.suppliers().map((supplier) => ({ value: supplier.id, label: supplier.title })),
+    );
+    readonly supplierId = computed<number | null>(() => {
+        const requested: number | null | undefined = this.supplierChoice();
+        if (requested === undefined) return checkoutDefaultSupplier(this.suppliers());
+
+        return this.suppliers().some((supplier) => supplier.id === requested) ? requested! : null;
+    });
     readonly products = signal<ProductIndex[]>([]);
     readonly counts = signal<Record<number, number>>({});
     readonly amounts = signal<Record<number, number>>({});
@@ -53,7 +66,8 @@ export class CheckoutComponent implements OnInit {
     readonly canSubmit = computed<boolean>(
         () =>
             this.paymentId() !== null &&
-            this.products().length > 0 &&
+            !this.suppliersLoading() &&
+            !this.suppliersError() &&
             this.pendingPrices() === 0 &&
             !this.saving(),
     );
@@ -65,6 +79,7 @@ export class CheckoutComponent implements OnInit {
 
     ngOnInit(): void {
         void this.loadPayments();
+        void this.loadSuppliers();
     }
 
     resumeDraft(): void {
@@ -73,8 +88,7 @@ export class CheckoutComponent implements OnInit {
 
         this.draftStarted = true;
         this.savedDraft.set(null);
-        this.buyer.set(draft.buyer);
-        this.buyerSearch.set(draft.buyerSearch);
+        this.supplierChoice.set(draft.supplierId);
         this.products.set(draft.products);
         this.counts.set(draft.counts);
         this.amounts.set(draft.amounts);
@@ -102,7 +116,7 @@ export class CheckoutComponent implements OnInit {
             const draft: CheckoutDraft | null = JSON.parse(raw);
             if (
                 !draft ||
-                typeof draft.buyerSearch !== 'string' ||
+                (draft.supplierId != null && !Number.isInteger(draft.supplierId)) ||
                 !Array.isArray(draft.products) ||
                 !draft.counts ||
                 !draft.amounts
@@ -121,14 +135,12 @@ export class CheckoutComponent implements OnInit {
         if (!this.storageKey || this.orderCreated) return;
 
         const paymentId: number | null = this.paymentId();
-        const buyerSearch: string = this.buyerSearch();
-        const buyer: AccountModel | null = this.buyer();
+        const supplierId: number | null | undefined = this.supplierChoice();
         const products: ProductIndex[] = this.products();
         const counts: Record<number, number> = this.counts();
         const amounts: Record<number, number> = this.amounts();
         const hasInput: boolean =
-            !!buyer ||
-            buyerSearch.trim() !== '' ||
+            supplierId !== undefined ||
             products.length > 0 ||
             (paymentId !== null && paymentId !== this.payments()[0]?.id);
 
@@ -142,8 +154,7 @@ export class CheckoutComponent implements OnInit {
 
         const draft: CheckoutDraft = {
             paymentId,
-            buyerSearch,
-            buyer,
+            supplierId,
             products,
             counts: Object.fromEntries(
                 products.map(({ id }) => [id, OrderProductsHelper.getCount(counts, id)]),
@@ -183,6 +194,10 @@ export class CheckoutComponent implements OnInit {
 
     async submit(): Promise<void> {
         if (!this.canSubmit()) return;
+        if (this.products().length === 0) {
+            this.notificationService.error('Добавьте хотя бы один товар');
+            return;
+        }
 
         const counts: Record<number, number> = this.counts();
         const amounts: Record<number, number> = this.amounts();
@@ -205,15 +220,9 @@ export class CheckoutComponent implements OnInit {
             products.push({ product_id: product.id, title: product.title, amount, count });
         }
 
-        const buyer: AccountModel | null = this.buyer();
         const payload: OrderCreateRequest = {
             payment_id: this.paymentId(),
-            account_id: buyer?.id ?? null,
-            contact_first_name: buyer?.first_name ?? null,
-            contact_last_name: buyer?.last_name ?? null,
-            contact_middle_name: buyer?.middle_name ?? null,
-            contact_phone: buyer?.phone ?? null,
-            contact_email: buyer?.email ?? null,
+            supplier_id: this.supplierId(),
             products,
         };
 
@@ -233,6 +242,22 @@ export class CheckoutComponent implements OnInit {
             );
         } finally {
             this.saving.set(false);
+        }
+    }
+
+    setSupplierId(value: number | string | null): void {
+        this.supplierChoice.set(value === null ? null : Number(value));
+    }
+
+    async loadSuppliers(): Promise<void> {
+        this.suppliersLoading.set(true);
+        this.suppliersError.set(false);
+        try {
+            this.suppliers.set(await this.orderService.supplierOptions());
+        } catch {
+            this.suppliersError.set(true);
+        } finally {
+            this.suppliersLoading.set(false);
         }
     }
 

@@ -2,6 +2,7 @@ import type { OrderProductRequest } from './order-product-request.model';
 
 export interface OrderCreateRequest {
     number?: string | null;
+    supplier_id?: number | null;
     account_id?: number | null;
     status_id?: number | null;
     payment_id?: number | null;

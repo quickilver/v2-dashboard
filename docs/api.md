@@ -400,8 +400,9 @@ pictures[1][is_main]=0
 - `contact_phone` — только цифры (число), на бэке `bigint`.
 - `products[].total` не передаётся: сервер считает `amount * count`.
 - При обновлении позиции пересоздаются полностью (старые удаляются).
-- Если `account_id` не передан, но заполнен `contact_first_name`, клиент создаётся автоматически (или находится по `contact_phone` / `contact_email`) и привязывается к заказу.
-- **Ответ:** `OrderModel` с `account`, `status`, `products`, `total_count`, `total_price`.
+- В админке `account_id` и `supplier_id` необязательны независимо друг от друга. При обновлении `null` снимает связь, а отсутствующее поле оставляет её без изменений.
+- `GET /orders/supplier-options` возвращает все доступные варианты (`id`, `title`) в порядке названий. С необязательным `query` ищет по названию и возвращает до 10 результатов. Требуется право «Заказы».
+- **Ответ:** `OrderModel` с `account`, `supplier`, `status`, `products`, `total_count`, `total_price`.
 
 ---
 

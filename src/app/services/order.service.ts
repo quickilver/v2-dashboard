@@ -9,6 +9,8 @@ import type { OrdersShowResponse } from '../models/responses/orders/orders-show.
 import { OrderIndexParams } from '../models/params/order-index.params';
 import { OrderCreateRequest } from '../models/orders/order-create-request.model';
 
+import type { SupplierOption } from '../models/supplier-option.model';
+
 @Injectable({
     providedIn: 'root',
 })
@@ -51,6 +53,14 @@ export class OrderService {
                 `${environment.apiUrl}/orders/delivery-options`,
             ),
         );
+    }
+
+    async supplierOptions(): Promise<SupplierOption[]> {
+        const response = await firstValueFrom(
+            this.http.get<{ data: SupplierOption[] }>(`${this.apiUrl}supplier-options`),
+        );
+
+        return response.data;
     }
 
     async show(id: number): Promise<OrdersShowResponse> {

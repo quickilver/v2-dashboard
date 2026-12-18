@@ -34,12 +34,20 @@
     </section>
 
     <section class="checkout-section">
-        <h2 class="section-title">Покупатель</h2>
-        <app-autocomplete-accounts-field
-            placeholder="Поиск покупателя"
-            [(search)]="buyerSearch"
-            [(value)]="buyer"
+        <h2 class="section-title">Контрагент</h2>
+        <app-select-field
+            placeholder="Без контрагента"
+            [options]="supplierOptions()"
+            [disabled]="suppliersLoading() || suppliersError()"
+            [value]="supplierId()"
+            (valueChange)="setSupplierId($event)"
         />
+        @if (suppliersLoading()) {
+            <p role="status">Загрузка контрагентов…</p>
+        } @else if (suppliersError()) {
+            <p role="alert">Не удалось загрузить контрагентов.</p>
+            <button type="button" (click)="loadSuppliers()">Повторить</button>
+        }
     </section>
 
     <section class="checkout-section">
