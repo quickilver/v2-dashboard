@@ -37,3 +37,47 @@
         }
     }
 }
+
+.tag-options--product {
+    gap: 12px;
+
+    button {
+        min-height: 36px;
+        padding: 6px 12px;
+        border-color: $grey-light-2;
+        border-radius: 8px;
+        background: #fff;
+        color: #242424;
+        text-align: left;
+
+        &:focus-visible {
+            outline: 2px solid $primary-color;
+            outline-offset: 2px;
+        }
+
+        &[aria-pressed='true'] .tag-checkbox {
+            border-color: $primary-color;
+            background: $primary-color;
+
+            &::after {
+                content: '';
+                width: 5px;
+                height: 9px;
+                border: solid #fff;
+                border-width: 0 2px 2px 0;
+                transform: translateY(-1px) rotate(45deg);
+            }
+        }
+    }
+
+    .tag-checkbox {
+        display: inline-grid;
+        place-items: center;
+        flex: 0 0 18px;
+        width: 18px;
+        height: 18px;
+        border: 1px solid $grey;
+        border-radius: 4px;
+        background: #fff;
+    }
+}

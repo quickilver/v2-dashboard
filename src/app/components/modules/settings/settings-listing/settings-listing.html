@@ -1,77 +1,92 @@
-<div class="header">
-    <div class="title">Настройки</div>
-</div>
+<div class="settings-page">
+    <header class="settings-header">
+        <h1>Настройки</h1>
+    </header>
 
-<div class="settings-layout">
-    <aside class="settings-groups">
-        <ul class="settings-groups-list">
-            @for (group of groupedSettings(); track group.key; let i = $index) {
-                <li
-                    class="settings-groups-item"
-                    [class.is-active]="activeGroupIndex() === i"
-                    (click)="scrollToGroup(i)"
-                >
-                    {{ group.title }}
-                    <span class="settings-groups-count">{{ group.settings.length }}</span>
-                </li>
+    <div class="settings-layout">
+        <aside class="settings-sidebar">
+            @if (groupedSettings().length) {
+                <nav class="settings-groups" aria-label="Группы настроек">
+                    @for (group of groupedSettings(); track group.key; let i = $index) {
+                        <button type="button"
+                            class="settings-groups-item"
+                            [class.is-active]="activeGroupIndex() === i"
+                            [attr.aria-current]="activeGroupIndex() === i ? 'true' : null"
+                            [attr.aria-controls]="'settings-group-' + group.key"
+                            (click)="scrollToGroup(i)">
+                            {{ group.title }}
+                            <span class="settings-groups-count">{{ group.settings.length }}</span>
+                        </button>
+                    }
+                </nav>
             }
-        </ul>
-        <button class="primary save-settings" [disabled]="saving()" (click)="onSave()">
-            {{ saving() ? 'Сохранение...' : 'Сохранить' }}
-        </button>
-    </aside>
+            <button type="button" class="primary save-settings" [disabled]="loading() || saving()" (click)="onSave()">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m5 12 4 4L19 6" />
+                </svg>
+                {{ saving() ? 'Сохранение…' : 'Сохранить' }}
+            </button>
+        </aside>
 
-    <div class="settings-content" #groupsContainer>
-        @for (group of groupedSettings(); track group.key; let i = $index) {
-            <section class="settings-group" [attr.data-group-index]="i">
-                <div class="settings-group-title">
-                    <span>{{ group.title }}</span>
-                </div>
-                <div class="settings-group-body">
-                    @for (setting of group.settings; track setting.id) {
-                        <ng-container [ngTemplateOutlet]="settingField" [ngTemplateOutletContext]="{ $implicit: setting }" />
-                    }
-                    @if (group.key === openRouterGroupKey()) {
-                        <app-open-router-info />
-                    }
-                    @if (group.key === yandexGroupKey()) {
-                        <div>
-                            <button type="button" class="primary"
-                                [disabled]="checkingYandexBalance() || saving() || yandexBillingHasDraft()"
-                                (click)="checkYandexBalance()">
-                                {{ checkingYandexBalance() ? 'Проверяем…' : 'Проверить баланс' }}
-                            </button>
+        <div class="settings-content" #groupsContainer>
+            @for (group of groupedSettings(); track group.key; let i = $index) {
+                <section class="settings-group" [attr.id]="'settings-group-' + group.key"
+                    [attr.aria-labelledby]="'settings-heading-' + group.key" [attr.data-group-index]="i">
+                    <header class="settings-group-title">
+                        <h2 [attr.id]="'settings-heading-' + group.key">{{ group.title }}</h2>
+                        <span>{{ group.settings.length }} {{ parameterLabel(group.settings.length) }}</span>
+                    </header>
+                    <div class="settings-group-body">
+                        <div class="settings-fields" [class.settings-fields--single]="group.settings.length < 2">
+                            @for (setting of group.settings; track setting.id) {
+                                <ng-container [ngTemplateOutlet]="settingField" [ngTemplateOutletContext]="{ $implicit: setting }" />
+                            }
                         </div>
-                        @if (yandexBillingHasDraft()) {
-                            <small>Сохраните настройки перед проверкой баланса.</small>
-                        } @else if (yandexBalanceError(); as message) {
-                            <div role="alert">{{ message }}</div>
-                        } @else if (yandexBalance(); as result) {
-                            <div role="status">
-                                Баланс платёжного аккаунта
-                                <strong>{{ result.balance | currency: result.currency }}</strong>
+                        @if (group.key === openRouterGroupKey()) {
+                            <app-open-router-info />
+                        }
+                        @if (group.key === yandexGroupKey()) {
+                            <div>
+                                <button type="button" class="primary"
+                                    [disabled]="checkingYandexBalance() || saving() || yandexBillingHasDraft()"
+                                    (click)="checkYandexBalance()">
+                                    {{ checkingYandexBalance() ? 'Проверяем…' : 'Проверить баланс' }}
+                                </button>
                             </div>
+                            @if (yandexBillingHasDraft()) {
+                                <small>Сохраните настройки перед проверкой баланса.</small>
+                            } @else if (yandexBalanceError(); as message) {
+                                <div role="alert">{{ message }}</div>
+                            } @else if (yandexBalance(); as result) {
+                                <div role="status">
+                                    Баланс платёжного аккаунта
+                                    <strong>{{ result.balance | currency: result.currency }}</strong>
+                                </div>
+                            }
                         }
-                    }
-                    @if (group.key === proxyGroupKey()) {
-                        <div>
-                            <button type="button" class="primary"
-                                [disabled]="checkingProxy() || saving() || proxyHasDraft()"
-                                (click)="checkProxy()">
-                                {{ checkingProxy() ? 'Проверяем…' : 'Проверка' }}
-                            </button>
-                        </div>
-                        @if (proxyHasDraft()) {
-                            <small>Сохраните настройки перед проверкой прокси.</small>
+                        @if (group.key === proxyGroupKey()) {
+                            <div>
+                                <button type="button" class="primary"
+                                    [disabled]="checkingProxy() || saving() || proxyHasDraft()"
+                                    (click)="checkProxy()">
+                                    {{ checkingProxy() ? 'Проверяем…' : 'Проверка' }}
+                                </button>
+                            </div>
+                            @if (proxyHasDraft()) {
+                                <small>Сохраните настройки перед проверкой прокси.</small>
+                            }
                         }
-                    }
-                </div>
-            </section>
-        }
+                    </div>
+                </section>
+            }
 
-        @if (settings().length === 0) {
-            <div class="settings-empty">Нет настроек</div>
-        }
+            @if (loading()) {
+                <p class="settings-empty" role="status">Загружаем настройки…</p>
+            } @else if (settings().length === 0) {
+                <div class="settings-empty">Нет настроек</div>
+            }
+        </div>
     </div>
 </div>
 

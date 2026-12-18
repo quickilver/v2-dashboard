@@ -34,10 +34,12 @@
                     <thead>
                         <tr>
                             <th scope="col" class="col-check" aria-label="Выбор"></th>
-                            <th class="col-id">ID</th>
+                            <th scope="col" class="col-picture">Фото</th>
                             <th>Название</th>
-                            <th class="col-sku">Артикул</th>
                             <th class="col-stock">Кол-во</th>
+                            @if (defaultPriceCurrency()) {
+                                <th scope="col" class="col-price">Цена</th>
+                            }
                         </tr>
                     </thead>
                     <tbody>
@@ -58,9 +60,25 @@
                                         (change)="toggleProduct(product)"
                                     />
                                 </td>
-                                <td class="col-id">{{ product.id }}</td>
-                                <td>{{ product.title }}</td>
-                                <td class="col-sku">{{ product.sku }}</td>
+                                <td class="col-picture">
+                                    <span class="product-picture" aria-hidden="true">
+                                        @if (product.picture?.preview_url || product.picture?.url; as picture) {
+                                            <img
+                                                #thumbnail
+                                                [src]="picture"
+                                                alt=""
+                                                loading="lazy"
+                                                (error)="thumbnail.hidden = true"
+                                            />
+                                        }
+                                    </span>
+                                </td>
+                                <td class="product-name">
+                                    {{ product.title }}
+                                    @if (product.sku) {
+                                        <small class="product-sku">{{ product.sku }}</small>
+                                    }
+                                </td>
                                 <td
                                     class="col-stock"
                                     [class.stock-positive]="stock > 0"
@@ -68,6 +86,16 @@
                                 >
                                     {{ stock }}
                                 </td>
+                                @if (defaultPriceCurrency(); as currency) {
+                                    <td class="col-price">
+                                        @if (product.default_price != null) {
+                                            {{ product.default_price | number: '1.0-2' }}
+                                            {{ currency === 'RUB' ? '₽' : currency }}
+                                        } @else {
+                                            —
+                                        }
+                                    </td>
+                                }
                             </tr>
                         }
                     </tbody>

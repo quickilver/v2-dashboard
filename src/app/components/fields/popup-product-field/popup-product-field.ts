@@ -7,6 +7,7 @@ import {
     model,
     signal,
 } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
 import { CategoriesTreeComponent } from '../../categories-tree/categories-tree';
 import { SkeletonComponent } from '../../skeleton/skeleton';
 import { ProductService } from '../../../services/product.service';
@@ -17,7 +18,7 @@ import { ProductIndex } from '../../../models/products/product-short.model';
 @Component({
     selector: 'app-popup-product-field',
     standalone: true,
-    imports: [CategoriesTreeComponent, SkeletonComponent],
+    imports: [CategoriesTreeComponent, SkeletonComponent, DecimalPipe],
     templateUrl: './popup-product-field.html',
     styleUrl: './popup-product-field.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -43,6 +44,7 @@ export class PopupProductFieldComponent {
     selectedProducts = signal<ProductIndex[]>([]);
 
     products = signal<ProductIndex[]>([]);
+    readonly defaultPriceCurrency = signal<string | null>(null);
     loading = signal<boolean>(false);
     showSelected = signal<boolean>(false);
 
@@ -80,12 +82,14 @@ export class PopupProductFieldComponent {
                 categories: categoryId ? [categoryId] : undefined,
                 smart_search: this.smartSearch(),
                 in_stock_only: this.inStockOnly(),
+                include_default_price: true,
                 page,
                 per_page: 100,
             });
             if (requestId !== this.requestId) return;
             this.page.set(page);
             this.lastPage.set(response.meta.last_page);
+            this.defaultPriceCurrency.set(response.default_price_currency ?? null);
             this.products.set(response.data);
         } catch {
             if (requestId !== this.requestId) return;

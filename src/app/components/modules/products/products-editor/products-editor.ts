@@ -396,11 +396,6 @@ export class ProductsEditorComponent implements OnInit {
         this.categories.set(this.getCategoryIds().filter((selectedId) => selectedId !== id));
     }
 
-    protected categoryPath(category: Category): string {
-        const ancestors = category.ancestors ?? [];
-        return ancestors.length ? ancestors.map((item) => item.title).join(' › ') : '';
-    }
-
     async onSave(): Promise<void> {
         if (!this.canSave()) return;
 

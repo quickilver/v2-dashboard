@@ -6,4 +6,5 @@ export interface ProductsIndexResponse {
     data: ProductIndex[];
     meta: MetaModel;
     suggestions?: SearchSuggestions;
+    default_price_currency?: string | null;
 }

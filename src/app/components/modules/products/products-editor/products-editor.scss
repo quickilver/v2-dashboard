@@ -258,8 +258,14 @@ app-icon {
 }
 
 .description-panel {
-    display: grid;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
     gap: 12px;
+
+    app-wyswig-field {
+        flex: 1 1 0;
+    }
 }
 
 .category-tools {
@@ -293,12 +299,6 @@ app-icon {
 .selected-category {
     justify-content: space-between;
     background: #f8f8f6;
-
-    small {
-        display: block;
-        margin-top: 2px;
-        color: #52525b;
-    }
 }
 
 .inline-field {
@@ -312,8 +312,7 @@ app-icon {
         border-bottom: 0;
     }
 
-    &:focus-within,
-    &.has-value {
+    &:focus-within {
         background: #faf8ff;
     }
 }

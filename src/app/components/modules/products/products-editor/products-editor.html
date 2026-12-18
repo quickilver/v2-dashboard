@@ -161,6 +161,7 @@
                         </button>
                     </div>
                     <app-wyswig-field
+                        class="fill-height"
                         placeholder="Введите описание товара"
                         [(value)]="description"
                     />
@@ -218,12 +219,7 @@
                         </div>
                         @for (category of selectedCategories(); track category.id) {
                             <div class="selected-category">
-                                <div>
-                                    {{ category.title }}
-                                    @if (categoryPath(category); as path) {
-                                        <small>{{ path }}</small>
-                                    }
-                                </div>
+                                <span>{{ category.title }}</span>
                                 <button
                                     type="button"
                                     class="product-close"
@@ -247,10 +243,7 @@
             @if (isActiveTab('prices')) {
                 <section class="editor-body editor-rows" aria-label="Типы цен">
                     @for (price of prices(); track price.id) {
-                        <label
-                            class="inline-field"
-                            [class.has-value]="(priceAmounts()[price.id] ?? 0) > 0"
-                        >
+                        <label class="inline-field">
                             <span class="field-label">{{ price.title }}</span>
                             <span class="price-input">
                                 <input
@@ -273,10 +266,7 @@
             @if (isActiveTab('stores')) {
                 <section class="editor-body editor-rows" aria-label="Остатки по складам">
                     @for (store of stores(); track store.id) {
-                        <div
-                            class="inline-field"
-                            [class.has-value]="(storeCounts()[store.id] ?? 0) > 0"
-                        >
+                        <div class="inline-field">
                             <span class="field-label">{{ store.title }}</span>
                             <app-counter-field
                                 [min]="0"
@@ -293,7 +283,6 @@
             }
 
             <div class="editor-body" [style.display]="isActiveTab('tags') ? null : 'none'">
-                <h2>Теги товара</h2>
                 <app-tags-field
                     modelType="product"
                     [active]="isActiveTab('tags')"

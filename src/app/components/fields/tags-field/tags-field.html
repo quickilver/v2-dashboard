@@ -18,7 +18,7 @@
     <p>Пока нет тегов.</p>
 }
 @if (availableTags().length) {
-    <ul class="tag-options" aria-label="Все теги">
+    <ul class="tag-options" [class.tag-options--product]="modelType() === 'product'" aria-label="Все теги">
         @for (tag of availableTags(); track tag.id) {
             <li>
                 <button
@@ -27,7 +27,9 @@
                     [disabled]="disabled() || savingTag()"
                     (click)="toggleTag(tag)"
                 >
-                    @if (selectedTagIds().has(tag.id)) {
+                    @if (modelType() === 'product') {
+                        <span class="tag-checkbox" aria-hidden="true"></span>
+                    } @else if (selectedTagIds().has(tag.id)) {
                         <span aria-hidden="true">✓</span>
                     }
                     {{ tag.title }}

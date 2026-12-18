@@ -134,6 +134,14 @@ export class SettingsListingComponent implements OnInit {
         }
     }
 
+    parameterLabel(count: number): string {
+        const lastTwo: number = count % 100;
+        const last: number = count % 10;
+        if (lastTwo >= 11 && lastTwo <= 14) return 'параметров';
+        if (last === 1) return 'параметр';
+        return last >= 2 && last <= 4 ? 'параметра' : 'параметров';
+    }
+
     ngOnInit(): void {
         this.loadSettings();
     }

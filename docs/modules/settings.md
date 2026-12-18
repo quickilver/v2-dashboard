@@ -34,7 +34,7 @@ src/app/components/modules/settings/
     - `onValueChange(setting, value)` — запоминает изменённое значение в `draftValues` (если значение вернулось к исходному — запись удаляется);
     - `onSave()` — сохраняет только изменённые настройки через `SettingService.update()`, затем обновляет локальное состояние и очищает `draftValues`.
 - **Шаблон:**
-    - для каждой группы выводится заголовок и блок с настройками;
+    - макет Stitch «Настройки»: вертикальная панель групп со счётчиками и кнопкой сохранения закреплена слева на широком экране, карточки справа; поля внутри карточек остаются в двух колонках на широком экране и одной на узком;
     - каждая настройка рендерится через `app-setting-field` с `title`, `type`, `value`, `alias`, `options` и обработчиком `(valueChange)`;
     - `type === 'checkbox'` → значение `'1'` или `'true'` трактуется как `true`;
     - кнопка «Сохранить» блокируется на время запроса и показывает «Сохранение...»;
@@ -46,10 +46,10 @@ src/app/components/modules/settings/
 
 Селектор `app-setting-field` (`src/app/components/fields/setting-field/`). Универсальное поле настройки.
 
-- **Входы:** `title`, `type: 'text' | 'checkbox'`, `alias`, `options`.
+- **Входы:** `title`, `type: 'text' | 'password' | 'checkbox' | 'select'`, `alias`, `options`.
 - **Модель:** `value: string | number | boolean`.
 - **Computed:** `textValue` — приводит значение к `string | number` для текстового инпута.
-- **Шаблон:** `@switch (type())` — `text` → `app-input-field`, `checkbox` → `app-checkbox-field`.
+- **Шаблон:** `@switch (type())` — `text` и `password` → `app-input-field`, `checkbox` → `app-checkbox-field`, `select` → `app-select-field`.
 
 ## Модели
 
@@ -95,4 +95,4 @@ interface SettingModel {
 ## Известные ограничения
 
 - Изменённые настройки сохраняются только по кнопке «Сохранить» — автосохранения нет.
-- `options` (`any | null`) не используется при рендере — селекты/мультиселекты не поддерживаются.
+- Селекты получают варианты из `options.items` или источника `prices`, `stores`, `statuses`.

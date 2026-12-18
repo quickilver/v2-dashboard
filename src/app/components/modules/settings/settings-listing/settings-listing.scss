@@ -1,154 +1,220 @@
 @use 'variables' as *;
 
+:host {
+    display: block;
+    min-width: 0;
+    color: #18181b;
+}
+
+.settings-page,
+.settings-content,
+.settings-layout,
+.settings-sidebar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+}
+
+.settings-page,
 .settings-layout {
-    display: flex;
     gap: 20px;
-    align-items: flex-start;
+}
+
+.settings-layout {
+    align-items: start;
+}
+
+.settings-sidebar {
+    gap: 12px;
+}
+
+.settings-group-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.settings-header h1 {
+    margin: 4px 0 0;
+    font-size: 24px;
+    line-height: 32px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.save-settings {
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: $shadow;
+}
+
+.settings-groups,
+.settings-group,
+.settings-empty {
+    background: #fff;
+    border: 1px solid #e4e4e7;
+    border-radius: $border-radius;
+    box-shadow: $shadow;
 }
 
 .settings-groups {
     display: flex;
     flex-direction: column;
-    gap: 20px;
-    flex: 0 0 300px;
-    overflow: hidden;
-    position: sticky;
-    top: 20px;
+    gap: 4px;
+    padding: 8px;
+}
 
-    .settings-groups-list {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        display: flex;
-        flex-direction: column;
-        background: #ffffff;
-        border-radius: $input-radius;
-        box-shadow: $shadow;
+.settings-groups-item {
+    justify-content: space-between;
+    gap: 8px;
+    border-color: transparent;
+    padding: 8px 12px;
+    color: inherit;
+    text-align: left;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+    line-height: 20px;
 
-        .settings-groups-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            min-height: 50px;
-            font-size: 14px;
-            color: $main-font-color;
-            padding: 0 15px;
-            cursor: pointer;
-            border-top: 1px solid $grey-light-2;
-            transition: background-color 0.15s ease,
-            color 0.15s ease;
-
-            &:hover {
-                background: $grey-light;
-            }
-
-            &:first-child {
-                border-top: none;
-            }
-
-            &.is-active {
-                background: $primary-light-color;
-                color: $primary-dark-color;
-            }
-
-            .settings-groups-count {
-                display: inline-block;
-                min-width: 25px;
-                padding: 4px 6px;
-                font-weight: normal;
-                text-align: center;
-                color: #ffffff;
-                background: $grey;
-                border-radius: $input-radius;
-            }
-
-            &.is-active .settings-groups-count {
-                background: $primary-color;
-            }
-        }
-
+    &:hover {
+        background: #f3f3f1;
     }
 
-    .save-settings {
-        display: flex;
-        justify-content: center;
+    &.is-active {
+        background: $primary-light-color;
+        border-color: rgba($primary-color, 0.2);
+        color: $primary-dark-color;
+        font-weight: 600;
     }
 }
 
-.settings-content {
-    flex: 1;
+.settings-groups-count {
+    min-width: 20px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: #ecece9;
+    color: #52525b;
+    text-align: center;
+    font-size: 12px;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+}
+
+.is-active .settings-groups-count {
+    background: $primary-color;
+    color: #fff;
+}
+
+.settings-group {
+    scroll-margin-top: 20px;
     min-width: 0;
-    display: flex;
-    flex-direction: column;
-    background: #ffffff;
-    padding: 20px;
-    box-shadow: $shadow;
-    border-radius: $input-radius;
+}
 
-    .settings-group {
-        margin-top: 20px;
-        padding-top: 20px;
-        border-top: 1px dashed $grey-light-2;
-        scroll-margin-top: 20px;
+.settings-group-title {
+    align-items: center;
+    border-bottom: 1px solid #e4e4e7;
+    padding: 14px 20px;
 
-        &:first-child {
-            margin-top: 0;
-            padding-top: 0;
-            border-top: none;
-        }
-
-        .settings-group-title {
-            margin-bottom: 20px;
-            font-size: 16px;
-
-            span {
-                font-weight: bold;
-                border-bottom: 2px $primary-color solid;
-            }
-        }
-
-        .settings-group-body {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-
-            .settings-list-item {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-
-                .setting-field {
-                    flex: 1;
-                }
-            }
-        }
+    h2 {
+        margin: 0;
+        font-size: 15px;
+        line-height: 20px;
+        font-weight: 600;
     }
+
+    span {
+        color: #52525b;
+        font-size: 12px;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.settings-group-body,
+.settings-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+}
+
+.settings-group-body {
+    padding: 20px;
+}
+
+.settings-list-item,
+.setting-field {
+    display: block;
+    min-width: 0;
+}
+
+.settings-group-body small,
+.settings-empty {
+    color: #52525b;
+}
+
+.settings-group-body [role='alert'] {
+    color: #b42318;
 }
 
 .settings-empty {
+    margin: 0;
     padding: 32px;
     text-align: center;
-    color: #999;
 }
 
-.settings-create-btn {
-    display: block;
-    margin-top: 16px;
-    padding: 8px 16px;
-    border: 1px dashed #ccc;
-    border-radius: 6px;
-    background: none;
-    cursor: pointer;
-    font-size: 14px;
-    color: #666;
-    width: 100%;
-    text-align: center;
-    transition: all 0.15s;
+:host :is(button, a):focus-visible {
+    outline: 2px solid $primary-color;
+    outline-offset: 2px;
+}
 
-    &:hover {
-        border-color: var(--primary-color, #4f6ef7);
-        color: var(--primary-color, #4f6ef7);
-        background: rgba(79, 110, 247, 0.05);
+:host ::ng-deep .settings-fields {
+    .label-field {
+        margin-bottom: 6px;
+        color: #18181b;
+        font-weight: 500;
+    }
+
+    :is(.input-field, .select-field) {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        min-height: 38px;
+        border-color: #e4e4e7;
+        background: #fff;
+
+        &:focus-visible {
+            border-color: $primary-color;
+            outline: 2px solid rgba($primary-color, 0.25);
+        }
+    }
+}
+
+@media (min-width: 768px) {
+    .settings-fields:not(.settings-fields--single) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1024px) {
+    .settings-layout {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    }
+
+    .settings-sidebar {
+        position: sticky;
+        top: 24px;
+        max-height: calc(100dvh - 48px);
+        overflow-y: auto;
+    }
+}
+
+@media (max-width: 540px) {
+    .settings-group-title,
+    .settings-group-body {
+        padding-inline: 14px;
     }
 }

@@ -113,6 +113,10 @@
             background: $primary-color;
         }
 
+        &--danger app-icon {
+            fill: currentColor;
+        }
+
         &--danger:hover {
             background: #d4380d;
         }

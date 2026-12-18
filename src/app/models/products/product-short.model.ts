@@ -8,6 +8,7 @@ export interface ProductIndex {
     display: boolean;
     picture: ProductPictureShort | null;
     total_count?: number;
+    default_price?: number | null;
     created_at: string;
     updated_at: string;
 }
