@@ -25,13 +25,21 @@ export class ProductService {
             .pipe(map((response) => response.data.image_urls));
     }
 
-    async index(params?: ProductIndexParams): Promise<ProductsIndexResponse> {
+    index(params?: ProductIndexParams): Promise<ProductsIndexResponse> {
+        return this.loadProducts(this.apiUrl, params);
+    }
+
+    search(query: string, params?: ProductIndexParams): Promise<ProductsIndexResponse> {
+        return this.loadProducts(`${this.apiUrl}smart-search`, params, query);
+    }
+
+    private loadProducts(url: string, params?: ProductIndexParams, smartSearch?: string): Promise<ProductsIndexResponse> {
         let httpParams = new HttpParams();
+        if (smartSearch !== undefined) httpParams = httpParams.set('smart_search', smartSearch);
         if (params) {
             if (params.page) httpParams = httpParams.set('page', params.page);
             if (params.per_page) httpParams = httpParams.set('per_page', params.per_page);
             if (params.query) httpParams = httpParams.set('query', params.query);
-            if (params.smart_search) httpParams = httpParams.set('smart_search', params.smart_search);
             if (params.in_stock_only) httpParams = httpParams.set('in_stock_only', '1');
             if (params.include_default_price) httpParams = httpParams.set('include_default_price', '1');
             if (params.sort) httpParams = httpParams.set('sort', params.sort);
@@ -59,7 +67,7 @@ export class ProductService {
             });
         }
         return firstValueFrom(
-            this.http.get<ProductsIndexResponse>(this.apiUrl, { params: httpParams }),
+            this.http.get<ProductsIndexResponse>(url, { params: httpParams }),
         );
     }
 

@@ -15,7 +15,7 @@ import { PopupProductFieldComponent } from '../popup-product-field/popup-product
 import { By } from '@angular/platform-browser';
 
 describe('Smart product search', () => {
-    const index = vi.fn();
+    const search = vi.fn();
     const open = vi.fn();
     const product = { id: 1, title: 'Масло Shell', sku: 'AB-12', total_count: 3 };
     const response = {
@@ -34,14 +34,14 @@ describe('Smart product search', () => {
             getItem: (key: string) => storage.get(key) ?? null,
             setItem: (key: string, value: string) => storage.set(key, value),
         });
-        index.mockReset().mockResolvedValue(response);
+        search.mockReset().mockResolvedValue(response);
         open.mockReset().mockResolvedValue([product]);
         TestBed.configureTestingModule({
             providers: [
                 { provide: SettingService, useValue: { findByAlias: async () => null } },
                 { provide: ReceiveService, useValue: {} },
                 { provide: CategoriesService, useValue: { index: async () => ({ data: [] }) } },
-                { provide: ProductService, useValue: { index } },
+                { provide: ProductService, useValue: { search } },
                 { provide: AuthService, useValue: { user: () => ({ id: 42 }) } },
                 { provide: IconService, useValue: { getContent: async () => '' } },
                 { provide: PopupService, useValue: { open } },
@@ -59,16 +59,16 @@ describe('Smart product search', () => {
         const field = fixture.componentInstance;
         let resolveOld!: (result: typeof response) => void;
         const old = new Promise<typeof response>((resolve) => (resolveOld = resolve));
-        index.mockReturnValueOnce(old);
+        search.mockReturnValueOnce(old);
         field.refine('м');
         await vi.advanceTimersByTimeAsync(300);
-        expect(index).not.toHaveBeenCalled();
+        expect(search).not.toHaveBeenCalled();
         field.refine('ма');
         await vi.advanceTimersByTimeAsync(300);
         field.refine('мас');
         field.refine('масло');
         await vi.advanceTimersByTimeAsync(299);
-        expect(index).toHaveBeenCalledTimes(1);
+        expect(search).toHaveBeenCalledTimes(1);
         await vi.advanceTimersByTimeAsync(1);
         resolveOld({ ...response, meta: { total: 100, last_page: 2 } });
         await vi.advanceTimersByTimeAsync(0);
@@ -98,8 +98,7 @@ describe('Smart product search', () => {
         await refresh();
         fixture.nativeElement.querySelector('aside .row').click();
         await refresh();
-        expect(index).toHaveBeenLastCalledWith({
-            smart_search: 'масло Shell',
+        expect(search).toHaveBeenLastCalledWith('масло Shell', {
             categories: [7],
             in_stock_only: true,
             per_page: 5,
@@ -183,18 +182,30 @@ describe('Smart product search', () => {
         }
     });
 
+    it('uses the search endpoint for a category without search text and asks for prices', async () => {
+        const fixture = TestBed.createComponent(PopupProductFieldComponent);
+        fixture.componentInstance.categoryId.set(7);
+        fixture.detectChanges();
+        await vi.advanceTimersByTimeAsync(0);
+        expect(search).toHaveBeenCalledWith(
+            '',
+            expect.objectContaining({ categories: [7], include_default_price: true }),
+        );
+    });
+
     it('loads the catalog without a category and preserves multiple selections across pages', async () => {
         const fixture = TestBed.createComponent(PopupProductFieldComponent);
         fixture.componentRef.setInput('smartSearch', 'масло');
-        index.mockResolvedValueOnce({ ...response, meta: { last_page: 2, total: 101 } });
+        search.mockResolvedValueOnce({ ...response, meta: { last_page: 2, total: 101 } });
         fixture.detectChanges();
         await vi.advanceTimersByTimeAsync(0);
         const popup = fixture.componentInstance;
-        expect(index).toHaveBeenCalledWith(
-            expect.objectContaining({ smart_search: 'масло', categories: undefined, page: 1 }),
+        expect(search).toHaveBeenCalledWith(
+            'масло',
+            expect.objectContaining({ categories: undefined, page: 1 }),
         );
         popup.toggleProduct(popup.products()[0]);
-        index.mockResolvedValueOnce({ ...response, data: [{ ...product, id: 2 }] });
+        search.mockResolvedValueOnce({ ...response, data: [{ ...product, id: 2 }] });
         await popup.loadProducts(2);
         popup.toggleProduct(popup.products()[0]);
         expect(popup.selectedIds()).toEqual([1, 2]);

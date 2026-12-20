@@ -1,164 +1,102 @@
 @use 'variables' as *;
 
-:host {
-    display: block;
-}
-
 .homepage {
-    display: flex;
-    flex-direction: column;
-    gap: 30px;
-}
-
-.welcome {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 40px;
-    background: linear-gradient(135deg, $primary-light-color 0%, #ffffff 70%);
-    border: 1px solid $grey-light-2;
-    border-radius: 8px;
-    box-shadow: $shadow;
-
-    .welcome-greeting {
-        font-size: 13px;
-        font-weight: bold;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        color: $primary-color;
-    }
-
-    .welcome-title {
-        margin: 0;
-        font-size: 30px;
-        font-weight: bold;
-        color: $main-font-color;
-    }
-
-    .welcome-date {
-        font-size: 13px;
-        color: $grey;
-        text-transform: capitalize;
-    }
-
-    .welcome-text {
-        max-width: 560px;
-        font-size: 14px;
-        line-height: 1.5;
-        color: $main-font-color;
-    }
-}
-
-.sections {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-
-    .sections-title {
-        font-size: 20px;
-        font-weight: bold;
-    }
-}
-
-.sections-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 20px;
 }
 
-.section-card {
+.dashboard-header,
+.orders-heading {
     display: flex;
     align-items: center;
-    gap: 15px;
-    padding: 20px;
-    background: #ffffff;
-    border: 1px solid $grey-light-2;
-    border-radius: 6px;
-    box-shadow: $shadow;
-    text-decoration: none;
-    color: $main-font-color;
-    transition: 0.15s ease-in-out;
-
-    &:hover {
-        border-color: $primary-color;
-        transform: translateY(-2px);
-
-        .section-card-icon {
-            background: $primary-color;
-            color: #ffffff;
-        }
-
-        .section-card-arrow {
-            color: $primary-color;
-        }
-    }
-
-    .section-card-icon {
-        flex: 0 0 auto;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 48px;
-        height: 48px;
-        border-radius: $input-radius;
-        background: $primary-light-color;
-        color: $primary-color;
-        font-size: 24px;
-        transition: 0.15s ease-in-out;
-    }
-
-    .section-card-body {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-        min-width: 0;
-        flex: 1 1 auto;
-    }
-
-    .section-card-title {
-        font-size: 16px;
-        font-weight: bold;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .section-card-path {
-        font-size: 12px;
-        color: $grey;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .section-card-arrow {
-        flex: 0 0 auto;
-        font-size: 20px;
-        color: $grey;
-        transition: 0.15s ease-in-out;
-    }
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
 }
 
-.sections-empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    padding: 60px 20px;
-    background: #ffffff;
-    border: 1px dashed $grey-light-2;
-    border-radius: 6px;
-    text-align: center;
+h1,
+h2,
+p {
+    margin: 0;
+}
 
-    .sections-empty-title {
-        font-size: 16px;
-        font-weight: bold;
-    }
+h1 {
+    font-size: clamp(22px, 3vw, 28px);
+    font-weight: 650;
+}
 
-    .sections-empty-text {
-        max-width: 420px;
-        font-size: 13px;
-        color: $grey;
-    }
+h2 {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+p {
+    color: #52525b;
+}
+
+.dashboard-header p {
+    margin-top: 6px;
+}
+
+.recent-orders {
+    display: grid;
+    gap: 16px;
+    padding: 20px;
+    border: 1px solid #e4e4e7;
+    border-radius: $border-radius;
+    background: #fff;
+    box-shadow: $shadow;
+}
+
+.table-scroll {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #e4e4e7;
+    text-align: left;
+    white-space: nowrap;
+}
+
+th {
+    color: #52525b;
+    font-weight: 500;
+    background: #f7f7f6;
+}
+
+td:last-child,
+th:last-child {
+    text-align: right;
+}
+
+.order-link,
+.orders-heading a {
+    color: $primary-color;
+}
+
+.order-link {
+    padding: 3px 0;
+    background: transparent;
+    border: 0;
+    font: inherit;
+    cursor: pointer;
+}
+
+.order-link:hover {
+    text-decoration: underline;
+}
+
+.status {
+    padding: 3px 8px;
+    border-radius: $input-radius;
+    background: $primary-light-color;
+    color: $primary-dark-color;
+    font-size: 12px;
 }

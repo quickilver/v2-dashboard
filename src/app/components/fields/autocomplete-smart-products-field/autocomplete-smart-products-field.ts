@@ -121,8 +121,7 @@ export class AutocompleteSmartProductsFieldComponent extends AutocompleteBaseCom
     protected async fetchItems(query: string): Promise<ProductIndex[]> {
         const revision: number = this.revision;
         const category: SearchCategory | null = this.category();
-        const response: ProductsIndexResponse = await this.products.index({
-            smart_search: query,
+        const response: ProductsIndexResponse = await this.products.search(query, {
             per_page: 5,
             in_stock_only: this.inStockOnly(),
             categories: category ? [category.id] : undefined,

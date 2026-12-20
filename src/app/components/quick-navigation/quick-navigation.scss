@@ -1,0 +1,98 @@
+@use 'variables' as *;
+
+:host {
+    display: block;
+    container-type: inline-size;
+}
+
+section {
+    display: grid;
+    gap: 16px;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #e4e4e7;
+    border-radius: $border-radius;
+    box-shadow: $shadow;
+}
+
+h2 {
+    margin: 0;
+    color: #18181b;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 24px;
+    letter-spacing: -0.1px;
+}
+
+.links {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+a {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: 12px;
+    padding: 12px;
+    border-radius: $input-radius;
+    background: #f8f8f6;
+    color: #18181b;
+    text-decoration: none;
+    transition:
+        background-color 150ms ease,
+        color 150ms ease;
+
+    &:hover,
+    &:focus-visible {
+        background: #ede9fe;
+        color: #5b21b6;
+    }
+}
+
+.title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 22px;
+}
+
+.icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 36px;
+    height: 36px;
+    border-radius: $input-radius;
+    background: #ede9fe;
+    color: #5b21b6;
+}
+
+a:nth-child(4n + 2) .icon {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+a:nth-child(4n + 3) .icon {
+    background: #dcfce7;
+    color: #166534;
+}
+
+a:nth-child(4n) .icon {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+p {
+    margin: 0;
+    color: #52525b;
+}
+
+@container (width < 640px) {
+    .links {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

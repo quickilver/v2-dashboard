@@ -14,6 +14,7 @@ import { ProductService } from '../../../services/product.service';
 import { PopupService } from '../../../services/popup.service';
 import { NotificationService } from '../../../services/notification.service';
 import { ProductIndex } from '../../../models/products/product-short.model';
+import type { ProductIndexParams } from '../../../models/params/product-index.params';
 
 @Component({
     selector: 'app-popup-product-field',
@@ -78,14 +79,14 @@ export class PopupProductFieldComponent {
 
         this.loading.set(true);
         try {
-            const response = await this.productService.index({
+            const params: ProductIndexParams = {
                 categories: categoryId ? [categoryId] : undefined,
-                smart_search: this.smartSearch(),
                 in_stock_only: this.inStockOnly(),
                 include_default_price: true,
                 page,
                 per_page: 100,
-            });
+            };
+            const response = await this.productService.search(this.smartSearch(), params);
             if (requestId !== this.requestId) return;
             this.page.set(page);
             this.lastPage.set(response.meta.last_page);

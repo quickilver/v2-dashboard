@@ -5,7 +5,6 @@ export interface ProductIndexParams {
     page?: number;
     per_page?: number;
     query?: string;
-    smart_search?: string;
     in_stock_only?: boolean;
     include_default_price?: boolean;
     sort?: string;

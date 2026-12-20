@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { LoginComponent } from './pages/login/login';
+import { SectionPageComponent } from './components/section-page/section-page';
 import { HomepageComponent } from './pages/homepage/homepage';
 import { CatalogPageComponent } from './pages/catalog/catalog';
 import { PurchasingPageComponent } from './pages/purchasing/purchasing';
@@ -50,6 +51,12 @@ export const routes: Routes = [
                 (module) => module.ReceiveReportsComponent,
             ),
         title: 'Отчёт по поступлениям',
+    },
+    {
+        path: 'team',
+        component: SectionPageComponent,
+        title: 'Команда',
+        data: { sectionPath: '/team' },
     },
     { path: 'team/users', component: UsersListingComponent, title: 'Менеджеры' },
     { path: 'team/tasks', component: TasksBoardComponent, title: 'Задачи' },
