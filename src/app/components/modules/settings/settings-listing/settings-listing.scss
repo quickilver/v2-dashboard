@@ -151,6 +151,10 @@
     min-width: 0;
 }
 
+.settings-list-item--checkbox {
+    grid-column: 1 / -1;
+}
+
 .settings-group-body small,
 .settings-empty {
     color: #52525b;
@@ -175,7 +179,10 @@
     .label-field {
         margin-bottom: 6px;
         color: #18181b;
-        font-weight: 500;
+    }
+
+    :is(.label-field, .checkbox-text) {
+        font-weight: 700;
     }
 
     :is(.input-field, .select-field) {

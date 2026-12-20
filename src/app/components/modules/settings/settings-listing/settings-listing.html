@@ -91,7 +91,10 @@
 </div>
 
 <ng-template #settingField let-setting>
-    <div class="settings-list-item">
+    <div
+        class="settings-list-item"
+        [class.settings-list-item--checkbox]="setting.type === 'checkbox'"
+    >
         <app-setting-field
             class="setting-field"
             [title]="setting.title"

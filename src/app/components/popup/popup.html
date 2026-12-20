@@ -1,8 +1,9 @@
 @if (popupService.stack().length) {
-    <div class="popup-overlay">
+    <div class="popup-overlay" animate.leave="popup-overlay-leaving">
         @for (entry of popupService.stack(); track entry.id; let i = $index) {
             <div
                 class="popup-dialog"
+                animate.leave="popup-dialog-leaving"
                 [class]="entry.dialogClass"
                 [class.is-behind]="i > 0"
                 role="dialog"
