@@ -183,11 +183,11 @@ describe('Smart product search', () => {
         }
     });
 
-    it('shows product photo, ID below the name, and the configured price', async () => {
+    it('shows product photo, ID below the name, and the configured price without kopecks', async () => {
         const fixture = TestBed.createComponent(PopupProductFieldComponent);
         fixture.componentRef.setInput('smartSearch', 'масло');
         index.mockResolvedValueOnce({ ...response, data: [
-            { ...product, picture: { preview_url: '/storage/preview.webp' }, order_price: { amount: 1250, currency: 'RUB' } },
+            { ...product, picture: { preview_url: '/storage/preview.webp' }, order_price: { amount: 1250.75, currency: 'RUB' } },
             { ...product, id: 2, order_price: null },
         ] });
         fixture.detectChanges();
@@ -202,9 +202,52 @@ describe('Smart product search', () => {
         expect(host.querySelector('.product-id')?.parentElement?.textContent).toContain('Масло Shell');
         expect(host.querySelector('.product-id')?.textContent).toContain('ID: 1');
         const prices = host.querySelectorAll('td.col-price');
-        expect(prices[0].textContent?.replace(/\s/g, '')).toContain('1250');
+        expect(prices[0].textContent?.replace(/\s/g, '')).toBe('1251₽');
         expect(prices[0].textContent).toContain('₽');
         expect(prices[1].textContent?.trim()).toBe('—');
+    });
+
+    it('opens the product editor from the last column without toggling selection', async () => {
+        const fixture = TestBed.createComponent(PopupProductFieldComponent);
+        const popup = fixture.componentInstance;
+        fixture.componentRef.setInput('smartSearch', 'масло');
+        fixture.detectChanges();
+        await vi.advanceTimersByTimeAsync(0);
+        popup.toggleProduct(popup.products()[0]);
+        fixture.detectChanges();
+
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector('tbody .product-title-button')).toBeNull();
+        host.querySelector<HTMLButtonElement>('tbody td:last-child .edit-product-button')!.click();
+        await vi.dynamicImportSettled();
+
+        const { ProductsEditorComponent } = await import('../../modules/products/products-editor/products-editor');
+        expect(open).toHaveBeenCalledExactlyOnceWith(
+            'Редактирование товара', ProductsEditorComponent, { id: 1 }, 'with-tabs',
+        );
+        expect(popup.selectedIds()).toEqual([1]);
+    });
+
+    it('opens the product editor from the title and photo when editing is enabled', async () => {
+        const fixture = TestBed.createComponent(OrdersProductsTabComponent);
+        fixture.componentRef.setInput('products', [
+            { ...product, picture: { preview_url: '/storage/preview.webp' } },
+        ]);
+        fixture.componentRef.setInput('editableProducts', true);
+        fixture.componentRef.setInput('showProductPicture', true);
+        fixture.detectChanges();
+
+        const host = fixture.nativeElement as HTMLElement;
+        host.querySelector<HTMLButtonElement>('.product-title-button')!.click();
+        await vi.dynamicImportSettled();
+        host.querySelector<HTMLButtonElement>('.product-picture-button')!.click();
+        await vi.dynamicImportSettled();
+
+        const { ProductsEditorComponent } = await import('../../modules/products/products-editor/products-editor');
+        expect(open).toHaveBeenCalledTimes(2);
+        for (const call of open.mock.calls) {
+            expect(call).toEqual(['Редактирование товара', ProductsEditorComponent, { id: 1 }, 'with-tabs']);
+        }
     });
 
     it('loads the catalog without a category and preserves multiple selections across pages', async () => {

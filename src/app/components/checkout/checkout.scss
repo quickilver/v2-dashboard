@@ -31,6 +31,12 @@
     background: white;
 }
 
+.checkout-inline-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
 .checkout-section {
     min-width: 0;
 }

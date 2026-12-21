@@ -7,6 +7,7 @@ import {
     input,
     model,
     signal,
+    viewChild,
 } from '@angular/core';
 import { InputFieldComponent } from '../../../fields/input-field/input-field';
 import { CounterFieldComponent } from '../../../fields/counter-field/counter-field';
@@ -14,6 +15,7 @@ import { ProductsListFieldComponent } from '../../../fields/products-list-field/
 import { ProductIndex } from '../../../../models/products/product-short.model';
 import { OrderProductsHelper } from '../../../../helpers/order-products.helper';
 import { SettingService } from '../../../../services/setting.service';
+import { PopupService } from '../../../../services/popup.service';
 import { ProductService } from '../../../../services/product.service';
 
 const DEFAULT_PRICE_ALIAS = 'order-default-price-id';
@@ -30,6 +32,11 @@ export class OrdersProductsTabComponent implements OnInit {
     private readonly settingService = inject(SettingService);
     private readonly productService = inject(ProductService);
 
+    private readonly popupService = inject(PopupService);
+
+    private readonly productsField = viewChild(ProductsListFieldComponent);
+
+    readonly editableProducts = input<boolean>(false);
     readonly inStockOnly = input<boolean>(false);
     readonly showProductPicture = input<boolean>(false);
 
@@ -112,6 +119,15 @@ export class OrdersProductsTabComponent implements OnInit {
         } catch {
             return null;
         }
+    }
+
+    clearSearch(): void {
+        this.productsField()?.clearSearch();
+    }
+
+    protected async editProduct(id: number): Promise<void> {
+        const { ProductsEditorComponent } = await import('../../products/products-editor/products-editor');
+        await this.popupService.open('Редактирование товара', ProductsEditorComponent, { id }, 'with-tabs');
     }
 
     onProductRemoved(product: ProductIndex): void {

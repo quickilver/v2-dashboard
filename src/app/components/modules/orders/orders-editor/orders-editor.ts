@@ -166,7 +166,7 @@ export class OrdersEditorComponent implements OnInit {
 
     private async loadStatuses(): Promise<void> {
         try {
-            const response = await this.statusService.index({ per_page: 100 });
+            const response = await this.statusService.index({ per_page: 100, sort: 'position', direction: 'desc' });
             this.statusOptions.set(
                 response.data.map((status) => ({ label: status.title, value: status.id })),
             );

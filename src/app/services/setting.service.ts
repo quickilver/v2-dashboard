@@ -28,6 +28,12 @@ export class SettingService {
         return firstValueFrom(this.http.get<{ message: string }>(`${this.apiUrl}proxy/check`));
     }
 
+    async testSmtp(): Promise<{ message: string }> {
+        return firstValueFrom(
+            this.http.post<{ message: string }>(this.apiUrl + 'smtp/test', {}),
+        );
+    }
+
     async index(params?: SettingIndexParams): Promise<SettingsIndexResponse> {
         let httpParams = new HttpParams();
         if (params) {

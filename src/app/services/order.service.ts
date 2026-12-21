@@ -1,8 +1,9 @@
 import { PaymentModel } from '../models/payment.model';
 import { DeliveryModel } from '../models/delivery.model';
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, tap } from 'rxjs';
+import { DashboardCountersService } from './dashboard-counters.service';
 import { environment } from '../../environments/environment';
 import { OrdersIndexResponse } from '../models/responses/orders/orders-index.response';
 import type { OrdersShowResponse } from '../models/responses/orders/orders-show.response';
@@ -15,6 +16,7 @@ import type { SupplierOption } from '../models/supplier-option.model';
     providedIn: 'root',
 })
 export class OrderService {
+    private readonly counters: DashboardCountersService = inject(DashboardCountersService);
     private readonly apiUrl: string = `${environment.apiUrl}/orders/`;
 
     constructor(private http: HttpClient) {}
@@ -68,10 +70,18 @@ export class OrderService {
     }
 
     async create(data: OrderCreateRequest): Promise<OrdersShowResponse> {
-        return firstValueFrom(this.http.post<OrdersShowResponse>(this.apiUrl, data));
+        return firstValueFrom(
+            this.http
+                .post<OrdersShowResponse>(this.apiUrl, data)
+                .pipe(tap(() => this.counters.refresh())),
+        );
     }
 
     async update(id: number, data: OrderCreateRequest): Promise<OrdersShowResponse> {
-        return firstValueFrom(this.http.put<OrdersShowResponse>(`${this.apiUrl}${id}`, data));
+        return firstValueFrom(
+            this.http
+                .put<OrdersShowResponse>(this.apiUrl + id, data)
+                .pipe(tap(() => this.counters.refresh())),
+        );
     }
 }

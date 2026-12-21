@@ -1,5 +1,5 @@
 import type { CatalogSearch } from '../../../models/products/catalog-search.model';
-import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output, viewChild } from '@angular/core';
 import { AutocompleteSmartProductsFieldComponent } from '../autocomplete-smart-products-field/autocomplete-smart-products-field';
 import { PopupProductFieldComponent } from '../popup-product-field/popup-product-field';
 import { PopupService } from '../../../services/popup.service';
@@ -16,6 +16,8 @@ import { ProductIndex } from '../../../models/products/product-short.model';
 export class ProductsListFieldComponent {
     private readonly popupService = inject(PopupService);
 
+    private readonly searchField = viewChild(AutocompleteSmartProductsFieldComponent);
+
     placeholder = input<string>('Поиск по названию или артикулу');
     searchLabel = input<string>('Добавьте товар через поиск');
     catalogLabel = input<string>('или выберите товар из каталога');
@@ -24,6 +26,10 @@ export class ProductsListFieldComponent {
     showCategories = input<boolean>(false);
 
     productSelected = output<ProductIndex>();
+
+    clearSearch(): void {
+        this.searchField()?.clearSelection();
+    }
 
     onValueChange(product: ProductIndex | null): void {
         if (product) {

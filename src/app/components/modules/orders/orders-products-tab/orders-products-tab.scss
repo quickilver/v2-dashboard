@@ -51,6 +51,28 @@
         }
     }
 
+    .product-picture-button,
+    .product-title-button {
+        padding: 0;
+        border: 0;
+        cursor: pointer;
+    }
+
+    .product-title-button {
+        color: $primary-color;
+        background: transparent;
+        text-align: left;
+        font: inherit;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    .product-picture-button:hover {
+        outline: 1px solid $primary-color;
+    }
+
     .product-stock {
         color: #187744;
         font-size: 12px;

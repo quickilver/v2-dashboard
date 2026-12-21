@@ -22,17 +22,35 @@
                     <tr>
                         <td>
                             @if (showProductPicture()) {
-                                <span class="product-picture" aria-hidden="true">
-                                    @if (product.picture?.preview_url || product.picture?.url; as pictureUrl) {
+                                @let pictureUrl = product.picture?.preview_url || product.picture?.url;
+                                @if (editableProducts() && pictureUrl) {
+                                    <button
+                                        type="button"
+                                        class="product-picture product-picture-button"
+                                        [attr.aria-label]="'Редактировать товар «' + product.title + '»'"
+                                        (click)="editProduct(product.id)"
+                                    >
                                         <img #picture [src]="pictureUrl" alt="" (error)="picture.hidden = true" />
-                                    }
-                                </span>
+                                    </button>
+                                } @else {
+                                    <span class="product-picture" aria-hidden="true">
+                                        @if (pictureUrl) {
+                                            <img #picture [src]="pictureUrl" alt="" (error)="picture.hidden = true" />
+                                        }
+                                    </span>
+                                }
                             } @else {
                                 {{ product.id }}
                             }
                         </td>
                         <td>
-                            <div>{{ product.title }}</div>
+                            @if (editableProducts()) {
+                                <button type="button" class="product-title-button" (click)="editProduct(product.id)">
+                                    {{ product.title }}
+                                </button>
+                            } @else {
+                                <div>{{ product.title }}</div>
+                            }
                             <div class="product-sku">{{ product.sku }}</div>
                             @if (inStockOnly()) {
                                 @let stock = product.total_count ?? 0;

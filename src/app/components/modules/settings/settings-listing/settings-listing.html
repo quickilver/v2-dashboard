@@ -53,6 +53,21 @@
                             </div>
                         }
                     }
+                    @if (group.key === smtpGroupKey()) {
+                        <div>
+                            <button
+                                type="button"
+                                class="primary"
+                                [disabled]="checkingSmtp() || saving() || smtpHasDraft()"
+                                (click)="testSmtp()"
+                            >
+                                {{ checkingSmtp() ? 'Отправляем…' : 'Проверка' }}
+                            </button>
+                        </div>
+                        @if (smtpHasDraft()) {
+                            <small>Сохраните настройки SMTP перед проверкой.</small>
+                        }
+                    }
                     @if (group.key === proxyGroupKey()) {
                         <div>
                             <button type="button" class="primary"

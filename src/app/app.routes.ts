@@ -15,7 +15,6 @@ import { CategoriesListingComponent } from './components/modules/categories/cate
 import { AttributesListingComponent } from './components/modules/attributes/attributes-listing/attributes-listing';
 import { UsersListingComponent } from './components/modules/users/users-listing/users-listing';
 import { SettingsListingComponent } from './components/modules/settings/settings-listing/settings-listing';
-import { SlidesListingComponent } from './components/modules/slides/slides-listing/slides-listing';
 import { PagesListingComponent } from './components/modules/pages/pages-listing/pages-listing';
 import { LogListingComponent } from './components/modules/logs/log-listing/log-listing';
 import { PaymentsListingComponent } from './components/modules/payments/payments-listing/payments-listing';
@@ -52,12 +51,24 @@ export const routes: Routes = [
     { path: 'settings', component: SettingsListingComponent, title: 'Настройки' },
     { path: 'suppliers', component: SuppliersListingComponent, title: 'Контрагенты' },
     { path: 'content/pages', component: PagesListingComponent, title: 'Страницы' },
-    { path: 'content/slides', component: SlidesListingComponent, title: 'Слайды' },
+    {
+        path: 'content/slides',
+        loadComponent: () => import('./components/modules/slides/slides-listing/slides-listing')
+            .then(({ SlidesListingComponent }) => SlidesListingComponent),
+        title: 'Слайды',
+    },
     {
         path: 'content/our_works',
         loadComponent: () => import('./components/modules/our-works/our-works-listing/our-works-listing')
             .then(({ OurWorksListingComponent }) => OurWorksListingComponent),
         title: 'Наши работы',
+    },
+    {
+        path: 'content/installation_complexes',
+        loadComponent: () =>
+            import('./components/modules/installation-complexes/installation-complexes-listing/installation-complexes-listing')
+                .then(({ InstallationComplexesListingComponent }) => InstallationComplexesListingComponent),
+        title: 'Установочный комплекс',
     },
     { path: 'orders/statuses', component: StatusesListingComponent, title: 'Статусы' },
     { path: 'orders/payments', component: PaymentsListingComponent, title: 'Способы оплаты' },

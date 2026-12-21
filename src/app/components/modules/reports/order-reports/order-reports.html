@@ -67,7 +67,7 @@
                                             <th class="col-number">Номер</th>
                                             <th class="col-account">Покупатель</th>
                                             <th>Менеджер</th>
-                                            <th class="col-status">Статус</th>
+                                            <th class="col-status">{{ todayOnly() ? 'Контрагент' : 'Статус' }}</th>
                                             <th class="col-count align-right">Товаров</th>
                                             <th class="col-total align-right">Сумма</th>
                                         </tr>
@@ -99,7 +99,7 @@
                                                     }
                                                 </td>
                                                 <td>{{ order.manager?.name ?? '—' }}</td>
-                                                <td>{{ order.status?.title ?? '—' }}</td>
+                                                <td>{{ (todayOnly() ? order.supplier?.title : order.status?.title) ?? '—' }}</td>
                                                 <td class="align-right">
                                                     <button
                                                         type="button"

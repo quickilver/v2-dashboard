@@ -1,5 +1,6 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { PaymentModel } from '../../models/payment.model';
 import type { SelectOption } from '../../models/fields/select-option.model';
 import type { SupplierOption } from '../../models/supplier-option.model';
@@ -17,10 +18,12 @@ import { OrderReportsComponent } from '../modules/reports/order-reports/order-re
 import { OrdersProductsTabComponent } from '../modules/orders/orders-products-tab/orders-products-tab';
 import type { CheckoutDraft } from '../../models/checkout/checkout-draft.model';
 
+const CHECKOUT_STATUS_ID = 5;
+
 @Component({
     selector: 'app-checkout',
     standalone: true,
-    imports: [SelectFieldComponent, OrdersProductsTabComponent, OrderReportsComponent],
+    imports: [NgTemplateOutlet, SelectFieldComponent, OrdersProductsTabComponent, OrderReportsComponent],
     templateUrl: './checkout.html',
     styleUrl: './checkout.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,7 +36,8 @@ export class CheckoutComponent implements OnInit {
     private readonly authService = inject(AuthService);
     private readonly storageKey = this.checkoutStorageKey();
     private draftStarted = false;
-    private orderCreated = false;
+    private readonly productsTab = viewChild(OrdersProductsTabComponent);
+    private readonly orderReports = viewChild(OrderReportsComponent);
     private lastWrittenDraft: string | null = null;
     private readonly savedDraft = signal<CheckoutDraft | null>(this.readDraft());
     readonly canResumeDraft = computed<boolean>(() => this.savedDraft() !== null);
@@ -132,7 +136,7 @@ export class CheckoutComponent implements OnInit {
     }
 
     private persistDraft(): void {
-        if (!this.storageKey || this.orderCreated) return;
+        if (!this.storageKey) return;
 
         const paymentId: number | null = this.paymentId();
         const supplierId: number | null | undefined = this.supplierChoice();
@@ -221,6 +225,7 @@ export class CheckoutComponent implements OnInit {
         }
 
         const payload: OrderCreateRequest = {
+            status_id: CHECKOUT_STATUS_ID,
             payment_id: this.paymentId(),
             supplier_id: this.supplierId(),
             products,
@@ -229,11 +234,11 @@ export class CheckoutComponent implements OnInit {
         this.saving.set(true);
         try {
             const { data } = await this.orderService.create(payload);
-            this.orderCreated = true;
             this.clearStoredDraft();
             this.notificationService.success(`Заказ №${data.number} оформлен`);
             if (!this.destroyRef.destroyed) {
-                this.popupService.resolve();
+                this.resetForm();
+                void this.orderReports()?.loadOrders();
             }
         } catch (error: unknown) {
             const message: unknown = error instanceof HttpErrorResponse ? error.error?.message : null;
@@ -243,6 +248,17 @@ export class CheckoutComponent implements OnInit {
         } finally {
             this.saving.set(false);
         }
+    }
+
+    private resetForm(): void {
+        this.draftStarted = false;
+        this.savedDraft.set(null);
+        this.products.set([]);
+        this.counts.set({});
+        this.amounts.set({});
+        this.supplierChoice.set(undefined);
+        this.paymentId.set(this.payments()[0]?.id ?? null);
+        this.productsTab()?.clearSearch();
     }
 
     setSupplierId(value: number | string | null): void {

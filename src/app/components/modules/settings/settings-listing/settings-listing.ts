@@ -103,6 +103,35 @@ export class SettingsListingComponent implements OnInit {
         ),
     );
 
+    readonly checkingSmtp = signal<boolean>(false);
+    readonly smtpGroupKey = computed<string | undefined>(() =>
+        this.groupedSettings().find((group) =>
+            group.settings.some((setting) => setting.alias === 'smtp-admin-address'),
+        )?.key,
+    );
+    readonly smtpHasDraft = computed<boolean>(() =>
+        this.settings().some((setting) =>
+            setting.alias.startsWith('smtp-') && this.draftValues()[setting.id] !== undefined,
+        ),
+    );
+
+    async testSmtp(): Promise<void> {
+        if (this.checkingSmtp() || this.saving() || this.smtpHasDraft()) return;
+
+        this.checkingSmtp.set(true);
+        try {
+            const response: { message: string } = await this.settingService.testSmtp();
+            this.notificationService.success(response.message);
+        } catch (error: unknown) {
+            const message: unknown = error instanceof HttpErrorResponse ? error.error?.message : null;
+            this.notificationService.error(
+                typeof message === 'string' ? message : 'Не удалось отправить тестовое письмо.',
+            );
+        } finally {
+            this.checkingSmtp.set(false);
+        }
+    }
+
     async checkYandexBalance(): Promise<void> {
         if (this.checkingYandexBalance() || this.saving() || this.yandexBillingHasDraft()) return;
 

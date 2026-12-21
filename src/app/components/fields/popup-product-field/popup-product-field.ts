@@ -8,6 +8,7 @@ import {
     signal,
 } from '@angular/core';
 import { CategoriesTreeComponent } from '../../categories-tree/categories-tree';
+import { IconComponent } from '../../icon/icon';
 import { SkeletonComponent } from '../../skeleton/skeleton';
 import { ProductService } from '../../../services/product.service';
 import { PopupService } from '../../../services/popup.service';
@@ -17,7 +18,7 @@ import { ProductIndex } from '../../../models/products/product-short.model';
 @Component({
     selector: 'app-popup-product-field',
     standalone: true,
-    imports: [CategoriesTreeComponent, SkeletonComponent],
+    imports: [CategoriesTreeComponent, SkeletonComponent, IconComponent],
     templateUrl: './popup-product-field.html',
     styleUrl: './popup-product-field.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -103,7 +104,7 @@ export class PopupProductFieldComponent {
         const currency = price.currency.trim();
         if (!/^[a-z]{3}$/i.test(currency)) {
             return [
-                new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(price.amount),
+                new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(price.amount),
                 currency,
             ]
                 .filter(Boolean)
@@ -113,7 +114,8 @@ export class PopupProductFieldComponent {
         return new Intl.NumberFormat('ru-RU', {
             style: 'currency',
             currency,
-            maximumFractionDigits: 2,
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0,
         }).format(price.amount);
     }
 
@@ -142,6 +144,14 @@ export class PopupProductFieldComponent {
         if (isRemoving && this.showSelected()) {
             this.products.update((products) => products.filter((item) => item.id !== product.id));
         }
+    }
+
+    protected async editProduct(event: MouseEvent, id: number): Promise<void> {
+        event.stopPropagation();
+        const { ProductsEditorComponent } = await import(
+            '../../modules/products/products-editor/products-editor'
+        );
+        await this.popupService.open('Редактирование товара', ProductsEditorComponent, { id }, 'with-tabs');
     }
 
     onCancel(): void {

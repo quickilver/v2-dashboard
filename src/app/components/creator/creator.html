@@ -1,0 +1,13 @@
+<button type="button" class="shortcut" (click)="openCheckout()">
+    Касса
+    @if (orderCount() !== null) {
+        <span class="counter">{{ orderCount() }}</span>
+    }
+</button>
+
+@if (bookingCount() !== null) {
+    <a class="shortcut" routerLink="/installation-bookings">
+        Установка
+        <span class="counter">{{ bookingCount() }}</span>
+    </a>
+}

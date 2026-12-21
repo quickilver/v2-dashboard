@@ -13,11 +13,17 @@
     [searchable]="false"
     [sortable]="false"
     [creatable]="false"
-    [cellTemplates]="{ created_at: dateCell, phone: phoneCell }"
+    [cellTemplates]="{ created_at: dateCell, phone: phoneCell, processed: processedCell }"
     (pageChange)="load($event)"
     (pageSizeChange)="changePageSize($event)"
 >
-    <button header-actions type="button" class="primary" [disabled]="loading()" (click)="load(result()?.meta?.current_page ?? 1)">
+    <button
+        header-actions
+        type="button"
+        class="primary"
+        [disabled]="loading() || processing().size > 0"
+        (click)="load(result()?.meta?.current_page ?? 1)"
+    >
         Обновить
     </button>
 </app-listing>
@@ -27,4 +33,18 @@
 </ng-template>
 <ng-template #phoneCell let-booking>
     <a [href]="'tel:' + booking.phone">{{ booking.phone }}</a>
+</ng-template>
+
+<ng-template #processedCell let-booking>
+    @if (booking.processed) {
+        <span>✓ Обработано</span>
+    } @else {
+        <button
+            type="button"
+            [disabled]="processing().has(booking.id)"
+            (click)="markProcessed(booking)"
+        >
+            {{ processing().has(booking.id) ? 'Сохранение…' : 'Обработано' }}
+        </button>
+    }
 </ng-template>

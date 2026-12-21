@@ -55,6 +55,7 @@
         <app-orders-products-tab
             [inStockOnly]="true"
             [showProductPicture]="true"
+            [editableProducts]="true"
             [(products)]="products"
             [(counts)]="counts"
             [(amounts)]="amounts"
@@ -62,12 +63,20 @@
         />
     </section>
 
+    <div class="checkout-inline-actions">
+        <ng-container [ngTemplateOutlet]="checkoutButtons" />
+    </div>
+
     <app-order-reports [todayOnly]="true" />
 </div>
 
 <div class="editor-actions checkout-actions">
+    <ng-container [ngTemplateOutlet]="checkoutButtons" />
+</div>
+
+<ng-template #checkoutButtons>
     <button type="button" [disabled]="saving()" (click)="cancel()">Отмена</button>
     <button type="button" class="primary" [disabled]="!canSubmit()" (click)="submit()">
         {{ saving() ? 'Оформление…' : 'Оформить' }}
     </button>
-</div>
+</ng-template>

@@ -1,6 +1,7 @@
 import { Component, signal, ChangeDetectionStrategy, OnInit, inject } from '@angular/core';
 import { ListingComponent } from '../../../listing/listing';
 import { ListingColumn } from '../../../../models/listing.model';
+import type { SortState } from '../../../../models/listing/sort-state.model';
 import { StatusService } from '../../../../services/status.service';
 import { StatusModel } from '../../../../models/status.model';
 import { StatusesIndexResponse } from '../../../../models/responses/statuses/statuses-index.response';
@@ -39,8 +40,8 @@ export class StatusesListingComponent implements OnInit {
     page = signal<number>(1);
 
     private currentSearch: string = '';
-    private currentSort: string = '';
-    private currentDirection: 'asc' | 'desc' = 'asc';
+    readonly defaultSort: SortState = { key: 'position', direction: 'desc' };
+    private currentSort: SortState = this.defaultSort;
 
     ngOnInit(): void {
         this.loadStatuses();
@@ -53,8 +54,8 @@ export class StatusesListingComponent implements OnInit {
                 page: this.page(),
                 per_page: this.pageSize(),
                 query: this.currentSearch,
-                sort: this.currentSort,
-                direction: this.currentDirection,
+                sort: this.currentSort.key,
+                direction: this.currentSort.direction,
             };
 
             const response: StatusesIndexResponse = await this.statusService.index(params);
@@ -112,9 +113,8 @@ export class StatusesListingComponent implements OnInit {
         this.loadStatuses();
     }
 
-    onSort(sort: { key: string; direction: 'asc' | 'desc' }): void {
-        this.currentSort = sort.key;
-        this.currentDirection = sort.direction;
+    onSort(sort: SortState): void {
+        this.currentSort = sort;
         this.page.set(1);
         this.loadStatuses();
     }

@@ -636,3 +636,15 @@ pictures[1][is_main]=0
 GET /products?smart_search=масло&per_page=5 ищет по словам в названии, артикуле и характеристиках. Параметр in_stock_only=1 ограничивает выборку положительной суммой остатков. Поддерживаются штатные фильтры, включая categories и page. На первой странице smart_search дополнительно возвращает suggestions с массивами taps (title, query, count), queries (строки) и categories (id, title, count). Общее число товаров находится в meta.total. Обычный query сохраняет прежнее поведение.
 
 Окно «Выбор товаров» передаёт `include_order_price=1`; `data[].order_price` содержит `amount` и `currency` из типа цены заказа по умолчанию или `null`.
+
+## Установочный комплекс
+
+`GET /api/installation_complexes` возвращает список с пагинацией, поиском по названию и сортировкой по убыванию позиции по умолчанию. `GET /api/installation_complexes/{id}` возвращает ID, название, позицию, HTML-описание и массив `prices`.
+
+`POST` и `PUT` принимают `name`, `position`, `description` и `prices`. Каждая строка цен содержит `name` и `price`. Цена принимается и возвращается как непустая строка до 255 символов. Переданный массив заменяет список услуг, пустой массив очищает его. `DELETE /api/installation_complexes/{id}` удаляет комплекс с его ценами. Требуется доступ к модулю `installation_complexes`.
+
+## Счётчики боковой панели
+
+GET /api/dashboard/counters возвращает data.orders_in_initial_status и data.unprocessed_installation_bookings. Для недоступного модуля приходит null. Dashboard перечитывает счётчики раз в 30 секунд и после изменений заказов и отметок заявок.
+
+POST /api/settings/smtp/test отправляет тестовое письмо на сохранённый адрес администратора и возвращает сообщение о результате. Dashboard показывает результат проверки стандартным уведомлением. Перед проверкой сохраните изменения SMTP.

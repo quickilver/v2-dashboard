@@ -1,0 +1,106 @@
+@if (loading()) {
+    <p class="editor-loading" role="status">Загрузка…</p>
+} @else if (loadFailed()) {
+    <div class="editor-form"><p role="alert">Не удалось загрузить установочный комплекс.</p></div>
+    <div class="editor-actions"><button type="button" (click)="cancel()">Закрыть</button></div>
+} @else {
+    <form class="editor-container" (submit)="save($event)">
+        <div class="tabs" role="tablist" aria-label="Разделы редактора">
+            <div
+                role="tab"
+                tabindex="0"
+                [class.is-active]="activeTab() === 'info'"
+                [attr.aria-selected]="activeTab() === 'info'"
+                (click)="activeTab.set('info')"
+                (keydown.enter)="activeTab.set('info')"
+                (keydown.space)="$event.preventDefault(); activeTab.set('info')"
+            >
+                Информация
+            </div>
+            <div
+                role="tab"
+                tabindex="0"
+                [class.is-active]="activeTab() === 'prices'"
+                [attr.aria-selected]="activeTab() === 'prices'"
+                (click)="activeTab.set('prices')"
+                (keydown.enter)="activeTab.set('prices')"
+                (keydown.space)="$event.preventDefault(); activeTab.set('prices')"
+            >
+                Цены
+            </div>
+        </div>
+        <div class="editor-form">
+            @if (activeTab() === 'info') {
+                <div class="editor-body" role="tabpanel" aria-label="Информация">
+                    @if (id(); as recordId) {
+                        <app-input-field label="ID" [value]="recordId" [readonly]="true" />
+                    }
+                    <app-input-field
+                        label="Название"
+                        [value]="name()"
+                        [readonly]="saving()"
+                        (valueChange)="name.set($event.toString())"
+                    />
+                    <app-input-field
+                        label="Позиция"
+                        type="number"
+                        [readonly]="saving()"
+                        [(value)]="position"
+                    />
+                    <app-wyswig-field
+                        label="Описание"
+                        placeholder="Введите описание"
+                        [attr.inert]="saving() ? '' : null"
+                        [(value)]="description"
+                    />
+                </div>
+            } @else {
+                <div class="editor-body" role="tabpanel" aria-label="Цены">
+                    @for (row of prices(); track $index; let index = $index) {
+                        <div class="price-row">
+                            <app-input-field
+                                label="Название услуги"
+                                [value]="row.name"
+                                [readonly]="saving()"
+                                (valueChange)="updatePrice(index, 'name', $event.toString())"
+                            />
+                            <app-input-field
+                                label="Цена услуги"
+                                placeholder="Например, от 1 500 ₽"
+                                [value]="row.price"
+                                [readonly]="saving()"
+                                (valueChange)="updatePrice(index, 'price', $event.toString())"
+                            />
+                            <button
+                                type="button"
+                                [attr.aria-label]="'Удалить услугу ' + (index + 1)"
+                                [disabled]="saving()"
+                                (click)="removePrice(index)"
+                            >
+                                Удалить
+                            </button>
+                        </div>
+                    }
+                    <button
+                        class="add-price"
+                        type="button"
+                        [disabled]="saving() || prices().length >= 200"
+                        (click)="addPrice()"
+                    >
+                        Добавить услугу
+                    </button>
+                </div>
+            }
+            @if (error(); as message) {
+                <p class="editor-error" role="alert">{{ message }}</p>
+            }
+        </div>
+
+        <div class="editor-actions">
+            <button type="button" [disabled]="saving()" (click)="cancel()">Отмена</button>
+            <button class="primary" type="submit" [disabled]="saving()">
+                {{ saving() ? 'Сохранение…' : id() === null ? 'Создать' : 'Сохранить' }}
+            </button>
+        </div>
+    </form>
+}

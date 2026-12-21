@@ -38,6 +38,7 @@
                         <th class="col-sku">Артикул</th>
                         <th class="col-price">Цена</th>
                         <th class="col-stock">Кол-во</th>
+                        <th class="col-edit" aria-label="Редактирование"></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -86,6 +87,17 @@
                                 [class.stock-non-positive]="stock <= 0"
                             >
                                 {{ stock }}
+                            </td>
+                            <td class="col-edit">
+                                <button
+                                    class="edit-product-button"
+                                    type="button"
+                                    [attr.aria-label]="'Редактировать товар «' + product.title + '»'"
+                                    title="Редактировать товар"
+                                    (click)="editProduct($event, product.id)"
+                                >
+                                    <app-icon name="edit" [size]="20" aria-hidden="true" />
+                                </button>
                             </td>
                         </tr>
                     }

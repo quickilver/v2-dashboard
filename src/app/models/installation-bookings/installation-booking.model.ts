@@ -4,6 +4,7 @@ export interface InstallationBooking {
     full_name: string;
     phone: string;
     car_info: string;
+    processed: boolean;
     created_at: string;
     updated_at: string;
 }
