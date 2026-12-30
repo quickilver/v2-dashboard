@@ -1,6 +1,7 @@
+import type { SeoFields } from './seo-fields.model';
 import { CategoryAncestor } from './category-ancestor.model';
 
-export interface Category {
+export interface Category extends SeoFields {
     id: number;
     guid: string | null;
     title: string;

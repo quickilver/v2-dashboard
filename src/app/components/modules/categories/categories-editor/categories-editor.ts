@@ -9,6 +9,7 @@ import {
     OnInit,
 } from '@angular/core';
 import { InputFieldComponent } from '../../../fields/input-field/input-field';
+import { SeoFieldsComponent } from '../../../fields/seo-fields/seo-fields';
 import { CheckboxFieldComponent } from '../../../fields/checkbox-field/checkbox-field';
 import { CategoriesService } from '../../../../services/categories.service';
 import { PopupService } from '../../../../services/popup.service';
@@ -23,6 +24,7 @@ import { SkeletonComponent } from '../../../skeleton/skeleton';
     standalone: true,
     imports: [
         InputFieldComponent,
+        SeoFieldsComponent,
         CheckboxFieldComponent,
         CategoriesTreeComponent,
         SkeletonComponent,
@@ -50,6 +52,9 @@ export class CategoriesEditorComponent implements OnInit {
     guid = model<string>('');
     title = model<string>('');
     alias = model<string>('');
+    seoTitle = model<string>('');
+    seoDescription = model<string>('');
+    seoKeywords = model<string>('');
     display = model<boolean>(true);
     position = model<number>(0);
     parent = model<number | null>(null);
@@ -72,6 +77,9 @@ export class CategoriesEditorComponent implements OnInit {
             this.guid.set(category.guid ?? '');
             this.title.set(category.title);
             this.alias.set(category.alias);
+            this.seoTitle.set(category.seo_title ?? '');
+            this.seoDescription.set(category.seo_description ?? '');
+            this.seoKeywords.set(category.seo_keywords ?? '');
             this.display.set(category.display);
             this.position.set(category.position);
             this.parent.set(category.parent_id);
@@ -92,6 +100,9 @@ export class CategoriesEditorComponent implements OnInit {
                 guid: this.guid().trim(),
                 title: this.title().trim(),
                 alias: this.alias().trim(),
+                seo_title: this.seoTitle().trim() || null,
+                seo_description: this.seoDescription().trim() || null,
+                seo_keywords: this.seoKeywords().trim() || null,
                 parent_id: this.parent(),
                 display: this.display(),
                 position: this.position(),

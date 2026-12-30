@@ -2,14 +2,59 @@
 
 :host {
     display: block;
+    min-width: 0;
 }
 
 .orders-listing-container {
     display: flex;
+    flex-direction: column;
     gap: 20px;
     width: 100%;
 
+    > app-orders-filters,
     > app-listing {
+        display: block;
         width: 100%;
+        min-width: 0;
+    }
+}
+
+.order-products-summary {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px 8px;
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+
+    &:hover {
+        background: transparent;
+    }
+
+    &:focus-visible {
+        outline: 2px solid $primary-color;
+        outline-offset: 3px;
+    }
+
+    .order-product-title {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .order-products-more {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 12px;
+        background: $primary-light-color;
+        color: $primary-dark-color;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
     }
 }

@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { InputFieldComponent } from '../../../fields/input-field/input-field';
+import { SeoFieldsComponent } from '../../../fields/seo-fields/seo-fields';
 import { CounterFieldComponent } from '../../../fields/counter-field/counter-field';
 import { WyswigFieldComponent } from '../../../fields/wyswig-field/wyswig-field';
 import { CategoriesTreeComponent } from '../../../categories-tree/categories-tree';
@@ -44,6 +45,7 @@ import { SkeletonComponent } from '../../../skeleton/skeleton';
         FormsModule,
         TagsFieldComponent,
         InputFieldComponent,
+        SeoFieldsComponent,
         CounterFieldComponent,
         WyswigFieldComponent,
         CategoriesTreeComponent,
@@ -81,6 +83,9 @@ export class ProductsEditorComponent implements OnInit {
     title = model<string>('');
     sku = model<string>('');
     description = model<string>('');
+    seoTitle = model<string>('');
+    seoDescription = model<string>('');
+    seoKeywords = model<string>('');
     categories = model<number | number[] | null>(null);
     selectedCategoryPaths = signal<number[][]>([]);
 
@@ -140,6 +145,9 @@ export class ProductsEditorComponent implements OnInit {
             this.title.set(product.title);
             this.sku.set(this.isEditMode() ? product.sku : '');
             this.description.set(product.description ?? '');
+            this.seoTitle.set(product.seo_title ?? '');
+            this.seoDescription.set(product.seo_description ?? '');
+            this.seoKeywords.set(product.seo_keywords ?? '');
 
             this.categories.set(product.categories.map((category) => category.id));
             this.selectedCategoryPaths.set(
@@ -382,6 +390,9 @@ export class ProductsEditorComponent implements OnInit {
                 title: this.title().trim(),
                 sku: this.sku().trim(),
                 description: this.description() || null,
+                seo_title: this.seoTitle().trim() || null,
+                seo_description: this.seoDescription().trim() || null,
+                seo_keywords: this.seoKeywords().trim() || null,
                 categories: categoryIds,
                 tag_ids: this.tags().map((tag) => tag.id),
                 attribute_values: attributeValues,

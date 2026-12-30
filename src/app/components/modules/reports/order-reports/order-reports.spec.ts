@@ -30,9 +30,18 @@ describe('OrderReportsComponent', () => {
                     contact_last_name: null,
                     contact_middle_name: null,
                     comment: null,
-                    products: [],
-                    total_count: 0,
-                    total_price: 0,
+                    products: [
+                        {
+                            id,
+                            product: null,
+                            title: 'Товар ' + id,
+                            amount: 100,
+                            count: 1,
+                            total: 100,
+                        },
+                    ],
+                    total_count: 1,
+                    total_price: 100,
                     updated_at: '',
                 }) satisfies OrderModel,
         );
@@ -70,5 +79,27 @@ describe('OrderReportsComponent', () => {
                 ? expect.arrayContaining(['Контрагент заказа', '—'])
                 : ['Оформлен через кассу', 'Оформлен через кассу'],
         );
+
+        const checkbox = element.querySelector<HTMLInputElement>('.report-expand-all input');
+        if (!todayOnly) {
+            expect(checkbox).toBeNull();
+            return;
+        }
+
+        expect(checkbox?.checked).toBe(false);
+        element.querySelector<HTMLButtonElement>('.toggle-products')!.click();
+        fixture.detectChanges();
+        expect(checkbox?.indeterminate).toBe(true);
+        expect(element.querySelectorAll('.report-product')).toHaveLength(1);
+
+        checkbox!.click();
+        fixture.detectChanges();
+        expect(checkbox?.checked).toBe(true);
+        expect(checkbox?.indeterminate).toBe(false);
+        expect(element.querySelectorAll('.report-product')).toHaveLength(2);
+
+        checkbox!.click();
+        fixture.detectChanges();
+        expect(element.querySelectorAll('.report-products-row')).toHaveLength(0);
     });
 });

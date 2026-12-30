@@ -8,6 +8,7 @@
             <div [class.is-active]="isActiveTab('info')" (click)="changeTab('info')">
                 Информация
             </div>
+            <div [class.is-active]="isActiveTab('seo')" (click)="changeTab('seo')">SEO</div>
             <div [class.is-active]="isActiveTab('parent')" (click)="changeTab('parent')">
                 Родительская категория
             </div>
@@ -46,6 +47,17 @@
                     />
 
                     <app-checkbox-field label="Отображать на сайте" [(checked)]="display" />
+                </div>
+            }
+
+            @if (isActiveTab('seo')) {
+                <div class="editor-body">
+                    <app-seo-fields
+                        [(seoTitle)]="seoTitle"
+                        [(seoDescription)]="seoDescription"
+                        [(seoKeywords)]="seoKeywords"
+                        [disabled]="saving()"
+                    />
                 </div>
             }
 

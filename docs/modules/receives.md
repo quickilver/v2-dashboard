@@ -91,8 +91,9 @@ src/app/components/modules/receives/
 - **Вход:** `products: ProductIndex[]`.
 - **Модели:** `counts: Record<number, number>` — количество по `id` товара (по умолчанию `1`), `purchases: Record<number, number>` — закупочная цена, `newPrices: Record<number, number>` — новая цена (`new_value`).
 - **Выход:** `productRemoved: ProductIndex` — товар, который нужно убрать из поступления.
-- **Колонки:** `ID`, `Название`, `Закуп` (`app-input-field` с `size="small"`), `Кол-во` (`app-counter-field` с `size="small"`, минимум 1), `Сумма` (закуп × кол-во), `Цена` (`app-input-field` с `size="small"` — новое значение цены), `Действия`.
+- **Колонки:** `Фото`, `Название`, `Закуп` (`app-input-field` с `size="small"`), `Кол-во` (`app-counter-field` с `size="small"`, минимум 1), `Сумма` (закуп × кол-во), `Цена` (`app-input-field` с `size="small"` — новое значение цены), `Действия`.
 - **Итоги (computed):** `totalCount`, `totalPrice`, `formattedTotalPrice` — выводятся в `tfoot`.
+- **Превью:** основное фото или заглушка. Артикул не выводится в таблице, но по нему по-прежнему можно найти товар.
 - **Пустое состояние:** «Товары не добавлены».
 
 ## Новые переиспользуемые поля
@@ -140,3 +141,8 @@ src/app/components/modules/receives/
 - **Модели:** `ReceiveModel`, `ReceiveProductModel` (`src/app/models/receive.model.ts`, `receive-product.model.ts`), `ReceiveCreateRequest`, `ReceiveProductRequest` (`src/app/models/receives/`).
 - **Сервис:** `ReceiveService` (`src/app/services/receive.service.ts`).
 - **Ответы:** `ReceivesIndexResponse`, `ReceivesShowResponse`, `ReceivesCreateResponse`, `ReceivesUpdateResponse` в `src/app/models/responses/receives/`.
+
+
+## Мультивыбор в смарт-поиске
+
+В смарт-поиске первой в каждой строке показана галочка: можно последовательно отметить несколько товаров без закрытия подсказок и очистки запроса. Уже добавленные позиции отмечены; снятие галочки убирает позицию из редактируемого списка, но не сохраняет документ автоматически. Клик по товару выбирает его и закрывает подсказки. Артикул в подсказках скрыт, поиск по нему сохранён.

@@ -1,6 +1,7 @@
+import type { SeoFields } from '../seo-fields.model';
 import type { OurWorkPhoto } from './our-work-photo.model';
 
-export interface OurWork {
+export interface OurWork extends SeoFields {
     id: number;
     name: string;
     car: string;

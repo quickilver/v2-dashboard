@@ -1,8 +1,9 @@
+import type { SeoFields } from '../seo-fields.model';
 import { ProductAttributeValueRequest } from './product-attribute-value-request.model';
 import { ProductPriceRequest } from './product-price-request.model';
 import { ProductStoreRequest } from './product-store-request.model';
 
-export interface ProductCreateRequest {
+export interface ProductCreateRequest extends SeoFields {
     title: string;
     sku: string;
     description?: string | null;

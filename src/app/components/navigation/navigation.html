@@ -8,6 +8,9 @@
                             <app-icon [name]="item.icon" class="nav-icon"></app-icon>
                         }
                         {{ item.title }}
+                        @if ((item.route === '/orders/' || item.route === '/orders') && orderCount() !== null) {
+                            <span class="order-counter" title="Необработанные заказы">{{ orderCount() }}</span>
+                        }
                     </a>
 
                     @if (item.children && item.children.length > 0) {

@@ -20,6 +20,17 @@
             <div
                 role="tab"
                 tabindex="0"
+                [class.is-active]="activeTab() === 'seo'"
+                [attr.aria-selected]="activeTab() === 'seo'"
+                (click)="activeTab.set('seo')"
+                (keydown.enter)="activeTab.set('seo')"
+                (keydown.space)="$event.preventDefault(); activeTab.set('seo')"
+            >
+                SEO
+            </div>
+            <div
+                role="tab"
+                tabindex="0"
                 [class.is-active]="activeTab() === 'photos'"
                 [attr.aria-selected]="activeTab() === 'photos'"
                 (click)="activeTab.set('photos')"
@@ -49,6 +60,15 @@
                         [rows]="5"
                         [readonly]="saving()"
                         [(value)]="description"
+                    />
+                </div>
+            } @else if (activeTab() === 'seo') {
+                <div class="editor-body" role="tabpanel" aria-label="SEO">
+                    <app-seo-fields
+                        [(seoTitle)]="seoTitle"
+                        [(seoDescription)]="seoDescription"
+                        [(seoKeywords)]="seoKeywords"
+                        [disabled]="saving()"
                     />
                 </div>
             } @else {

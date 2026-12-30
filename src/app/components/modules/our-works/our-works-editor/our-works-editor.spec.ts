@@ -42,11 +42,12 @@ it('keeps new photos after a failed upload and retries without duplicating the c
     );
     expect(tabs.map((tab: HTMLElement) => tab.textContent?.trim())).toEqual([
         'Информация',
+        'SEO',
         'Фото',
     ]);
     expect(host.querySelectorAll('app-input-field')).toHaveLength(2);
     expect(host.querySelector('app-textarea-field')).not.toBeNull();
-    tabs[1].click();
+    tabs[2].click();
     fixture.detectChanges();
     expect(host.querySelector('app-products-editor-media')).not.toBeNull();
     const files: File[] = [

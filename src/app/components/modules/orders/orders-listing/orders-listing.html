@@ -1,6 +1,16 @@
+<ng-template #productsCell let-row>
+    <button type="button" class="order-products-summary" (click)="onRowClick(row)">
+        <span class="order-product-title">{{ firstProductTitle(row.products) }}</span>
+        @if (row.products?.length > 1) {
+            <span class="order-products-more">+ ещё {{ row.products.length - 1 }}</span>
+        }
+    </button>
+</ng-template>
+
 <div class="orders-listing-container">
     <app-orders-filters [filters]="filters()" (filtersChange)="onFiltersChange($event)" />
     <app-listing
+        [cellTemplates]="{ products: productsCell }"
         [columns]="columns()"
         [availableColumns]="columns()"
         [initialSort]="defaultSort"

@@ -1,3 +1,4 @@
+import type { StatusModel } from '../models/status.model';
 import { PaymentModel } from '../models/payment.model';
 import { DeliveryModel } from '../models/delivery.model';
 import { inject, Injectable } from '@angular/core';
@@ -28,6 +29,9 @@ export class OrderService {
             if (params.page) httpParams = httpParams.set('page', params.page);
             if (params.per_page) httpParams = httpParams.set('per_page', params.per_page);
             if (params.query) httpParams = httpParams.set('query', params.query);
+            if (params.status_id) httpParams = httpParams.set('status_id', params.status_id);
+            if (params.exclude_status_id)
+                httpParams = httpParams.set('exclude_status_id', params.exclude_status_id);
             if (params.sort) httpParams = httpParams.set('sort', params.sort);
             if (params.direction) httpParams = httpParams.set('direction', params.direction);
             if (params.account_id) httpParams = httpParams.set('account_id', params.account_id);
@@ -38,6 +42,14 @@ export class OrderService {
 
         return firstValueFrom(
             this.http.get<OrdersIndexResponse>(this.apiUrl, { params: httpParams }),
+        );
+    }
+
+    async statusOptions(): Promise<{ data: Pick<StatusModel, 'id' | 'title'>[] }> {
+        return firstValueFrom(
+            this.http.get<{ data: Pick<StatusModel, 'id' | 'title'>[] }>(
+                `${this.apiUrl}status-options`,
+            ),
         );
     }
 

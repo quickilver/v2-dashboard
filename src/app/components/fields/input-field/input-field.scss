@@ -1,1 +1,10 @@
-﻿
+@use 'variables' as *;
+
+:host(.borderless) .input-field {
+    border: none;
+
+    &:focus-visible {
+        outline: 2px solid $primary-color;
+        outline-offset: 2px;
+    }
+}

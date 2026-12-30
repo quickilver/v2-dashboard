@@ -4,7 +4,7 @@
 
 ## Базовые сведения
 
-- **Базовый URL:** `http://localhost:8000/api` (см. `src/environments/environment.ts`, поле `apiUrl`).
+- **Базовый URL:** локально `http://localhost:8000/api` (`environment.ts`), production `/api` (`environment.production.ts`, замена при сборке).
 - **Формат:** JSON (`Content-Type: application/json`), кроме загрузки файлов (`multipart/form-data`).
 - **Авторизация:** заголовок `Authorization` со значением `{token_type} {access_token}`.
   Токен добавляется автоматически в `src/app/interceptors/auth.interceptor.ts` из `AuthService.getToken()`.
@@ -377,6 +377,8 @@ pictures[1][is_main]=0
 | PUT   | `/orders/{id}` | Обновить заказ и его позиции | `OrdersShowResponse`  |
 
 - **Query (index):** `page`, `per_page`, `query`, `sort`, `direction`, `account_id`, `product_id`, `date_from`, `date_to`. По умолчанию: `created_at DESC`.
+- `status_id` фильтрует по выбранному статусу; `exclude_status_id` исключает указанный статус (заказы без статуса остаются). Оба параметра необязательны и сочетаются с остальными фильтрами до пагинации.
+- `GET /api/orders/status-options` возвращает `{data: [{id, title}]}` с правом «Заказы», без отдельного права на модуль статусов.
 - `query` — поиск по номеру, контактным данным и ID.
 - `date_from` / `date_to` — даты оформления (`YYYY-MM-DD`).
 - **Тело запроса (create/update):**
@@ -647,4 +649,14 @@ GET /products?smart_search=масло&per_page=5 ищет по словам в �
 
 GET /api/dashboard/counters возвращает data.orders_in_initial_status и data.unprocessed_installation_bookings. Для недоступного модуля приходит null. Dashboard перечитывает счётчики раз в 30 секунд и после изменений заказов и отметок заявок.
 
-POST /api/settings/smtp/test отправляет тестовое письмо на сохранённый адрес администратора и возвращает сообщение о результате. Dashboard показывает результат проверки стандартным уведомлением. Перед проверкой сохраните изменения SMTP.
+POST /api/settings/smtp/test отправляет тестовое письмо всем сохранённым получателям и возвращает сообщение о результате. Dashboard показывает результат проверки стандартным уведомлением. Перед проверкой сохраните изменения SMTP.
+
+### Выпуск Pioneer 22 декабря 2026 года
+
+Изменения кассы, счётчика и фильтров заказов, фото товаров в заказах и поступлениях и списка получателей SMTP опубликованы в рабочем Dashboard вместе с совместимым API. Перед публикацией проверены 25 тестов и SSR-сборка.
+
+Выпуск Pioneer 22 декабря: мультивыбор в умном поиске опубликован; админка собрана вместе с новой версией API и витрины.
+
+### SEO-вкладки Pioneer
+
+Редакторы категорий, товаров, работ и установочных комплексов имеют вкладку SEO, поля как в редакторе страниц. Общий компонент `components/fields/seo-fields` с SEO Title, SEO Description, SEO Keywords; данные и пустые значения сохраняются в соответствующей записи. В товарном multipart пустые поля также отправляются, не пропускаются. SEO-only изменение работы учитывается при сохранении отдельно от фотографий.

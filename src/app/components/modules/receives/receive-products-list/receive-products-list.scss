@@ -30,20 +30,27 @@
         }
     }
 
-    .col-id {
-        width: 30px;
+    .col-picture {
+        width: 60px;
+    }
+
+    .product-picture {
+        display: block;
+        width: 40px;
+        height: 40px;
+        overflow: hidden;
+        border-radius: $input-radius;
+        background-color: $grey-light-2;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
     }
 
     .col-count {
         width: 120px;
-    }
-
-    .col-title {
-        .is-sku {
-            color: $primary-color;
-            font-weight: bold;
-            font-size: 12px;
-        }
     }
 
     .col-purchase {

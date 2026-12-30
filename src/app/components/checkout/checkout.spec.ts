@@ -62,10 +62,9 @@ describe('Checkout', () => {
 
         const host: HTMLElement = fixture.nativeElement;
         const upperActions = host.querySelector('.checkout-inline-actions');
-        const footerActions = host.querySelector('.checkout-actions');
         expect(upperActions?.nextElementSibling?.tagName).toBe('APP-ORDER-REPORTS');
         expect(upperActions?.querySelectorAll('button')).toHaveLength(2);
-        expect(footerActions?.querySelectorAll('button')).toHaveLength(2);
+        expect(host.querySelector('.checkout-actions')).toBeNull();
         const submit = upperActions!.querySelector<HTMLButtonElement>('button.primary')!;
         expect(submit.disabled).toBe(false);
         submit.click();
@@ -92,7 +91,7 @@ describe('Checkout', () => {
         ]);
         await fixture.componentInstance.submit();
         expect(create).toHaveBeenCalledWith(
-            expect.objectContaining({ status_id: 5, supplier_id: supplierId, payment_id: 1 }),
+            expect.objectContaining({ status_id: 8, supplier_id: supplierId, payment_id: 1 }),
         );
         expect(create.mock.calls[0][0]).not.toHaveProperty('account_id');
     });

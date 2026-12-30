@@ -24,6 +24,11 @@ export class ProductsListFieldComponent {
 
     inStockOnly = input<boolean>(false);
     showCategories = input<boolean>(false);
+    readonly editableProducts = input<boolean>(false);
+    readonly editItem = output<number>();
+
+    readonly selectedProducts = input<readonly number[] | undefined>();
+    readonly productDeselected = output<ProductIndex>();
 
     productSelected = output<ProductIndex>();
 

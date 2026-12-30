@@ -21,6 +21,9 @@ import { OpenRouterInfoComponent } from '../open-router-info/open-router-info';
 import type { YandexBalance } from '../../../../models/settings/yandex-balance.model';
 import type { SettingsGroup } from './settings-group.model';
 
+const SMTP_RECIPIENT_ALIAS: string = 'smtp-admin-address';
+const EMAIL_PATTERN: RegExp = /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/;
+
 @Component({
     selector: 'app-settings-listing',
     standalone: true,
@@ -106,7 +109,7 @@ export class SettingsListingComponent implements OnInit {
     readonly checkingSmtp = signal<boolean>(false);
     readonly smtpGroupKey = computed<string | undefined>(() =>
         this.groupedSettings().find((group) =>
-            group.settings.some((setting) => setting.alias === 'smtp-admin-address'),
+            group.settings.some((setting) => setting.alias === SMTP_RECIPIENT_ALIAS),
         )?.key,
     );
     readonly smtpHasDraft = computed<boolean>(() =>
@@ -190,7 +193,7 @@ export class SettingsListingComponent implements OnInit {
      * Сохраняет изменённые значения настроек.
      */
     async onSave(): Promise<void> {
-        const drafts = this.draftValues();
+        const drafts: Record<number, string | null> = this.draftValues();
         const changedSettings = this.settings().filter(
             (setting) => drafts[setting.id] !== undefined,
         );
@@ -198,6 +201,17 @@ export class SettingsListingComponent implements OnInit {
         if (changedSettings.length === 0) {
             this.notificationService.info('Нет изменений для сохранения');
 
+            return;
+        }
+
+        const recipientSetting = changedSettings.find(
+            (setting) => setting.alias === SMTP_RECIPIENT_ALIAS,
+        );
+        if (recipientSetting && (drafts[recipientSetting.id] ?? '').split(',').some((entry) => {
+            const address: string = entry.trim();
+            return address && !EMAIL_PATTERN.test(address);
+        })) {
+            this.notificationService.error('Укажите корректные email получателей через запятую.');
             return;
         }
 
@@ -224,10 +238,17 @@ export class SettingsListingComponent implements OnInit {
                         : setting,
                 ),
             );
+            if (recipientSetting) await this.loadSettings();
             this.draftValues.set({});
             this.notificationService.success('Настройки сохранены');
-        } catch {
-            this.notificationService.error('Ошибка при сохранении настроек');
+        } catch (error: unknown) {
+            const recipientErrors: unknown =
+                recipientSetting && error instanceof HttpErrorResponse ? error.error?.errors?.value : null;
+            this.notificationService.error(
+                Array.isArray(recipientErrors) && typeof recipientErrors[0] === 'string'
+                    ? recipientErrors[0]
+                    : 'Ошибка при сохранении настроек',
+            );
         } finally {
             this.saving.set(false);
         }

@@ -2,7 +2,8 @@
     @switch (type()) {
         @case ('text') {
             <app-input-field
-                [label]="title()"
+                [label]="alias() === 'smtp-admin-address' ? 'Email получателей (через запятую)' : title()"
+                [placeholder]="alias() === 'smtp-admin-address' ? 'order@example.com, admin@example.com' : ''"
                 [value]="textValue()"
                 (valueChange)="value.set($event)"
             />

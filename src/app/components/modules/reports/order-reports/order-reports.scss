@@ -45,6 +45,19 @@
         box-shadow: none;
     }
 
+    .report-expand-all {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+        cursor: pointer;
+
+        input {
+            margin: 0;
+            accent-color: $primary-color;
+        }
+    }
+
     .order-reports-placeholder {
         padding: 60px 20px;
         text-align: center;

@@ -33,6 +33,23 @@ export class ListingColumnsService {
         return result.length > 0 ? result : this.getDefaultColumns(available);
     }
 
+    addColumnOnce(storageKey: string, columnKey: string): void {
+        if (typeof window === 'undefined') {
+            return;
+        }
+
+        const migrationKey: string = this.storagePrefix + storageKey + ':added:' + columnKey;
+        if (localStorage.getItem(migrationKey)) {
+            return;
+        }
+
+        const savedKeys: string[] | null = this.getSavedKeys(storageKey);
+        if (savedKeys?.length && !savedKeys.includes(columnKey)) {
+            this.saveColumns(storageKey, [...savedKeys, columnKey]);
+        }
+        localStorage.setItem(migrationKey, 'true');
+    }
+
     getDefaultColumns(available: ListingColumn[]): ListingColumn[] {
         const defaults = available.filter((column) => column.isDefault);
 

@@ -30,6 +30,8 @@
                 <div class="editor-body editor-body--products">
                     <app-products-list-field
                         searchLabel="Добавьте товар для поступления через поиск"
+                        [selectedProducts]="selectedProducts()"
+                        (productDeselected)="onProductRemoved($event)"
                         (productSelected)="onProductSelected($event)"
                     />
                     <app-receive-products-list

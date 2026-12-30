@@ -31,7 +31,12 @@ export class AutocompleteSmartProductsResultsComponent {
     readonly loadingText = input<string>('Загрузка...');
     readonly emptyText = input<string>('Ничего не найдено');
     readonly pattern = input.required<RegExp>();
-    readonly skuPattern = input.required<RegExp>();
+    readonly inStockOnly = input<boolean>(false);
+    readonly selectedProducts = input<readonly number[] | undefined>();
+    readonly checkItem = output<ProductIndex>();
+    readonly deselectItem = output<ProductIndex>();
+    readonly editableProducts = input<boolean>(false);
+    readonly editItem = output<number>();
     readonly history = input<string[]>([]);
 
     readonly refine = output<SmartProductsResultsRefine>();

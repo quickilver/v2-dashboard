@@ -4,7 +4,7 @@
     <table class="table">
         <thead>
             <tr>
-                <th class="col-id">ID</th>
+                <th class="col-picture">Фото</th>
                 <th>Название</th>
                 <th class="col-purchase">Закуп</th>
                 <th class="col-count">Кол-во</th>
@@ -16,11 +16,14 @@
         <tbody>
             @for (product of products(); track product.id) {
                 <tr>
-                    <td class="col-id">{{ product.id }}</td>
-                    <td class="col-title">
-                        <div>{{ product.title }}</div>
-                        <div class="is-sku">{{ product.sku }}</div>
+                    <td class="col-picture">
+                        <span class="product-picture" aria-hidden="true">
+                            @if (product.picture?.preview_url || product.picture?.url; as pictureUrl) {
+                                <img #picture [src]="pictureUrl" alt="" (error)="picture.hidden = true" />
+                            }
+                        </span>
                     </td>
+                    <td>{{ product.title }}</td>
                     <td class="col-purchase">
                         <app-input-field
                             size="small"

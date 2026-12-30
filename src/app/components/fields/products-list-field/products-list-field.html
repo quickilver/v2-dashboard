@@ -7,6 +7,10 @@
                 [showSelected]="false"
                 [inStockOnly]="inStockOnly()"
                 [showCategories]="showCategories()"
+                [selectedProducts]="selectedProducts()"
+                (deselectItem)="productDeselected.emit($event)"
+                [editableProducts]="editableProducts()"
+                (editItem)="editItem.emit($event)"
                 (catalog)="openCatalog($event)"
                 (valueChange)="onValueChange($event)"
             />

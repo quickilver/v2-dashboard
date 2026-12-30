@@ -145,6 +145,8 @@ describe('Smart product search', () => {
         await vi.advanceTimersByTimeAsync(300);
         fixture.detectChanges();
         expect(host.querySelector('mark')?.textContent).toBe('Масло');
+        expect(host.querySelector('.product')?.textContent).not.toContain('AB-12');
+        expect(host.querySelector('.edit-product-button')).toBeNull();
         for (const key of ['ArrowDown', 'ArrowUp', 'Escape'])
             input.dispatchEvent(new KeyboardEvent('keydown', { key }));
         fixture.detectChanges();
@@ -183,6 +185,57 @@ describe('Smart product search', () => {
         }
     });
 
+    it('toggles multiple search results without replacing the query or existing quantities', async () => {
+        const fixture = TestBed.createComponent(OrdersProductsTabComponent);
+        const first = product;
+        const second = { ...product, id: 2, title: 'Масло второе' };
+        const third = { ...product, id: 3, title: 'Масло третье' };
+        fixture.componentRef.setInput('products', [first]);
+        fixture.componentRef.setInput('counts', { [first.id]: 4 });
+        index.mockResolvedValueOnce({ ...response, data: [first, second, third] });
+        fixture.detectChanges();
+
+        const host: HTMLElement = fixture.nativeElement;
+        const input = host.querySelector<HTMLInputElement>('.search-input input')!;
+        input.value = 'AB-12';
+        input.dispatchEvent(new Event('input'));
+        await vi.advanceTimersByTimeAsync(300);
+        fixture.detectChanges();
+
+        const checkboxes = (): HTMLInputElement[] =>
+            Array.from(host.querySelectorAll<HTMLInputElement>('.product-row > input:first-child'));
+        expect(checkboxes().map(({ checked }) => checked)).toEqual([true, false, false]);
+        checkboxes()[1].click();
+        fixture.detectChanges();
+        checkboxes()[2].click();
+        fixture.detectChanges();
+        expect(checkboxes().map(({ checked }) => checked)).toEqual([true, true, true]);
+        expect(fixture.componentInstance.products()).toEqual([first, second, third]);
+        expect(fixture.componentInstance.counts()[first.id]).toBe(4);
+
+        checkboxes()[1].click();
+        fixture.detectChanges();
+        expect(fixture.componentInstance.products()).toEqual([first, third]);
+        expect(checkboxes().map(({ checked }) => checked)).toEqual([true, false, true]);
+        expect(input.value).toBe('AB-12');
+        expect(index).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ smart_search: 'AB-12' }));
+
+        host.querySelectorAll<HTMLButtonElement>('.product-row .product')[1].click();
+        fixture.detectChanges();
+        expect(host.querySelector('.autocomplete-menu')).toBeNull();
+        expect(fixture.componentInstance.products()).toEqual([first, third, second]);
+
+        index.mockResolvedValueOnce({ ...response, data: [first, second, third] });
+        input.value = 'AB-12';
+        input.dispatchEvent(new Event('input'));
+        await vi.advanceTimersByTimeAsync(300);
+        fixture.detectChanges();
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+        fixture.detectChanges();
+        expect(host.querySelector('.autocomplete-menu')).toBeNull();
+        expect(fixture.componentInstance.products()).toEqual([first, third, second]);
+        expect(fixture.componentInstance.counts()[first.id]).toBe(4);
+    });
     it('shows product photo, ID below the name, and the configured price without kopecks', async () => {
         const fixture = TestBed.createComponent(PopupProductFieldComponent);
         fixture.componentRef.setInput('smartSearch', 'масло');
@@ -228,23 +281,42 @@ describe('Smart product search', () => {
         expect(popup.selectedIds()).toEqual([1]);
     });
 
-    it('opens the product editor from the title and photo when editing is enabled', async () => {
+    it('edits cash products from search and table without adding an item or showing its SKU', async () => {
         const fixture = TestBed.createComponent(OrdersProductsTabComponent);
-        fixture.componentRef.setInput('products', [
-            { ...product, picture: { preview_url: '/storage/preview.webp' } },
-        ]);
+        const row = { ...product, picture: { preview_url: '/storage/preview.webp' } };
+        fixture.componentRef.setInput('products', [row]);
         fixture.componentRef.setInput('editableProducts', true);
         fixture.componentRef.setInput('showProductPicture', true);
         fixture.detectChanges();
 
         const host = fixture.nativeElement as HTMLElement;
+        const field: AutocompleteSmartProductsFieldComponent = fixture.debugElement.query(
+            By.directive(AutocompleteSmartProductsFieldComponent),
+        ).componentInstance;
+        field.refine('AB-12');
+        await vi.advanceTimersByTimeAsync(300);
+        fixture.detectChanges();
+
+        expect(index).toHaveBeenLastCalledWith(expect.objectContaining({ smart_search: 'AB-12' }));
+        expect(host.querySelector('.autocomplete-menu')?.textContent).not.toContain('AB-12');
+        expect(host.querySelector('.products-table')?.textContent).not.toContain('AB-12');
+        const editButtons: NodeListOf<HTMLButtonElement> = host.querySelectorAll('.edit-product-button');
+        expect(editButtons).toHaveLength(2);
+        for (const button of editButtons) {
+            button.click();
+            await vi.dynamicImportSettled();
+        }
+        expect(fixture.componentInstance.products()).toEqual([row]);
+        expect(field.value()).toBeNull();
+        expect(field.search()).toBe('AB-12');
+
         host.querySelector<HTMLButtonElement>('.product-title-button')!.click();
         await vi.dynamicImportSettled();
         host.querySelector<HTMLButtonElement>('.product-picture-button')!.click();
         await vi.dynamicImportSettled();
 
         const { ProductsEditorComponent } = await import('../../modules/products/products-editor/products-editor');
-        expect(open).toHaveBeenCalledTimes(2);
+        expect(open).toHaveBeenCalledTimes(4);
         for (const call of open.mock.calls) {
             expect(call).toEqual(['Редактирование товара', ProductsEditorComponent, { id: 1 }, 'with-tabs']);
         }

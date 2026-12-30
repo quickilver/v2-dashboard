@@ -64,12 +64,10 @@ export class AutocompleteSmartProductsFieldComponent extends AutocompleteBaseCom
         return new RegExp('(' + words.join('|') + ')', 'iu');
     });
 
-    readonly skuPattern = computed<RegExp>(() => {
-        const compact: string = this.term().replace(/[ ._\\/-]/g, '');
-        if (!/^[\p{L}\p{N}]+$/u.test(compact)) return this.pattern();
-        const code: string = Array.from(compact).join('[ ._/-]*');
-        return new RegExp('(' + code + '|' + this.pattern().source.slice(1, -1) + ')', 'iu');
-    });
+    readonly selectedProducts = input<readonly number[] | undefined>();
+    readonly deselectItem = output<ProductIndex>();
+    readonly editableProducts = input<boolean>(false);
+    readonly editItem = output<number>();
 
     override onInput(event: Event): void {
         this.update((event.target as HTMLInputElement).value);
@@ -138,10 +136,13 @@ export class AutocompleteSmartProductsFieldComponent extends AutocompleteBaseCom
         this.refine(event.query, event.category);
     }
 
-    selectItem(product: ProductIndex): void {
-        if (this.inStockOnly() && (product.total_count ?? 0) <= 0) return;
+    selectItem(product: ProductIndex, keepOpen: boolean = false): void {
+        const alreadySelected: boolean = this.selectedProducts()?.includes(product.id) ?? false;
+        if (!alreadySelected && this.inStockOnly() && (product.total_count ?? 0) <= 0) return;
         this.remember();
-        this.value.set({ ...product });
+        if (!alreadySelected) this.value.set({ ...product });
+        if (keepOpen) return;
+
         this.resetResults();
         this.category.set(null);
         super.clearSelection();

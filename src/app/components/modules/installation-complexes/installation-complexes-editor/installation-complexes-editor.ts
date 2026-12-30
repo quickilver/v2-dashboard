@@ -16,12 +16,13 @@ import { InstallationComplexService } from '../../../../services/installation-co
 import { NotificationService } from '../../../../services/notification.service';
 import { PopupService } from '../../../../services/popup.service';
 import { InputFieldComponent } from '../../../fields/input-field/input-field';
+import { SeoFieldsComponent } from '../../../fields/seo-fields/seo-fields';
 import { WyswigFieldComponent } from '../../../fields/wyswig-field/wyswig-field';
 
 @Component({
     selector: 'app-installation-complexes-editor',
     standalone: true,
-    imports: [InputFieldComponent, WyswigFieldComponent],
+    imports: [InputFieldComponent, SeoFieldsComponent, WyswigFieldComponent],
     templateUrl: './installation-complexes-editor.html',
     styleUrl: './installation-complexes-editor.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -37,10 +38,13 @@ export class InstallationComplexesEditorComponent implements OnInit {
     private loadedEditorDescription: string = '';
 
     readonly id = input<number | null>(null);
-    readonly activeTab = signal<'info' | 'prices'>('info');
+    readonly activeTab = signal<'info' | 'seo' | 'prices'>('info');
     readonly name = signal<string>('');
     readonly position = signal<string | number>(0);
     readonly description = signal<string>('');
+    readonly seoTitle = signal<string>('');
+    readonly seoDescription = signal<string>('');
+    readonly seoKeywords = signal<string>('');
     readonly prices = signal<InstallationServicePrice[]>([]);
     readonly loading = signal<boolean>(false);
     readonly loadFailed = signal<boolean>(false);
@@ -62,6 +66,9 @@ export class InstallationComplexesEditorComponent implements OnInit {
             this.loadedEditorDescription =
                 this.sanitizer.sanitize(SecurityContext.HTML, this.originalDescription) ?? '';
             this.description.set(this.loadedEditorDescription);
+            this.seoTitle.set(response.data.seo_title ?? '');
+            this.seoDescription.set(response.data.seo_description ?? '');
+            this.seoKeywords.set(response.data.seo_keywords ?? '');
             this.prices.set(response.data.prices);
         } catch {
             this.loadFailed.set(true);
@@ -111,6 +118,9 @@ export class InstallationComplexesEditorComponent implements OnInit {
         const payload: InstallationComplexRequest = {
             name: this.name().trim(),
             position,
+            seo_title: this.seoTitle().trim() || null,
+            seo_description: this.seoDescription().trim() || null,
+            seo_keywords: this.seoKeywords().trim() || null,
             description:
                 description === this.loadedEditorDescription.trim()
                     ? this.originalDescription

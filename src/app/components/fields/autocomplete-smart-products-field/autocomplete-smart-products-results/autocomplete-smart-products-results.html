@@ -92,7 +92,12 @@
             [items]="items()"
             [total]="total()"
             [pattern]="pattern()"
-            [skuPattern]="skuPattern()"
+            [inStockOnly]="inStockOnly()"
+            [selectedProducts]="selectedProducts()"
+            (checkItem)="checkItem.emit($event)"
+            (deselectItem)="deselectItem.emit($event)"
+            [editableProducts]="editableProducts()"
+            (editItem)="editItem.emit($event)"
             (selectItem)="selectItem.emit($event)"
         />
     </div>

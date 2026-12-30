@@ -1,7 +1,11 @@
 <div class="editor-body">
     <app-products-list-field
         [inStockOnly]="inStockOnly()"
+        [editableProducts]="editableProducts()"
+        (editItem)="editProduct($event)"
         searchLabel="Добавьте товар в заказ через поиск"
+        [selectedProducts]="selectedProducts()"
+        (productDeselected)="onProductRemoved($event)"
         (productSelected)="onProductSelected($event)"
     />
 
@@ -45,13 +49,23 @@
                         </td>
                         <td>
                             @if (editableProducts()) {
-                                <button type="button" class="product-title-button" (click)="editProduct(product.id)">
-                                    {{ product.title }}
-                                </button>
+                                <div class="product-title">
+                                    <button type="button" class="product-title-button" (click)="editProduct(product.id)">
+                                        {{ product.title }}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="edit-product-button"
+                                        [attr.aria-label]="'Редактировать товар «' + product.title + '»'"
+                                        title="Редактировать товар"
+                                        (click)="editProduct(product.id)"
+                                    >
+                                        <app-icon name="edit" [size]="20" aria-hidden="true" />
+                                    </button>
+                                </div>
                             } @else {
                                 <div>{{ product.title }}</div>
                             }
-                            <div class="product-sku">{{ product.sku }}</div>
                             @if (inStockOnly()) {
                                 @let stock = product.total_count ?? 0;
                                 <div class="product-stock" [class.is-unavailable]="stock <= 0">

@@ -129,6 +129,8 @@ export class ReceivesEditorComponent implements OnInit {
         this.counts.update((counts) => ({ ...counts, [product.id]: 1 }));
     }
 
+    readonly selectedProducts = computed<number[]>(() => this.products().map((product) => product.id));
+
     onProductRemoved(product: ProductIndex): void {
         this.products.update((products) =>
             products.filter((existingProduct) => existingProduct.id !== product.id),

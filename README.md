@@ -37,3 +37,11 @@ docker compose top app
 При запуске API без Docker выполните `php artisan queue:work openrouter --timeout=150`
 в отдельном терминале. В настройках дашборда укажите ключ `ai-open-router-api-key`
 и модель `ai-open-router-model`.
+
+### Фавиконка Pioneer
+
+Витрина и Dashboard используют одинаковые `public/favicon.svg` и `public/favicon.ico` (16, 32, 48, 128 px). Знак эквалайзера из `brand.svg` на фирменном фоне `#c81042`; оригиналы хранятся в `~/assets/pioneer/icons/`. Оба формата подключены в `src/index.html`.
+
+## Production API
+
+`npm run build` использует `src/environments/environment.production.ts` через `fileReplacements` в `angular.json`: `production: true`, `apiUrl: '/api'`. Nginx админки проксирует `/api/` в Laravel. Локальный dev `environment.ts` остаётся отдельным и не попадает в production-сборку. Перед выкладкой проверять отсутствие `http://localhost:8000/api` в браузерных чанках и наличие `apiUrl:"/api"`.

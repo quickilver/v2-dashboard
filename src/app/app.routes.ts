@@ -24,7 +24,6 @@ import { SuppliersListingComponent } from './components/modules/suppliers/suppli
 import { ReceivesListingComponent } from './components/modules/receives/receives-listing/receives-listing';
 import { BackupListingComponent } from './components/modules/backups/backup-listing/backup-listing';
 import { AccountsListingComponent } from './components/modules/accounts/accounts-listing/accounts-listing';
-import { OrdersListingComponent } from './components/modules/orders/orders-listing/orders-listing';
 import { TasksBoardComponent } from './components/modules/tasks/tasks-board/tasks-board';
 
 export const routes: Routes = [
@@ -88,5 +87,11 @@ export const routes: Routes = [
     { path: 'logs', component: LogListingComponent, title: 'Журнал' },
     { path: 'backups', component: BackupListingComponent, title: 'Резервные копии' },
     { path: 'accounts', component: AccountsListingComponent, title: 'Клиенты' },
-    { path: 'orders', component: OrdersListingComponent, title: 'Заказы' },
+    {
+        path: 'orders',
+        loadComponent: () =>
+            import('./components/modules/orders/orders-listing/orders-listing')
+                .then((module) => module.OrdersListingComponent),
+        title: 'Заказы',
+    },
 ];

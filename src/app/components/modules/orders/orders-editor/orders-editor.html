@@ -92,7 +92,7 @@
 
             @if (isActiveTab('products')) {
                 <app-orders-products-tab
-                    [showProductPicture]="!isEditMode()"
+                    [showProductPicture]="true"
                     [(products)]="products"
                     [(counts)]="counts"
                     [(amounts)]="amounts"

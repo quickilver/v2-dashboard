@@ -1,5 +1,7 @@
 import { Component, signal, ChangeDetectionStrategy, OnInit, inject } from '@angular/core';
 import { ListingComponent } from '../../../listing/listing';
+import { ListingColumnsService } from '../../../../services/listing-columns.service';
+import type { OrderProductModel } from '../../../../models/orders/order-product.model';
 import { ListingColumn } from '../../../../models/listing.model';
 import { OrderService } from '../../../../services/order.service';
 import { OrderModel } from '../../../../models/order.model';
@@ -11,6 +13,7 @@ import { PopupService } from '../../../../services/popup.service';
 import { NotificationService } from '../../../../services/notification.service';
 import { OrdersFiltersComponent } from '../orders-filters/orders-filters';
 import { OrdersEditorComponent } from '../orders-editor/orders-editor';
+import { CHECKOUT_STATUS_ID } from '../../../../models/orders/checkout-status';
 import type { SortState } from '../../../../models/listing/sort-state.model';
 
 @Component({
@@ -23,6 +26,7 @@ import type { SortState } from '../../../../models/listing/sort-state.model';
 })
 export class OrdersListingComponent implements OnInit {
     private readonly orderService = inject(OrderService);
+    private readonly listingColumnsService = inject(ListingColumnsService);
     private readonly popupService = inject(PopupService);
     private readonly notificationService = inject(NotificationService);
 
@@ -54,6 +58,12 @@ export class OrdersListingComponent implements OnInit {
             formatter: (row: OrderModel) => row.status?.title ?? '',
         },
         {
+            key: 'products',
+            title: 'Товары',
+            sortable: false,
+            isDefault: true,
+        },
+        {
             key: 'total_price',
             title: 'Сумма заказа',
             sortable: false,
@@ -72,6 +82,8 @@ export class OrdersListingComponent implements OnInit {
 
     filters = signal<OrderFilters>({
         query: '',
+        status_id: null,
+        hide_checkout_orders: true,
         account_id: null,
         product_id: null,
         date_from: '',
@@ -82,7 +94,19 @@ export class OrdersListingComponent implements OnInit {
     private currentSort: SortState = this.defaultSort;
 
     ngOnInit(): void {
+        this.listingColumnsService.addColumnOnce(this.columnsStorageKey, 'products');
         this.loadOrders();
+    }
+
+    protected firstProductTitle(products: OrderProductModel[] | undefined): string {
+        if (!products?.length) {
+            return '—';
+        }
+
+        const firstProduct: OrderProductModel = products.reduce((first, product) =>
+            product.id < first.id ? product : first,
+        );
+        return firstProduct.title;
     }
 
     async loadOrders(): Promise<void> {
@@ -95,6 +119,8 @@ export class OrdersListingComponent implements OnInit {
                 query: this.filters().query,
                 sort: this.currentSort.key,
                 direction: this.currentSort.direction,
+                status_id: this.filters().status_id,
+                exclude_status_id: this.filters().hide_checkout_orders ? CHECKOUT_STATUS_ID : undefined,
                 account_id: this.filters().account_id,
                 product_id: this.filters().product_id,
                 date_from: this.filters().date_from || null,

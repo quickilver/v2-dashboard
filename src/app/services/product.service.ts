@@ -117,6 +117,10 @@ export class ProductService {
         const formData = new FormData();
 
         Object.entries(data).forEach(([key, value]) => {
+            if (value === null && ['seo_title', 'seo_description', 'seo_keywords'].includes(key)) {
+                formData.append(key, '');
+                return;
+            }
             if (value === null || value === undefined) return;
 
             if (Array.isArray(value) || typeof value === 'object') {

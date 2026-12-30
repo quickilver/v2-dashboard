@@ -14,7 +14,12 @@ export class AutocompleteSmartProductsListComponent {
     readonly items = input.required<ProductIndex[]>();
     readonly total = input<number>(0);
     readonly pattern = input.required<RegExp>();
-    readonly skuPattern = input.required<RegExp>();
+    readonly inStockOnly = input<boolean>(false);
+    readonly selectedProducts = input<readonly number[] | undefined>();
+    readonly checkItem = output<ProductIndex>();
+    readonly deselectItem = output<ProductIndex>();
+    readonly editableProducts = input<boolean>(false);
+    readonly editItem = output<number>();
 
     readonly selectItem = output<ProductIndex>();
 }

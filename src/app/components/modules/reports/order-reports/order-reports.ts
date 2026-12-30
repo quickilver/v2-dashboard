@@ -43,6 +43,10 @@ export class OrderReportsComponent implements OnInit {
     readonly exporting = signal<boolean>(false);
     readonly collapsedDays = signal<Record<string, boolean>>({});
     readonly expandedProducts = signal<Record<number, boolean>>({});
+    private readonly expandProductsByDefault = signal<boolean>(false);
+    protected readonly expandedProductOrderCount = computed<number>(() =>
+        this.orders().filter((order: OrderModel) => this.isProductsExpanded(order.id)).length,
+    );
 
     readonly days = computed<OrderReportDay[]>(() => this.groupByDay(this.orders()));
 
@@ -178,13 +182,19 @@ export class OrderReportsComponent implements OnInit {
     }
 
     isProductsExpanded(orderId: number): boolean {
-        return this.expandedProducts()[orderId] ?? false;
+        return this.expandedProducts()[orderId] ?? this.expandProductsByDefault();
+    }
+
+    protected setAllProductsExpanded(expanded: boolean): void {
+        this.expandProductsByDefault.set(expanded);
+        this.expandedProducts.set({});
+        if (expanded) this.collapsedDays.set({});
     }
 
     toggleProducts(orderId: number): void {
         this.expandedProducts.update((orders) => ({
             ...orders,
-            [orderId]: !orders[orderId],
+            [orderId]: !this.isProductsExpanded(orderId),
         }));
     }
 

@@ -69,11 +69,6 @@ small,
     font-size: 12px;
 }
 
-.info small {
-    display: block;
-    margin-top: 4px;
-}
-
 .stock {
     white-space: nowrap;
 }
@@ -95,10 +90,33 @@ mark {
     color: #52525b;
 }
 
-.product {
-    width: 100%;
-    padding: 12px;
+.product-row {
+    display: flex;
+    align-items: center;
     border-bottom: 1px solid $grey-light-2;
+}
+
+.product-checkbox {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    margin: 0 0 0 12px;
+    accent-color: $primary-color;
+    cursor: pointer;
+}
+
+.edit-product-button {
+    flex: 0 0 36px;
+    display: grid;
+    place-items: center;
+    height: 36px;
+    padding: 0;
+}
+
+.product {
+    flex: 1;
+    min-width: 0;
+    padding: 12px;
 
     &:hover{
         background: $primary-light-color;
@@ -117,7 +135,6 @@ mark {
 }
 
 .stock,
-.info small,
 .product-heading small {
     font-variant-numeric: tabular-nums;
 }

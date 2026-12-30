@@ -1,4 +1,3 @@
-import { NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { PaymentModel } from '../../models/payment.model';
@@ -17,13 +16,12 @@ import { SelectFieldComponent } from '../fields/select-field/select-field';
 import { OrderReportsComponent } from '../modules/reports/order-reports/order-reports';
 import { OrdersProductsTabComponent } from '../modules/orders/orders-products-tab/orders-products-tab';
 import type { CheckoutDraft } from '../../models/checkout/checkout-draft.model';
-
-const CHECKOUT_STATUS_ID = 5;
+import { CHECKOUT_STATUS_ID } from '../../models/orders/checkout-status';
 
 @Component({
     selector: 'app-checkout',
     standalone: true,
-    imports: [NgTemplateOutlet, SelectFieldComponent, OrdersProductsTabComponent, OrderReportsComponent],
+    imports: [SelectFieldComponent, OrdersProductsTabComponent, OrderReportsComponent],
     templateUrl: './checkout.html',
     styleUrl: './checkout.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

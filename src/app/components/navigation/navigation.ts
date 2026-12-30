@@ -1,7 +1,16 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import {
+    afterNextRender,
+    ChangeDetectionStrategy,
+    Component,
+    DestroyRef,
+    inject,
+    signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { NavigationItem } from '../../models/navigation-item.model';
 import { ModuleModel } from '../../models/module.model';
+import { DashboardCountersService } from '../../services/dashboard-counters.service';
 import { ModuleService } from '../../services/module.service';
 import { IconComponent } from '../icon/icon';
 
@@ -17,10 +26,19 @@ export class NavigationComponent {
     readonly navigation = signal<NavigationItem[]>([]);
     readonly expandedItems = signal<Record<string, boolean>>({});
 
+    protected readonly orderCount = signal<number | null>(null);
     private readonly modulesService = inject(ModuleService);
+    private readonly counters: DashboardCountersService = inject(DashboardCountersService);
+    private readonly destroyRef: DestroyRef = inject(DestroyRef);
 
     constructor() {
         this.loadNavigation();
+        afterNextRender(() => {
+            this.counters
+                .watch()
+                .pipe(takeUntilDestroyed(this.destroyRef))
+                .subscribe(({ data }) => this.orderCount.set(data.orders_in_initial_status));
+        });
     }
 
     isExpanded(route: string): boolean {

@@ -4,34 +4,48 @@
         <small>Показано {{ items().length }} из {{ total() }}</small>
     </div>
     @for (product of items(); track product.id) {
-        <div type="button" data-option class="product" (click)="selectItem.emit(product)">
-            @if (product.picture?.preview_url || product.picture?.url; as image) {
-                <img [src]="image" alt="" />
-            } @else {
-                <span class="blank"><app-icon name="basket" [size]="18" /></span>
+        <div class="product-row">
+            @if (selectedProducts(); as selected) {
+                @let checked = selected.includes(product.id);
+                <input
+                    type="checkbox"
+                    class="product-checkbox"
+                    [checked]="checked"
+                    [disabled]="!checked && inStockOnly() && (product.total_count ?? 0) <= 0"
+                    [attr.aria-label]="'Товар «' + product.title + '»'"
+                    (change)="checked ? deselectItem.emit(product) : checkItem.emit(product)"
+                />
             }
-            <span class="info">
-                @for (part of product.title.split(pattern()); track $index) {
-                    @if ($odd) {
-                        <mark>{{ part }}</mark>
-                    } @else {
-                        <span>{{ part }}</span>
-                    }
+            <button type="button" data-option class="product" (click)="selectItem.emit(product)">
+                @if (product.picture?.preview_url || product.picture?.url; as image) {
+                    <img [src]="image" alt="" />
+                } @else {
+                    <span class="blank"><app-icon name="basket" [size]="18" /></span>
                 }
-                <small
-                    >Арт.
-                    @for (part of (product.sku || '').split(skuPattern()); track $index) {
+                <span class="info">
+                    @for (part of product.title.split(pattern()); track $index) {
                         @if ($odd) {
                             <mark>{{ part }}</mark>
                         } @else {
                             <span>{{ part }}</span>
                         }
                     }
-                </small>
-            </span>
-            <span class="stock" [class.available]="(product.total_count ?? 0) > 0"
-                >{{ product.total_count ?? 0 }} шт.</span
-            >
+                </span>
+                <span class="stock" [class.available]="(product.total_count ?? 0) > 0"
+                    >{{ product.total_count ?? 0 }} шт.</span
+                >
+            </button>
+            @if (editableProducts()) {
+                <button
+                    class="edit-product-button"
+                    type="button"
+                    [attr.aria-label]="'Редактировать товар «' + product.title + '»'"
+                    title="Редактировать товар"
+                    (click)="editItem.emit(product.id)"
+                >
+                    <app-icon name="edit" [size]="20" aria-hidden="true" />
+                </button>
+            }
         </div>
     }
 </section>

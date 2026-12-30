@@ -44,6 +44,18 @@
                     </div>
                 </div>
             }
+            @if (todayOnly()) {
+                <label class="report-expand-all">
+                    <input
+                        #expandAll
+                        type="checkbox"
+                        [checked]="expandedProductOrderCount() === orders().length"
+                        [indeterminate]="expandedProductOrderCount() > 0 && expandedProductOrderCount() < orders().length"
+                        (change)="setAllProductsExpanded(expandAll.checked)"
+                    />
+                    Раскрыть все товары
+                </label>
+            }
             <div class="report-days">
                 @for (day of days(); track day.date) {
                     <div class="report-day" [class.is-collapsed]="isCollapsed(day.date)">
@@ -107,6 +119,7 @@
                                                         [class.is-open]="
                                                             isProductsExpanded(order.id)
                                                         "
+                                                        [attr.aria-expanded]="isProductsExpanded(order.id)"
                                                         (click)="toggleProducts(order.id)"
                                                     >
                                                         <span>{{ order.total_count }} шт.</span>

@@ -2,10 +2,41 @@
 <div class="orders-filters">
     <div class="filters-group filters-search">
         <app-input-field
+            class="borderless"
             placeholder="Номер, телефон, email или ID"
             [value]="filters().query"
             (valueChange)="onQueryChange($event)"
         />
+    </div>
+
+    <div class="filters-group">
+        <div class="filters-group-title" (click)="toggleGroup('status')">
+            <span>
+                Статус
+                @if (filters().status_id !== null) {
+                    <span class="filters-count">1</span>
+                }
+            </span>
+            <span class="filters-group-arrow" [class.is-open]="isExpanded('status')">
+                <app-icon name="chevron-down" [size]="16" />
+            </span>
+        </div>
+
+        @if (isExpanded('status')) {
+            <div class="filters-group-content filter-fields">
+                <app-select-field
+                    placeholder="Все статусы"
+                    [options]="visibleStatusOptions()"
+                    [value]="filters().status_id"
+                    (valueChange)="onStatusChange($event)"
+                />
+                <app-checkbox-field
+                    label="Скрыть заказы из кассы"
+                    [checked]="filters().hide_checkout_orders"
+                    (checkedChange)="onHideCheckoutChange($event)"
+                />
+            </div>
+        }
     </div>
 
     <div class="filters-group">

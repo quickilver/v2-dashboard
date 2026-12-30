@@ -9,6 +9,7 @@ import {
     signal,
     viewChild,
 } from '@angular/core';
+import { IconComponent } from '../../../icon/icon';
 import { InputFieldComponent } from '../../../fields/input-field/input-field';
 import { CounterFieldComponent } from '../../../fields/counter-field/counter-field';
 import { ProductsListFieldComponent } from '../../../fields/products-list-field/products-list-field';
@@ -23,7 +24,7 @@ const DEFAULT_PRICE_ALIAS = 'order-default-price-id';
 @Component({
     selector: 'app-orders-products-tab',
     standalone: true,
-    imports: [InputFieldComponent, CounterFieldComponent, ProductsListFieldComponent],
+    imports: [IconComponent, InputFieldComponent, CounterFieldComponent, ProductsListFieldComponent],
     templateUrl: './orders-products-tab.html',
     styleUrl: './orders-products-tab.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -91,7 +92,7 @@ export class OrdersProductsTabComponent implements OnInit {
         try {
             const amount: number | null = await this.resolveDefaultAmount(product.id);
 
-            if (amount !== null && this.products().some((item) => item.id === product.id)) {
+            if (amount !== null && this.products().includes(product)) {
                 this.amounts.update((amounts) => ({ ...amounts, [product.id]: amount }));
             }
         } finally {
@@ -129,6 +130,8 @@ export class OrdersProductsTabComponent implements OnInit {
         const { ProductsEditorComponent } = await import('../../products/products-editor/products-editor');
         await this.popupService.open('Редактирование товара', ProductsEditorComponent, { id }, 'with-tabs');
     }
+
+    readonly selectedProducts = computed<number[]>(() => this.products().map((product) => product.id));
 
     onProductRemoved(product: ProductIndex): void {
         this.products.update((items) => items.filter((item) => item.id !== product.id));

@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import type { ProductPictureItem } from '../../../../models/products/product-picture-item.model';
 import { InputFieldComponent } from '../../../fields/input-field/input-field';
+import { SeoFieldsComponent } from '../../../fields/seo-fields/seo-fields';
 import { TextareaFieldComponent } from '../../../fields/textarea-field/textarea-field';
 import { ProductsEditorMediaComponent } from '../../products/products-editor-media/products-editor-media';
 import type { OurWork } from '../../../../models/our-works/our-work.model';
@@ -24,7 +25,7 @@ import { PopupService } from '../../../../services/popup.service';
     selector: 'app-our-works-editor',
     standalone: true,
     templateUrl: './our-works-editor.html',
-    imports: [InputFieldComponent, TextareaFieldComponent, ProductsEditorMediaComponent],
+    imports: [InputFieldComponent, SeoFieldsComponent, TextareaFieldComponent, ProductsEditorMediaComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OurWorksEditorComponent implements OnInit {
@@ -41,9 +42,12 @@ export class OurWorksEditorComponent implements OnInit {
     readonly name = signal<string>('');
     readonly car = signal<string>('');
     readonly description = signal<string>('');
+    readonly seoTitle = signal<string>('');
+    readonly seoDescription = signal<string>('');
+    readonly seoKeywords = signal<string>('');
     readonly photos = signal<OurWorkPhoto[]>([]);
     readonly removedPhotoIds = signal<number[]>([]);
-    readonly activeTab = signal<'info' | 'photos'>('info');
+    readonly activeTab = signal<'info' | 'seo' | 'photos'>('info');
     private readonly pendingPictures = signal<ProductPictureItem[]>([]);
     readonly pendingFiles = computed<File[]>(() =>
         this.pendingPictures().flatMap((picture: ProductPictureItem) =>
@@ -84,6 +88,9 @@ export class OurWorksEditorComponent implements OnInit {
             this.name.set(work.name);
             this.car.set(work.car);
             this.description.set(work.description ?? '');
+            this.seoTitle.set(work.seo_title ?? '');
+            this.seoDescription.set(work.seo_description ?? '');
+            this.seoKeywords.set(work.seo_keywords ?? '');
             this.photos.set(work.photos);
             this.savedFields = this.fields();
         } catch {
@@ -209,6 +216,9 @@ export class OurWorksEditorComponent implements OnInit {
             name: this.name().trim(),
             car: this.car().trim(),
             description: this.description().trim() || null,
+            seo_title: this.seoTitle().trim() || null,
+            seo_description: this.seoDescription().trim() || null,
+            seo_keywords: this.seoKeywords().trim() || null,
         };
     }
 
@@ -216,7 +226,10 @@ export class OurWorksEditorComponent implements OnInit {
         return (
             this.savedFields?.name !== fields.name ||
             this.savedFields?.car !== fields.car ||
-            this.savedFields?.description !== fields.description
+            this.savedFields?.description !== fields.description ||
+            this.savedFields?.seo_title !== fields.seo_title ||
+            this.savedFields?.seo_description !== fields.seo_description ||
+            this.savedFields?.seo_keywords !== fields.seo_keywords
         );
     }
 }
