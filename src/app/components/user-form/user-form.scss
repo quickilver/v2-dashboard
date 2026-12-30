@@ -1,0 +1,40 @@
+@use 'variables' as *;
+
+fieldset {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+label {
+    display: grid;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px 12px;
+    background: #fdfdfd;
+    border: 1px solid #dedee3;
+    border-radius: 12px;
+    font: inherit;
+    font-size: 14px;
+
+    &:focus-visible {
+        outline: 2px solid $primary-color;
+        outline-offset: 1px;
+    }
+}
+
+@media (max-width: 640px) {
+    fieldset {
+        grid-template-columns: 1fr;
+    }
+}

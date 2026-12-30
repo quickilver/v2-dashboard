@@ -20,6 +20,8 @@ import { NotificationService } from '../../../../services/notification.service';
 import { OpenRouterInfoComponent } from '../open-router-info/open-router-info';
 import type { YandexBalance } from '../../../../models/settings/yandex-balance.model';
 import type { SettingsGroup } from './settings-group.model';
+import { PopupService } from '../../../../services/popup.service';
+import { TelegramInstructionsComponent } from '../telegram-instructions/telegram-instructions';
 
 @Component({
     selector: 'app-settings-listing',
@@ -36,6 +38,7 @@ export class SettingsListingComponent implements OnInit {
     private readonly settingService = inject(SettingService);
     private readonly settingGroupService = inject(SettingGroupService);
     private readonly notificationService = inject(NotificationService);
+    private readonly popupService = inject(PopupService);
 
     readonly allSettings = input<SettingModel[]>([]);
 
@@ -91,7 +94,6 @@ export class SettingsListingComponent implements OnInit {
 
     readonly checkingYandexBalance = signal<boolean>(false);
     readonly yandexBalance = signal<YandexBalance | null>(null);
-    readonly yandexBalanceError = signal<string | null>(null);
     readonly yandexGroupKey = computed<string | undefined>(() =>
         this.groupedSettings().find((group) =>
             group.settings.some((setting) => setting.alias === 'yandex-billing-account-id'),
@@ -108,15 +110,52 @@ export class SettingsListingComponent implements OnInit {
 
         this.checkingYandexBalance.set(true);
         this.yandexBalance.set(null);
-        this.yandexBalanceError.set(null);
         try {
             this.yandexBalance.set(await this.settingService.getYandexBalance());
+            this.notificationService.success('Баланс Яндекса получен');
         } catch (error: unknown) {
             const message: unknown = error instanceof HttpErrorResponse ? error.error?.message : null;
-            this.yandexBalanceError.set(typeof message === 'string' ? message : 'Не удалось проверить баланс Яндекса.');
+            this.notificationService.error(
+                typeof message === 'string' && message.trim()
+                    ? message
+                    : 'Не удалось проверить баланс Яндекса.',
+            );
         } finally {
             this.checkingYandexBalance.set(false);
         }
+    }
+
+    readonly checkingTelegram = signal<boolean>(false);
+    readonly telegramGroupKey = computed<string | undefined>(() =>
+        this.groupedSettings().find((group) =>
+            group.settings.some((setting) => setting.alias === 'telegram-bot-token'),
+        )?.key,
+    );
+    readonly telegramHasDraft = computed<boolean>(() =>
+        this.settings().some((setting) =>
+            setting.alias.startsWith('telegram-') && this.draftValues()[setting.id] !== undefined,
+        ),
+    );
+
+    async checkTelegram(): Promise<void> {
+        if (this.checkingTelegram() || this.saving() || this.telegramHasDraft()) return;
+
+        this.checkingTelegram.set(true);
+        try {
+            const response: { message: string } = await this.settingService.checkTelegram();
+            this.notificationService.success(response.message);
+        } catch (error: unknown) {
+            const message: unknown = error instanceof HttpErrorResponse ? error.error?.message : null;
+            this.notificationService.error(
+                typeof message === 'string' && message.trim() ? message : 'Проверка Telegram не удалась.',
+            );
+        } finally {
+            this.checkingTelegram.set(false);
+        }
+    }
+
+    openTelegramInstructions(): void {
+        void this.popupService.open('Подключение Telegram', TelegramInstructionsComponent, undefined, 'telegram-instructions-dialog');
     }
 
     async checkProxy(): Promise<void> {

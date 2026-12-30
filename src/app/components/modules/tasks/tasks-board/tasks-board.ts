@@ -56,7 +56,7 @@ export class TasksBoardComponent implements OnInit {
                 this.taskGroupService.index({
                     per_page: 100,
                     sort: 'position',
-                    direction: 'asc',
+                    direction: 'desc',
                 }),
                 this.loadTasks(),
             ]);

@@ -47,7 +47,7 @@ export class PaymentsListingComponent implements OnInit {
     page = signal<number>(1);
 
     private currentSearch: string = '';
-    readonly defaultSort = { key: 'position', direction: 'asc' } as const;
+    readonly defaultSort = { key: 'position', direction: 'desc' } as const;
     private currentSort: { key: string; direction: 'asc' | 'desc' } = this.defaultSort;
 
     readonly savePosition = (id: number, position: number, title: string): Promise<unknown> =>

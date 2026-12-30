@@ -1,9 +1,4 @@
-<aside
-    class="sidebar"
-    [class.collapsed]="collapsed()"
-    aria-label="Боковое меню"
-    (window:keydown)="onShortcut($event, quickActions)"
->
+<aside class="sidebar" [class.collapsed]="collapsed()" aria-label="Боковое меню">
     <div class="brand-row">
         @if (!collapsed()) {
             <a class="brand" routerLink="/">
@@ -23,19 +18,11 @@
         </button>
     </div>
 
-    <button
-        type="button"
-        class="quick-actions"
-        aria-label="Быстрые действия"
-        title="Быстрые действия"
-        (click)="openQuickActions(quickActions)"
-    >
-        <app-icon name="material/bolt" [size]="15" aria-hidden="true" />
-        @if (!collapsed()) {
-            Быстрые действия
-            <kbd>⌘K</kbd>
-        }
-    </button>
+    <app-quick-actions
+        [items]="navigation()"
+        [compact]="collapsed()"
+        (expandSidebar)="collapsed.set(false)"
+    />
 
     @if (!collapsed()) {
         <nav class="menu" aria-label="Основная навигация">
@@ -133,58 +120,3 @@
         <app-user-info [compact]="collapsed()" />
     </div>
 </aside>
-
-<dialog
-    #quickActions
-    class="quick-dialog"
-    aria-label="Быстрые действия"
-    (keydown)="onQuickKey($event, quickActions)"
->
-    <div class="quick-search">
-        <app-icon name="material/bolt" [size]="15" aria-hidden="true" />
-        <input
-            #search
-            type="search"
-            autofocus
-            [placeholder]="
-                pageActions().length ? 'Введите команду или действие...' : 'Найти раздел…'
-            "
-            aria-label="Поиск быстрых действий"
-            [value]="query()"
-            (input)="query.set(search.value)"
-        />
-        <button
-            type="button"
-            class="quick-escape"
-            aria-label="Закрыть"
-            (click)="quickActions.close()"
-        >
-            ESC
-        </button>
-    </div>
-    <div class="quick-results">
-        @if (pageActions().length) {
-            @for (action of visibleActions(); track action.key) {
-                <button
-                    type="button"
-                    class="nav-link quick-command"
-                    (click)="runAction(action, quickActions)"
-                >
-                    <app-icon [name]="'material/' + action.icon" [size]="15" aria-hidden="true" />
-                    {{ action.title }}
-                    <kbd>{{ action.key.toUpperCase() }}</kbd>
-                </button>
-            } @empty {
-                <p>Действия не найдены</p>
-            }
-        } @else {
-            @for (item of quickLinks(); track item.route) {
-                <a class="nav-link" [routerLink]="item.route" (click)="quickActions.close()">{{
-                    item.title
-                }}</a>
-            } @empty {
-                <p>Разделы не найдены</p>
-            }
-        }
-    </div>
-</dialog>

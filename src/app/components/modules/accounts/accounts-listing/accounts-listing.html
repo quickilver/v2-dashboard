@@ -22,11 +22,18 @@
     (createClick)="createClick()"
     (duplicateClick)="createClick($event.id)"
 >
-    <app-select-field
+    <button
         filter-actions
-        placeholder="Все статусы"
-        [options]="blockedOptions"
-        [value]="blocked()"
-        (valueChange)="onBlockedChange($event)"
-    />
+        type="button"
+        class="filter-toggle"
+        [class.is-active]="filterCount() > 0"
+        aria-haspopup="dialog"
+        (click)="openFilters()"
+    >
+        <app-icon name="material/tune" [size]="14" aria-hidden="true" />
+        Фильтры
+        @if (filterCount()) {
+            <span class="filter-count">{{ filterCount() }}</span>
+        }
+    </button>
 </app-listing>

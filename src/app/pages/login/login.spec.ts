@@ -1,0 +1,56 @@
+import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { vi } from 'vitest';
+import { AuthService } from '../../services/auth.service';
+import { IconService } from '../../services/icon.service';
+import { NotificationService } from '../../services/notification.service';
+import { LoginComponent } from './login';
+
+describe('LoginComponent', () => {
+    const login = vi.fn();
+    const navigate = vi.fn();
+    const error = vi.fn();
+
+    beforeEach(() => {
+        vi.clearAllMocks();
+        login.mockResolvedValue({});
+        navigate.mockResolvedValue(true);
+        TestBed.configureTestingModule({
+            providers: [
+                { provide: AuthService, useValue: { login, user: () => ({ name: 'Test' }) } },
+                { provide: Router, useValue: { navigate } },
+                { provide: IconService, useValue: { getContent: async () => '' } },
+                { provide: NotificationService, useValue: { success: vi.fn(), error } },
+            ],
+        });
+    });
+
+    it('keeps login, password visibility and recovery help functional', async () => {
+        const fixture = TestBed.createComponent(LoginComponent);
+        fixture.detectChanges();
+        const host: HTMLElement = fixture.nativeElement;
+        const password: HTMLInputElement = host.querySelector('#login-password')!;
+        expect(password.type).toBe('password');
+        host.querySelector<HTMLButtonElement>('.login-password-toggle')!.click();
+        fixture.detectChanges();
+        expect(password.type).toBe('text');
+        host.querySelector<HTMLButtonElement>('.login-recovery')!.click();
+        fixture.detectChanges();
+        expect(host.querySelector('.login-recovery-help')?.textContent).toContain('администратору');
+
+        fixture.componentInstance.email.set('test@example.com');
+        fixture.componentInstance.password.set('test-password');
+        fixture.componentInstance.remember.set(false);
+        await fixture.componentInstance.onSubmit();
+        expect(login).toHaveBeenCalledWith('test@example.com', 'test-password', false);
+        expect(navigate).toHaveBeenCalledWith(['/']);
+    });
+
+    it('does not send an empty form', async () => {
+        const fixture = TestBed.createComponent(LoginComponent);
+        fixture.detectChanges();
+        await fixture.componentInstance.onSubmit();
+        expect(error).toHaveBeenCalled();
+        expect(login).not.toHaveBeenCalled();
+    });
+});

@@ -1,95 +1,22 @@
 @use 'variables' as *;
+@use 'listing-settings' as settings;
 
-.sizes-settings {
-    position: relative;
-}
-
-.sizes-settings-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    font-size: 13px;
-    line-height: 16px;
-    font-weight: 500;
-    color: $main-font-color;
-    background: #ffffff;
-    border: 1px solid #e4e4e7;
-    box-shadow: $shadow;
-    border-radius: $border-radius;
-    cursor: pointer;
-    transition: 0.2s ease-in-out;
-
-    &:hover,
-    &[aria-expanded='true'] {
-        border-color: $primary-color;
-        color: $primary-color;
-    }
-
-    .toggle-icon {
-        color: #52525b;
-    }
-}
-
-.sizes-settings-panel {
-    position: absolute;
-    top: calc(100% + 8px);
-    right: 0;
-    z-index: 100;
-    width: 208px;
-    padding: 12px;
-    background: #ffffff;
-    border-radius: $border-radius;
-    box-shadow: $shadow;
-    border: 1px solid $grey-light-2;
-}
-
-.sizes-settings-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 10px;
-    font-weight: bold;
-    color: $main-font-color;
-}
-
-.sizes-settings-close {
-    padding: 0;
-    display: grid;
-    place-items: center;
-    width: 24px;
-    height: 24px;
-    font-size: 12px;
-    color: #52525b;
-    background: none;
-    border: none;
-    cursor: pointer;
-
-    &:hover {
-        color: $main-font-color;
-    }
-}
-
-.sizes-settings-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
+@include settings.dropdown('sizes-settings');
 
 .sizes-settings-item {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     width: 100%;
-    padding: 8px 12px;
+    min-height: 34px;
+    padding: 6px 8px;
     border: 0;
     background: transparent;
     text-align: left;
-    border-radius: $border-radius;
+    border-radius: 6px;
     font-size: 14px;
-    color: $main-font-color;
+    line-height: 20px;
+    color: #18181b;
     cursor: pointer;
 
     &:hover {
@@ -98,7 +25,8 @@
 
     &.is-active {
         background: $primary-light-color;
-        color: $primary-dark-color;
+        color: $primary-color;
+        font-weight: 600;
     }
 }
 
@@ -107,9 +35,4 @@
         right: auto;
         left: 0;
     }
-}
-
-app-icon {
-    display: inline-flex;
-    fill: currentColor;
 }

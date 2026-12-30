@@ -1,0 +1,147 @@
+@use 'variables' as *;
+
+:host {
+    display: block;
+    min-width: 0;
+}
+
+.telegram-instructions {
+    width: 100%;
+    padding: 24px;
+    color: #18181b;
+    line-height: 1.6;
+
+    ol {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        counter-reset: telegram-step;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    li {
+        display: grid;
+        grid-template-columns: 28px minmax(0, 1fr);
+        align-items: start;
+        gap: 12px;
+        padding: 16px;
+        border: 1px solid #e4e4e7;
+        border-radius: 12px;
+        background: #fff;
+        counter-increment: telegram-step;
+
+        &::before {
+            content: counter(telegram-step);
+            display: grid;
+            place-items: center;
+            width: 28px;
+            height: 28px;
+            background: $primary-light-color;
+            color: $primary-color;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+    }
+
+    .telegram-step-content {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    strong {
+        display: block;
+        margin: 2px 0 6px;
+        font-size: 15px;
+        line-height: 22px;
+        font-weight: 700;
+    }
+
+    p {
+        margin: 0;
+        color: #52525b;
+
+        + p {
+            margin-top: 8px;
+        }
+    }
+
+    a {
+        color: $primary-color;
+        text-decoration: underline;
+        overflow-wrap: anywhere;
+    }
+
+    code {
+        font-family: monospace;
+        overflow-wrap: anywhere;
+    }
+
+    :not(pre) > code {
+        padding: 2px 4px;
+        border-radius: 4px;
+        background: $grey-light;
+    }
+
+    pre {
+        max-width: 100%;
+        margin: 12px 0;
+        padding: 12px;
+        border: 1px solid #e4e4e7;
+        border-radius: 8px;
+        background: #f8f8f6;
+        font-size: 12px;
+        line-height: 1.7;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        overflow-x: auto;
+    }
+}
+
+.hint,
+.telegram-note {
+    font-size: 13px;
+    color: #52525b;
+}
+
+.hint {
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #f8f8f6;
+}
+
+.telegram-note {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: $primary-light-color;
+    overflow-wrap: anywhere;
+
+    a {
+        display: inline-block;
+    }
+}
+
+.telegram-instructions-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+}
+
+@media (max-width: 540px) {
+    .telegram-instructions {
+        padding: 14px;
+
+        li {
+            padding: 12px;
+            gap: 8px;
+        }
+    }
+
+    .telegram-instructions-footer button {
+        justify-content: center;
+        width: 100%;
+    }
+}

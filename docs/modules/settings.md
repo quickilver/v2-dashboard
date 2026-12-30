@@ -96,3 +96,9 @@ interface SettingModel {
 
 - Изменённые настройки сохраняются только по кнопке «Сохранить» — автосохранения нет.
 - Селекты получают варианты из `options.items` или источника `prices`, `stores`, `statuses`.
+
+### Telegram
+
+Группа Telegram содержит два обычных поля `telegram-bot-token` (password, сохранённый токен не отображается) и `telegram-chat-id` (text). Кнопка «Проверка» после сохранения вызывает POST /settings/telegram/check; результат отображается через NotificationService. Кнопка «Инструкция» открывает общий PopupService с компонентом telegram-instructions (BotFather, Chat ID, права бота и проверка).
+
+Попап инструкции использует отдельный класс `telegram-instructions-dialog` (ширина до 720 px), внутренние отступы, адаптивные карточки шагов и перенос длинных команд. Прокручивается общий body попапа.

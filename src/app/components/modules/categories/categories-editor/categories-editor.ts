@@ -49,6 +49,9 @@ export class CategoriesEditorComponent implements OnInit {
 
     guid = model<string>('');
     title = model<string>('');
+    seoTitle = model<string>('');
+    seoDescription = model<string>('');
+    seoKeywords = model<string>('');
     alias = model<string>('');
     display = model<boolean>(true);
     position = model<number>(0);
@@ -71,6 +74,9 @@ export class CategoriesEditorComponent implements OnInit {
             const category = response.data;
             this.guid.set(category.guid ?? '');
             this.title.set(category.title);
+            this.seoTitle.set(category.seo_title ?? '');
+            this.seoDescription.set(category.seo_description ?? '');
+            this.seoKeywords.set(category.seo_keywords ?? '');
             this.alias.set(category.alias);
             this.display.set(category.display);
             this.position.set(category.position);
@@ -91,6 +97,9 @@ export class CategoriesEditorComponent implements OnInit {
             const data: Partial<Category> = {
                 guid: this.guid().trim(),
                 title: this.title().trim(),
+                seo_title: this.seoTitle().trim() || null,
+                seo_description: this.seoDescription().trim() || null,
+                seo_keywords: this.seoKeywords().trim() || null,
                 alias: this.alias().trim(),
                 parent_id: this.parent(),
                 display: this.display(),

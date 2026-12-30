@@ -11,7 +11,7 @@
             <app-input-field
                 type="password"
                 [label]="title()"
-                [placeholder]="'Введите новый пароль'"
+                [placeholder]="alias() === 'telegram-bot-token' ? 'Введите токен бота' : 'Введите новый пароль'"
                 [value]="textValue()"
                 (valueChange)="value.set($event)"
             />

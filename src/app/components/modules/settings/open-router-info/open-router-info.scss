@@ -30,28 +30,3 @@
         font-variant-numeric: tabular-nums;
     }
 }
-
-.status-row {
-    background: $grey-light;
-    font-weight: 600;
-}
-
-.key-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 3px 8px;
-    border-radius: 999px;
-    color: #23623b;
-    border: 1px solid #23623b;
-    background: #e0f3e6;
-    font-size: 12px;
-
-    &::before {
-        content: '';
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: currentColor;
-    }
-}

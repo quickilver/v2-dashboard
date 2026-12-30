@@ -1,22 +1,50 @@
-<div
-    class="user-info"
-    [class.compact]="compact()"
-    [attr.title]="compact() ? authService.user()?.name : null"
->
+<ng-template #identity>
     <span class="avatar" aria-hidden="true">{{ initials() }}</span>
     @if (!compact()) {
         <div class="profile">
             <span class="name">{{ authService.user()?.name }}</span>
             <span class="email">{{ authService.user()?.email }}</span>
         </div>
-        <button
-            class="logout"
-            type="button"
-            aria-label="Выйти"
-            title="Выйти"
-            (click)="handleLogout()"
-        >
-            <app-icon name="material/logout" [size]="15" aria-hidden="true" />
-        </button>
     }
-</div>
+</ng-template>
+
+@if (profileCard()) {
+    <div class="profile-card">
+        @if (authService.user(); as user) {
+            <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+            <div class="account">
+                <span class="name">{{ user.name }}</span>
+                @if (user.full_access) {
+                    <span class="role-badge">Главный администратор</span>
+                }
+                <span class="id-badge">USR-{{ user.id.toString().padStart(4, '0') }}</span>
+            </div>
+            <div class="contact">
+                <span class="email-label">Электронная почта</span>
+                <span>{{ user.email }}</span>
+            </div>
+        }
+    </div>
+} @else {
+    <div class="user-info" [class.compact]="compact()">
+        <a
+            class="identity-link"
+            routerLink="/profile"
+            aria-label="Профиль пользователя"
+            [attr.title]="compact() ? 'Профиль пользователя' : null"
+        >
+            <ng-container [ngTemplateOutlet]="identity" />
+        </a>
+        @if (!compact()) {
+            <button
+                class="logout"
+                type="button"
+                aria-label="Выйти"
+                title="Выйти"
+                (click)="handleLogout()"
+            >
+                <app-icon name="material/logout" [size]="15" aria-hidden="true" />
+            </button>
+        }
+    </div>
+}

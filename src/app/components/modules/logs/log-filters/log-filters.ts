@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, model } from '@angular/core';
 import { AutocompleteUsersFieldComponent } from '../../../fields/autocomplete-users-field/autocomplete-users-field';
 import { SelectFieldComponent } from '../../../fields/select-field/select-field';
+import { FilterGroupComponent } from '../../../filter-group/filter-group';
 import { IconComponent } from '../../../icon/icon';
 import type { SelectOption } from '../../../../models/fields/select-option.model';
 import { PopupService } from '../../../../services/popup.service';
@@ -8,7 +9,12 @@ import type { LogFilters } from './log-filters.model';
 
 @Component({
     selector: 'app-log-filters',
-    imports: [AutocompleteUsersFieldComponent, SelectFieldComponent, IconComponent],
+    imports: [
+        AutocompleteUsersFieldComponent,
+        SelectFieldComponent,
+        IconComponent,
+        FilterGroupComponent,
+    ],
     templateUrl: './log-filters.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })

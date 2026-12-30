@@ -70,3 +70,93 @@
         background: #fee2e2;
     }
 }
+
+.identity-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+    border-radius: $border-radius;
+
+    &:focus-visible {
+        outline: 2px solid $primary-color;
+        outline-offset: 4px;
+    }
+}
+
+.profile-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    padding: 24px;
+    background: white;
+    border: 1px solid #dedee3;
+    border-radius: 16px;
+    box-shadow: $shadow;
+
+    .avatar {
+        flex: 0 0 64px;
+        height: 64px;
+        background: $primary-color;
+        font-size: 24px;
+        font-weight: 700;
+    }
+
+    .name {
+        font-size: 19px;
+    }
+}
+
+.account {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.role-badge,
+.id-badge {
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 13px;
+}
+
+.role-badge {
+    background: #ede7fb;
+    color: #5b21b6;
+}
+
+.id-badge {
+    background: #ececea;
+    color: #52525b;
+    font-family: monospace;
+}
+
+.contact {
+    display: grid;
+    gap: 4px;
+    max-width: 100%;
+    padding-inline-start: 24px;
+    border-inline-start: 1px solid #dedee3;
+    overflow-wrap: anywhere;
+}
+
+.email-label {
+    color: #52525b;
+    font-size: 13px;
+}
+
+@media (max-width: 640px) {
+    .contact {
+        flex-basis: 100%;
+        padding: 0;
+        border: 0;
+    }
+}

@@ -27,15 +27,4 @@
     (createClick)="createClick()"
     (duplicateClick)="createClick($event.id)"
 >
-    <button
-        filter-actions
-        type="button"
-        class="filter-toggle"
-        [attr.aria-pressed]="filterOnly()"
-        title="Показать характеристики, используемые в фильтре"
-        (click)="toggleFilter()"
-    >
-        <app-icon name="material/tune" [size]="14" aria-hidden="true" />
-        Фильтры
-    </button>
 </app-listing>

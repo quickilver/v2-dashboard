@@ -1,0 +1,90 @@
+<div class="quick-actions-anchor" [class.compact]="compact()">
+    <div class="quick-actions-card" [class.is-open]="isOpen()">
+        <button
+            #toggleButton
+            type="button"
+            class="quick-actions-toggle"
+            aria-label="Быстрые действия"
+            title="Быстрые действия (⌘K / Ctrl+K)"
+            [attr.aria-expanded]="isOpen()"
+            aria-controls="quick-actions-links"
+            (click)="toggle()"
+        >
+            <app-icon name="material/bolt" [size]="15" aria-hidden="true" />
+            @if (!compact()) {
+                <span>Быстрые действия</span>
+                <kbd>⌘K</kbd>
+                <app-icon
+                    class="quick-chevron"
+                    name="material/expand_more"
+                    [size]="14"
+                    aria-hidden="true"
+                />
+            }
+        </button>
+
+        @if (isOpen()) {
+            <nav class="quick-actions-links" id="quick-actions-links" aria-label="Быстрые переходы">
+                @for (link of links(); track link.route) {
+                    <a
+                        class="quick-action-link"
+                        [class.is-highlighted]="link.route === '/catalog/products'"
+                        [routerLink]="link.route"
+                        (click)="close()"
+                    >
+                        <app-icon [name]="link.icon!" [size]="15" aria-hidden="true" />
+                        <span>{{ link.title }}</span>
+                        @if (link.route === '/orders' && ordersCount() !== null) {
+                            <span class="quick-badge" title="Всего заказов">{{
+                                ordersCount()
+                            }}</span>
+                        } @else {
+                            <app-icon
+                                class="quick-arrow"
+                                name="material/arrow_forward"
+                                [size]="14"
+                                aria-hidden="true"
+                            />
+                        }
+                    </a>
+                }
+                @if (pageActions().length) {
+                    <div class="quick-actions-section">
+                        @for (action of pageActions(); track action.key) {
+                            <button
+                                type="button"
+                                class="quick-action-link"
+                                (click)="runAction(action)"
+                            >
+                                <app-icon
+                                    [name]="'material/' + action.icon"
+                                    [size]="15"
+                                    aria-hidden="true"
+                                />
+                                <span>{{ action.title }}</span>
+                                <kbd>{{ action.key.toUpperCase() }}</kbd>
+                            </button>
+                        }
+                    </div>
+                }
+                @if (settingsLink(); as link) {
+                    <div class="quick-actions-section">
+                        <a class="quick-action-link" [routerLink]="link.route" (click)="close()">
+                            <app-icon [name]="link.icon!" [size]="15" aria-hidden="true" />
+                            <span>{{ link.title }}</span>
+                            <app-icon
+                                class="quick-arrow"
+                                name="material/arrow_forward"
+                                [size]="14"
+                                aria-hidden="true"
+                            />
+                        </a>
+                    </div>
+                }
+                @if (!links().length && !settingsLink() && !pageActions().length) {
+                    <p class="quick-empty">Нет доступных разделов</p>
+                }
+            </nav>
+        }
+    </div>
+</div>

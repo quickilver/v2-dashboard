@@ -9,7 +9,6 @@ import {
 } from '@angular/core';
 import { QuickAction } from '../../../../models/quick-action.model';
 import { QuickActionsService } from '../../../../services/quick-actions.service';
-import { IconComponent } from '../../../icon/icon';
 import { ListingComponent } from '../../../listing/listing';
 import { ListingColumn } from '../../../../models/listing.model';
 import { AttributeService } from '../../../../services/attribute.service';
@@ -25,7 +24,7 @@ import { AttributeIndexParams } from '../../../../models/params/attribute-index.
 @Component({
     selector: 'app-attributes-listing',
     standalone: true,
-    imports: [ListingComponent, IconComponent],
+    imports: [ListingComponent],
     templateUrl: './attributes-listing.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })

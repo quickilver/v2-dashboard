@@ -12,6 +12,9 @@ export interface ProductFull {
     alias?: string | null;
     sku: string;
     description: string;
+    seo_title: string | null;
+    seo_description: string | null;
+    seo_keywords: string | null;
     display: boolean;
     tags?: TagModel[];
     categories: Category[];

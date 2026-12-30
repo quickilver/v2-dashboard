@@ -1,0 +1,148 @@
+@use 'variables' as *;
+
+.profile-page {
+    display: grid;
+    gap: 24px;
+    color: #18181b;
+    padding: 8px;
+}
+
+.profile-header,
+.profile-heading,
+.profile-actions,
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.profile-header,
+.section-heading {
+    justify-content: space-between;
+}
+
+.profile-header {
+    flex-wrap: wrap;
+}
+
+.profile-heading,
+.profile-actions {
+    flex-wrap: wrap;
+}
+
+h1,
+h2,
+p {
+    margin: 0;
+}
+
+h1 {
+    font-size: clamp(24px, 2.4vw, 32px);
+    line-height: 1.15;
+}
+
+h2 {
+    font-size: 19px;
+}
+
+p {
+    margin-top: 6px;
+    color: #52525b;
+    font-size: 14px;
+}
+
+.active-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 999px;
+    padding: 3px 10px;
+    background: #d7f9e4;
+    color: #166534;
+    font-size: 13px;
+    white-space: nowrap;
+
+    &::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+}
+
+.profile-actions button {
+    gap: 8px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 14px;
+
+    app-icon {
+        fill: currentColor;
+    }
+
+    &:focus-visible {
+        outline: 2px solid $primary-color;
+        outline-offset: 2px;
+    }
+
+    &:disabled {
+        opacity: 0.6;
+        cursor: default;
+    }
+}
+
+.password-action {
+    box-shadow: $shadow;
+}
+
+.profile-details {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    background: white;
+    border: 1px solid #dedee3;
+    border-radius: 16px;
+    box-shadow: $shadow;
+}
+
+.profile-main,
+.profile-security {
+    min-width: 0;
+    padding: 24px;
+}
+
+.profile-security {
+    border-inline-start: 1px solid #dedee3;
+}
+
+.section-heading {
+    margin-bottom: 20px;
+    padding-bottom: 17px;
+    border-bottom: 1px solid #dedee3;
+
+    app-icon {
+        fill: #52525b;
+    }
+}
+
+@media (max-width: 900px) {
+    .profile-details {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-security {
+        border-inline-start: 0;
+        border-top: 1px solid #dedee3;
+    }
+}
+
+@media (max-width: 640px) {
+    .profile-page {
+        padding: 0;
+    }
+
+    .profile-main,
+    .profile-security {
+        padding: 18px;
+    }
+}

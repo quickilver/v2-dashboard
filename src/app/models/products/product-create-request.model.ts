@@ -8,6 +8,9 @@ export interface ProductCreateRequest {
     display?: boolean;
     sku: string;
     description?: string | null;
+    seo_title?: string | null;
+    seo_description?: string | null;
+    seo_keywords?: string | null;
     tag_ids?: number[];
     categories: number[];
     attribute_values: ProductAttributeValueRequest[];

@@ -76,7 +76,7 @@ export class TaskEditorComponent implements OnInit {
     private async loadDictionaries(taskId: number | null): Promise<void> {
         try {
             const [groupsResponse, usersResponse] = await Promise.all([
-                this.taskGroupService.index({ per_page: 100, sort: 'position', direction: 'asc' }),
+                this.taskGroupService.index({ per_page: 100, sort: 'position', direction: 'desc' }),
                 this.userService.index({ per_page: 100 }),
             ]);
 

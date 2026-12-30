@@ -1,14 +1,14 @@
 import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
-import { InputFieldComponent } from '../../components/fields/input-field/input-field';
+import { IconComponent } from '../../components/icon/icon';
 import { FormsModule } from '@angular/forms';
 import { NotificationService } from '../../services/notification.service';
 
 @Component({
     selector: 'app-login',
     standalone: true,
-    imports: [InputFieldComponent, FormsModule],
+    imports: [IconComponent, FormsModule],
     templateUrl: './login.html',
     styleUrl: './login.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -20,10 +20,14 @@ export class LoginComponent {
 
     readonly email = signal('');
     readonly password = signal('');
-    readonly loading = signal(false);
+    readonly loading = signal<boolean>(false);
+    readonly showPassword = signal<boolean>(false);
+    readonly remember = signal<boolean>(true);
+    readonly showRecoveryHelp = signal<boolean>(false);
 
     async onSubmit(): Promise<void> {
-        if (!this.email() || !this.password()) {
+        if (this.loading()) return;
+        if (!this.email().trim() || !this.password()) {
             this.notificationService.error('Заполните E-mail и пароль');
 
             return;
@@ -32,7 +36,7 @@ export class LoginComponent {
         this.loading.set(true);
 
         try {
-            await this.authService.login(this.email(), this.password());
+            await this.authService.login(this.email().trim(), this.password(), this.remember());
             await this.router.navigate(['/']);
 
             this.notificationService.success('Добро пожаловать ' + this.authService.user()?.name);

@@ -1,0 +1,64 @@
+<div class="profile-page">
+    <header class="profile-header">
+        <div>
+            <div class="profile-heading">
+                <h1>Информация о пользователе</h1>
+                @if (ready()) {
+                    <span class="active-status">Активен</span>
+                }
+            </div>
+            <p>Учётная запись · Права доступа и безопасность профиля</p>
+        </div>
+        @if (ready()) {
+            <div class="profile-actions">
+                <button
+                    type="button"
+                    class="password-action"
+                    [attr.aria-expanded]="passwordOpen()"
+                    [disabled]="userForm()?.saving()"
+                    (click)="passwordOpen.set(!passwordOpen())"
+                >
+                    <app-icon name="material/settings" [size]="16" aria-hidden="true" />
+                    {{ passwordOpen() ? 'Отменить смену пароля' : 'Сменить пароль' }}
+                </button>
+                <button
+                    type="submit"
+                    form="profile-form"
+                    class="primary"
+                    [disabled]="!userForm()?.hasChanges() || userForm()?.saving()"
+                >
+                    <app-icon name="material/check" [size]="16" aria-hidden="true" />
+                    {{ userForm()?.saving() ? 'Сохранение…' : 'Сохранить изменения' }}
+                </button>
+            </div>
+        }
+    </header>
+
+    <app-user-info [profileCard]="true" />
+
+    <div class="profile-details">
+        <section class="profile-main" aria-labelledby="profile-details-title">
+            <header class="section-heading">
+                <div>
+                    <h2 id="profile-details-title">Основные данные</h2>
+                    <p>Отображаемое имя и электронная почта учётной записи</p>
+                </div>
+                <app-icon name="accounts" [size]="20" aria-hidden="true" />
+            </header>
+            @if (loading()) {
+                <p role="status">Загрузка профиля…</p>
+            } @else if (ready() && authService.isAuthenticated()) {
+                <app-user-form
+                    [changingPassword]="passwordOpen()"
+                    (passwordChanged)="passwordOpen.set(false)"
+                />
+            } @else {
+                <button type="button" (click)="load()">Повторить загрузку</button>
+            }
+        </section>
+
+        <section class="profile-security" aria-labelledby="profile-security-title">
+            <app-user-2fa />
+        </section>
+    </div>
+</div>

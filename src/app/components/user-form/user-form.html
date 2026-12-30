@@ -1,0 +1,57 @@
+<form id="profile-form" ngNativeValidate (ngSubmit)="save()">
+    <fieldset [disabled]="saving()">
+        <label>
+            Отображаемое имя
+            <input name="name" autocomplete="name" required maxlength="255" [(ngModel)]="name" />
+        </label>
+        <label>
+            Электронная почта
+            <input
+                name="email"
+                type="email"
+                autocomplete="email"
+                required
+                maxlength="255"
+                [(ngModel)]="email"
+            />
+        </label>
+
+        @if (emailChanged() || changingPassword()) {
+            <label>
+                Текущий пароль
+                <input
+                    name="current_password"
+                    type="password"
+                    autocomplete="current-password"
+                    required
+                    [(ngModel)]="currentPassword"
+                />
+            </label>
+        }
+
+        @if (changingPassword()) {
+            <label>
+                Новый пароль
+                <input
+                    name="password"
+                    type="password"
+                    autocomplete="new-password"
+                    required
+                    minlength="8"
+                    maxlength="72"
+                    [(ngModel)]="password"
+                />
+            </label>
+            <label>
+                Подтвердите новый пароль
+                <input
+                    name="password_confirmation"
+                    type="password"
+                    autocomplete="new-password"
+                    required
+                    [(ngModel)]="passwordConfirmation"
+                />
+            </label>
+        }
+    </fieldset>
+</form>

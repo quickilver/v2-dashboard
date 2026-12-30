@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import type { OpenRouterInfo } from '../../../../models/open-router/open-router-info.model';
+import { NotificationService } from '../../../../services/notification.service';
 import { OpenRouterService } from '../../../../services/open-router.service';
 
 @Component({
@@ -14,10 +15,10 @@ import { OpenRouterService } from '../../../../services/open-router.service';
 })
 export class OpenRouterInfoComponent {
     private readonly openRouter = inject(OpenRouterService);
+    private readonly notificationService = inject(NotificationService);
 
     readonly loading = signal<boolean>(false);
     readonly result = signal<OpenRouterInfo | null>(null);
-    readonly error = signal<string | null>(null);
     readonly resetLabels: Readonly<Partial<Record<string, string>>> = {
         daily: 'Ежедневно',
         weekly: 'Еженедельно',
@@ -28,14 +29,18 @@ export class OpenRouterInfoComponent {
         if (this.loading()) return;
 
         this.loading.set(true);
-        this.error.set(null);
         this.result.set(null);
 
         try {
             this.result.set(await this.openRouter.info());
+            this.notificationService.success('Ключ OpenRouter активен');
         } catch (error: unknown) {
             const message: unknown = error instanceof HttpErrorResponse ? error.error?.message : null;
-            this.error.set(typeof message === 'string' ? message : 'Не удалось проверить ключ OpenRouter.');
+            this.notificationService.error(
+                typeof message === 'string' && message.trim()
+                    ? message
+                    : 'Не удалось проверить ключ OpenRouter.',
+            );
         } finally {
             this.loading.set(false);
         }

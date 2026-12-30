@@ -1,6 +1,14 @@
-import { Component, signal, ChangeDetectionStrategy, OnInit, inject } from '@angular/core';
-import { SelectFieldComponent } from '../../../fields/select-field/select-field';
-import type { SelectOption } from '../../../../models/fields/select-option.model';
+import {
+    Component,
+    signal,
+    computed,
+    ChangeDetectionStrategy,
+    OnInit,
+    inject,
+} from '@angular/core';
+import { IconComponent } from '../../../icon/icon';
+import { AccountsFiltersComponent } from '../accounts-filters/accounts-filters';
+import type { AccountsFilters } from '../accounts-filters/accounts-filters.model';
 import { ListingComponent } from '../../../listing/listing';
 import { ListingColumn } from '../../../../models/listing.model';
 import { AccountService } from '../../../../services/account.service';
@@ -16,7 +24,7 @@ import { AccountsEditorComponent } from '../accounts-editor/accounts-editor';
 @Component({
     selector: 'app-accounts-listing',
     standalone: true,
-    imports: [ListingComponent, SelectFieldComponent],
+    imports: [ListingComponent, IconComponent],
     templateUrl: './accounts-listing.html',
     styleUrl: './accounts-listing.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,11 +61,10 @@ export class AccountsListingComponent implements OnInit {
     pageSize = signal<number>(50);
     page = signal<number>(1);
 
-    blocked = signal<number | null>(null);
-    readonly blockedOptions: SelectOption[] = [
-        { label: 'Активные', value: 0 },
-        { label: 'Заблокированные', value: 1 },
-    ];
+    private readonly filters = signal<AccountsFilters>({ blocked: null, tags: [] });
+    protected readonly filterCount = computed<number>(
+        () => Number(this.filters().blocked !== null) + this.filters().tags.length,
+    );
 
     private search: string = '';
     private sort: string = '';
@@ -75,7 +82,8 @@ export class AccountsListingComponent implements OnInit {
                 page: this.page(),
                 per_page: this.pageSize(),
                 query: this.search,
-                is_blocked: this.blocked() === null ? null : this.blocked() === 1,
+                is_blocked: this.filters().blocked,
+                tags: this.filters().tags,
                 sort: this.sort,
                 direction: this.direction,
             };
@@ -90,10 +98,18 @@ export class AccountsListingComponent implements OnInit {
         }
     }
 
-    onBlockedChange(value: string | number | null): void {
-        this.blocked.set(value === null ? null : Number(value));
+    protected async openFilters(): Promise<void> {
+        const result: AccountsFilters | undefined = await this.popupService.open<AccountsFilters>(
+            'Фильтры клиентов',
+            AccountsFiltersComponent,
+            { filters: this.filters() },
+            'filters-dialog',
+        );
+        if (!result) return;
+
+        this.filters.set(result);
         this.page.set(1);
-        this.loadAccounts();
+        void this.loadAccounts();
     }
 
     onSearch(query: string): void {
@@ -108,11 +124,7 @@ export class AccountsListingComponent implements OnInit {
 
     onEdit(account: AccountModel): void {
         this.popupService
-            .open(
-                'Редактирование клиента',
-                AccountsEditorComponent,
-                { id: account.id },
-            )
+            .open('Редактирование клиента', AccountsEditorComponent, { id: account.id })
             .then(() => this.loadAccounts());
     }
 

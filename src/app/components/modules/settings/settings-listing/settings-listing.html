@@ -56,13 +56,26 @@
                             </div>
                             @if (yandexBillingHasDraft()) {
                                 <small>Сохраните настройки перед проверкой баланса.</small>
-                            } @else if (yandexBalanceError(); as message) {
-                                <div role="alert">{{ message }}</div>
                             } @else if (yandexBalance(); as result) {
                                 <div role="status">
                                     Баланс платёжного аккаунта
                                     <strong>{{ result.balance | currency: result.currency }}</strong>
                                 </div>
+                            }
+                        }
+                        @if (group.key === telegramGroupKey()) {
+                            <div class="telegram-settings-actions">
+                                <button type="button" class="primary"
+                                    [disabled]="checkingTelegram() || saving() || telegramHasDraft()"
+                                    (click)="checkTelegram()">
+                                    {{ checkingTelegram() ? 'Отправляем…' : 'Проверка' }}
+                                </button>
+                                <button type="button" (click)="openTelegramInstructions()">Инструкция</button>
+                            </div>
+                            @if (telegramHasDraft()) {
+                                <small>Сохраните настройки перед отправкой тестового сообщения.</small>
+                            } @else {
+                                <small>Проверка отправит сообщение в настроенный чат. Сохранённый токен не отображается.</small>
                             }
                         }
                         @if (group.key === proxyGroupKey()) {

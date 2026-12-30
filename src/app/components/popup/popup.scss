@@ -81,6 +81,10 @@
     }
 }
 
+.popup-overlay .popup-dialog.telegram-instructions-dialog {
+    --popup-width: 720px;
+}
+
 .popup-dialog.attribute-create-dialog {
     width: min(448px, calc(100% - 24px));
 

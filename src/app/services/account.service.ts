@@ -24,6 +24,7 @@ export class AccountService {
             if (params.query) httpParams = httpParams.set('query', params.query);
             if (params.sort) httpParams = httpParams.set('sort', params.sort);
             if (params.direction) httpParams = httpParams.set('direction', params.direction);
+            if (params.tags?.length) httpParams = httpParams.set('tags', params.tags.join(','));
             if (params.is_blocked !== undefined && params.is_blocked !== null) {
                 httpParams = httpParams.set('is_blocked', params.is_blocked ? 1 : 0);
             }

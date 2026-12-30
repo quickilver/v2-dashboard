@@ -1,0 +1,72 @@
+<div class="telegram-instructions">
+    <ol>
+        <li>
+            <div class="telegram-step-content">
+                <strong>Создайте бота и получите токен.</strong>
+                <p>
+                    Откройте
+                    <a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer"
+                        >&#64;BotFather</a
+                    >, отправьте <code>/newbot</code>, задайте имя и уникальный username бота.
+                    Скопируйте выданный токен в поле «Токен бота».
+                </p>
+            </div>
+        </li>
+        <li>
+            <div class="telegram-step-content">
+                <strong>Выберите, куда будут приходить уведомления.</strong>
+                <p>
+                    Для личного чата откройте бота и нажмите «Запустить». Для группы добавьте бота и
+                    отправьте команду <code>/start&#64;имя_бота</code>. Для канала добавьте бота
+                    администратором с правом публикации сообщений.
+                </p>
+            </div>
+        </li>
+        <li>
+            <div class="telegram-step-content">
+                <strong>Получите Chat ID.</strong>
+                <p>
+                    Для публичного канала можно указать его <code>&#64;username</code>. Для личного
+                    чата, группы или закрытого канала выполните запрос <code>getUpdates</code> в
+                    своём терминале после отправки сообщения, команды или новой публикации:
+                </p>
+                <pre><code>read -rs TOKEN
+curl -s "https://api.telegram.org/bot$TOKEN/getUpdates"
+unset TOKEN</code></pre>
+                <p>
+                    Вставьте токен после первой команды и нажмите Enter. В ответе найдите
+                    <code>message.chat.id</code> или <code>channel_post.chat.id</code>. Скопируйте
+                    число целиком, включая минус у групп и каналов.
+                </p>
+                <p class="hint">
+                    Если у бота уже настроен webhook, getUpdates недоступен. Используйте ID из
+                    существующего webhook или отдельного бота, не отключая рабочий webhook.
+                </p>
+            </div>
+        </li>
+        <li>
+            <div class="telegram-step-content">
+                <strong>Сохраните и проверьте.</strong>
+                <p>
+                    Вставьте Chat ID в настройки, нажмите «Сохранить», затем «Проверка». Если всё
+                    верно, в выбранном чате появится тестовое сообщение.
+                </p>
+            </div>
+        </li>
+    </ol>
+
+    <div class="telegram-note">
+        Не передавайте токен другим людям и не публикуйте его. При утечке замените его в BotFather.
+        Для отправки сообщений серверу нужен доступ к <code>api.telegram.org</code>.
+        <a
+            href="https://core.telegram.org/bots/api#getupdates"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Документация Telegram Bot API</a
+        >.
+    </div>
+
+    <div class="telegram-instructions-footer">
+        <button type="button" class="primary" (click)="close()">Понятно</button>
+    </div>
+</div>

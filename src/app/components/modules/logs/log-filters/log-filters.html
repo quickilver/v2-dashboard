@@ -14,21 +14,21 @@
     </div>
 </header>
 <div class="filters-body">
-    <div class="filters-card">
+    <app-filter-group title="Событие" [count]="filters().event ? 1 : 0">
         <app-select-field
-            label="Событие"
             placeholder="Все события"
             [options]="eventOptions"
             [value]="filters().event ?? null"
             (valueChange)="setEvent($event)"
         />
+    </app-filter-group>
+    <app-filter-group title="Пользователь" [count]="filters().user ? 1 : 0">
         <app-autocomplete-users-field
-            label="Пользователь"
             placeholder="Поиск пользователя"
             [value]="filters().user"
             (valueChange)="filters.set({ event: filters().event, user: $event })"
         />
-    </div>
+    </app-filter-group>
 </div>
 <footer class="filters-footer">
     <button type="button" class="filters-cancel" (click)="cancel()">Отмена</button>

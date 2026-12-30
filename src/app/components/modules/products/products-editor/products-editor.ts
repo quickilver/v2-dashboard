@@ -83,6 +83,9 @@ export class ProductsEditorComponent implements OnInit {
     tab = signal<string>('info');
 
     title = model<string>('');
+    seoTitle = model<string>('');
+    seoDescription = model<string>('');
+    seoKeywords = model<string>('');
     protected readonly alias = signal<string>('');
     protected readonly loadFailed = signal<boolean>(false);
     display = model<boolean>(false);
@@ -164,6 +167,9 @@ export class ProductsEditorComponent implements OnInit {
             const response = await this.productService.show(id);
             const product = response.data;
             this.title.set(product.title);
+            this.seoTitle.set(product.seo_title ?? '');
+            this.seoDescription.set(product.seo_description ?? '');
+            this.seoKeywords.set(product.seo_keywords ?? '');
             this.display.set(product.display);
             this.alias.set(this.isEditMode() ? (product.alias ?? '') : '');
             this.sku.set(this.isEditMode() ? product.sku : '');
@@ -451,6 +457,9 @@ export class ProductsEditorComponent implements OnInit {
 
             const data: ProductCreateRequest = {
                 title: this.title().trim(),
+                seo_title: this.seoTitle().trim() || null,
+                seo_description: this.seoDescription().trim() || null,
+                seo_keywords: this.seoKeywords().trim() || null,
                 alias: this.alias().trim(),
                 display: this.display(),
                 sku: this.sku().trim(),

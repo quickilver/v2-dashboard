@@ -1,0 +1,45 @@
+@use 'variables' as *;
+
+header,
+.security-status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+header {
+    margin-bottom: 20px;
+    padding-bottom: 17px;
+    border-bottom: 1px solid #dedee3;
+}
+
+h2 {
+    margin: 0;
+    font-size: 19px;
+}
+
+p {
+    margin: 6px 0 0;
+    color: #52525b;
+    font-size: 14px;
+}
+
+.security-status {
+    flex-wrap: wrap;
+}
+
+.security-icon {
+    width: 10px;
+    height: 13px;
+    border: 2px solid $primary-color;
+    border-radius: 3px 3px 7px 7px;
+}
+
+.status-badge {
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #ececea;
+    color: #52525b;
+    font-size: 13px;
+}

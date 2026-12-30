@@ -1,31 +1,94 @@
 <div class="login-wrapper">
-    <form (ngSubmit)="onSubmit()" class="login-form">
-        <div class="login-title">Вход в систему</div>
+    <section class="login-panel" aria-labelledby="login-title">
+        <form (ngSubmit)="onSubmit()" class="login-form">
+            <div class="login-form-heading">
+                <h1 id="login-title">Вход в систему</h1>
+                <p>Введите данные учётной записи для доступа к панели управления.</p>
+            </div>
 
-        <div class="form-field">
-            <app-input-field
-                label="Email"
-                placeholder="admin@admin.com"
-                type="email"
-                [(value)]="email"
-            />
-        </div>
+            <div class="login-field">
+                <label for="login-email">Email</label>
+                <div class="login-input">
+                    <app-icon name="material/mail" [size]="20" aria-hidden="true" />
+                    <input
+                        id="login-email"
+                        name="email"
+                        type="email"
+                        autocomplete="username"
+                        placeholder="admin@example.com"
+                        [ngModel]="email()"
+                        (ngModelChange)="email.set($event)"
+                        [disabled]="loading()"
+                        required
+                    />
+                </div>
+            </div>
 
-        <div class="form-field">
-            <app-input-field
-                label="Пароль"
-                placeholder="••••••••"
-                type="password"
-                [(value)]="password"
-            />
-        </div>
+            <div class="login-field">
+                <div class="login-field-label">
+                    <label for="login-password">Пароль</label>
+                    <button
+                        type="button"
+                        class="login-recovery"
+                        [attr.aria-expanded]="showRecoveryHelp()"
+                        (click)="showRecoveryHelp.set(!showRecoveryHelp())"
+                    >
+                        Забыли пароль?
+                    </button>
+                </div>
+                <div class="login-input">
+                    <app-icon name="material/key" [size]="20" aria-hidden="true" />
+                    <input
+                        id="login-password"
+                        name="password"
+                        [type]="showPassword() ? 'text' : 'password'"
+                        autocomplete="current-password"
+                        placeholder="••••••••"
+                        [ngModel]="password()"
+                        (ngModelChange)="password.set($event)"
+                        [disabled]="loading()"
+                        required
+                    />
+                    <button
+                        type="button"
+                        class="login-password-toggle"
+                        [attr.aria-label]="showPassword() ? 'Скрыть пароль' : 'Показать пароль'"
+                        [attr.aria-pressed]="showPassword()"
+                        (click)="showPassword.set(!showPassword())"
+                    >
+                        <app-icon
+                            [name]="
+                                showPassword() ? 'material/visibility_off' : 'material/visibility'
+                            "
+                            [size]="20"
+                            aria-hidden="true"
+                        />
+                    </button>
+                </div>
+                @if (showRecoveryHelp()) {
+                    <p class="login-recovery-help" role="status">
+                        Для восстановления доступа обратитесь к администратору системы.
+                    </p>
+                }
+            </div>
 
-        <button type="submit" class="primary" [disabled]="loading()">
-            @if (loading()) {
-                Вход...
-            } @else {
-                Войти
-            }
-        </button>
-    </form>
+            <label class="login-remember">
+                <input
+                    type="checkbox"
+                    name="remember"
+                    [ngModel]="remember()"
+                    (ngModelChange)="remember.set($event)"
+                    [disabled]="loading()"
+                />
+                Запомнить меня на этом устройстве
+            </label>
+
+            <button type="submit" class="primary login-submit" [disabled]="loading()">
+                {{ loading() ? 'Вход…' : 'Войти' }}
+                @if (!loading()) {
+                    <app-icon name="material/arrow_forward" [size]="16" aria-hidden="true" />
+                }
+            </button>
+        </form>
+    </section>
 </div>

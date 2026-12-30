@@ -1,92 +1,18 @@
 @use 'variables' as *;
+@use 'listing-settings' as settings;
 
-.columns-settings {
-    position: relative;
-}
-
-.columns-settings-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    font-size: 13px;
-    line-height: 16px;
-    font-weight: 500;
-    color: $main-font-color;
-    background: #ffffff;
-    border: 1px solid #e4e4e7;
-    box-shadow: $shadow;
-    border-radius: $border-radius;
-    cursor: pointer;
-    transition: 0.2s ease-in-out;
-
-    &:hover,
-    &[aria-expanded='true'] {
-        border-color: $primary-color;
-        color: $primary-color;
-    }
-
-    .toggle-icon {
-        color: #52525b;
-    }
-}
-
-.columns-settings-panel {
-    position: absolute;
-    top: calc(100% + 8px);
-    right: 0;
-    z-index: 100;
-    width: 240px;
-    padding: 12px;
-    background: #ffffff;
-    border-radius: $border-radius;
-    box-shadow: $shadow;
-    border: 1px solid $grey-light-2;
-}
-
-.columns-settings-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 10px;
-    font-weight: bold;
-    color: $main-font-color;
-}
-
-.columns-settings-close {
-    padding: 0;
-    display: grid;
-    place-items: center;
-    width: 24px;
-    height: 24px;
-    font-size: 12px;
-    color: #52525b;
-    background: none;
-    border: none;
-    cursor: pointer;
-
-    &:hover {
-        color: $main-font-color;
-    }
-}
-
-.columns-settings-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
+@include settings.dropdown('columns-settings');
 
 .columns-settings-item {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 6px 8px;
-    border-radius: $border-radius;
+    min-height: 34px;
+    padding: 6px 0;
+    border-radius: 6px;
     font-size: 14px;
-    color: $main-font-color;
+    line-height: 20px;
+    color: #18181b;
 
     &.is-visible {
         cursor: grab;
@@ -102,10 +28,11 @@
 }
 
 .columns-settings-handle {
-    width: 14px;
-    height: 18px;
-    font-size: 18px;
-    color: $grey;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 16px;
+    color: #52525b;
     user-select: none;
 }
 
@@ -115,13 +42,38 @@
     gap: 8px;
     cursor: pointer;
     flex: 1;
+    min-width: 0;
 
     input[type='checkbox'] {
+        appearance: none;
+        display: grid;
+        place-content: center;
+        flex: 0 0 17px;
+        width: 17px;
+        height: 17px;
+        margin: 0;
+        border: 1px solid $input-border-color;
+        border-radius: 4px;
+        background: #fff;
         cursor: pointer;
-    }
-}
 
-app-icon {
-    display: inline-flex;
-    fill: currentColor;
+        &:checked {
+            background: $primary-color;
+            border-color: $primary-color;
+
+            &::before {
+                content: '';
+                width: 7px;
+                height: 4px;
+                border-left: 2px solid #fff;
+                border-bottom: 2px solid #fff;
+                transform: translateY(-1px) rotate(-45deg);
+            }
+        }
+
+        &:focus-visible {
+            outline: 2px solid $primary-color;
+            outline-offset: 2px;
+        }
+    }
 }

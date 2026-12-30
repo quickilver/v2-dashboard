@@ -15,6 +15,14 @@
             </button>
             <button
                 type="button"
+                [class.is-active]="isActiveTab('seo')"
+                [attr.aria-pressed]="isActiveTab('seo')"
+                (click)="changeTab('seo')"
+            >
+                SEO
+            </button>
+            <button
+                type="button"
                 [class.is-active]="isActiveTab('parent')"
                 [attr.aria-pressed]="isActiveTab('parent')"
                 (click)="changeTab('parent')"
@@ -57,6 +65,28 @@
 
                     <app-checkbox-field label="Отображать на сайте" [(checked)]="display" />
                 </section>
+            }
+
+            @if (isActiveTab('seo')) {
+                <div class="editor-body">
+                    <app-input-field
+                        label="SEO Title"
+                        placeholder="Введите SEO заголовок"
+                        [(value)]="seoTitle"
+                    />
+
+                    <app-input-field
+                        label="SEO Description"
+                        placeholder="Введите SEO описание"
+                        [(value)]="seoDescription"
+                    />
+
+                    <app-input-field
+                        label="SEO Keywords"
+                        placeholder="Введите SEO ключевые слова"
+                        [(value)]="seoKeywords"
+                    />
+                </div>
             }
 
             @if (isActiveTab('parent')) {

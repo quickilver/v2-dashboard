@@ -27,6 +27,11 @@ import { TasksBoardComponent } from './components/modules/tasks/tasks-board/task
 export const routes: Routes = [
     { path: 'login', component: LoginComponent, title: 'Вход' },
     { path: '', component: HomepageComponent, title: 'Главная' },
+    {
+        path: 'profile',
+        loadComponent: () => import('./pages/profile/profile').then((module) => module.ProfileComponent),
+        title: 'Профиль пользователя',
+    },
     { path: 'catalog', component: CatalogPageComponent, title: 'Каталог' },
     { path: 'catalog/categories', component: CategoriesListingComponent, title: 'Категории' },
     { path: 'catalog/products', component: ProductsListingComponent, title: 'Товары' },

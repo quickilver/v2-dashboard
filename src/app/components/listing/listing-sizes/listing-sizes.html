@@ -30,9 +30,13 @@
                             type="button"
                             class="sizes-settings-item"
                             [class.is-active]="isActive(option.value)"
+                            [attr.aria-pressed]="isActive(option.value)"
                             (click)="select(option.value)"
                         >
                             {{ option.title }}
+                            @if (isActive(option.value)) {
+                                <app-icon name="material/check" [size]="16" aria-hidden="true" />
+                            }
                         </button>
                     </li>
                 }
