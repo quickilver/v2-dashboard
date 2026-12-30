@@ -6,6 +6,7 @@
 }
 
 .login-wrapper {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr) clamp(360px, 34.5vw, 520px);
     gap: clamp(20px, 2.4vw, 36px);
@@ -16,7 +17,47 @@
     background: #bfc1c4 url('/images/map.png') center / cover no-repeat;
 }
 
+.login-map-interaction {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
+.login-road-highlight {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: url('/images/map-roads.svg') center / cover no-repeat;
+    mask-image: radial-gradient(
+        circle 230px at var(--map-x, 50%) var(--map-y, 50%),
+        #000 0%,
+        #000d 40%,
+        transparent 100%
+    );
+    filter: drop-shadow(0 0 3px rgba($primary-color, 0.6));
+    transition: opacity 240ms ease-out;
+}
+
+.login-map-traffic {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: url('/images/map-traffic.svg') center / cover no-repeat;
+}
+
+.login-map-interaction:hover .login-road-highlight {
+    opacity: 1;
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+    .login-map-interaction {
+        display: none;
+    }
+}
+
 .login-panel {
+    position: relative;
     grid-column: 2;
     display: grid;
     grid-template-rows: minmax(min-content, 1fr);

@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1672" height="941" viewBox="0 0 1672 941">
+  <defs>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#f0ddff" stop-opacity=".85"/>
+      <stop offset=".35" stop-color="#a56afa" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#722ed0" stop-opacity="0"/>
+    </radialGradient>
+    <g id="firefly">
+      <circle r="10" fill="url(#glow)"/>
+      <circle r="3.1" fill="#fff" stroke="#722ed0" stroke-width="1.25"/>
+    </g>
+    <path id="road-1" d="M92 518 C140 520 161 535 212 552 L322 594 C354 605 373 627 391 661 L474 803 Q497 838 508 872"/>
+    <path id="road-2" d="M498 845 Q550 813 579 796 Q588 793 613 793 L753 794"/>
+    <path id="road-3" d="M755 817 Q801 764 865 714 Q901 681 956 655 Q997 635 1000 614 Q996 589 1015 582 Q1044 584 1081 582 Q1105 575 1108 555 Q1095 540 1120 528 Q1153 510 1186 496 L1240 449 L1407 414"/>
+    <path id="road-4" d="M626 363 Q618 434 627 511 L638 582 L647 843"/>
+    <path id="road-5" d="M642 612 L1019 613"/>
+    <path id="road-6" d="M640 694 L808 700 L864 753"/>
+    <path id="road-7" d="M725 552 L723 717 Q728 728 784 805 Q788 819 788 850"/>
+    <path id="road-8" d="M808 700 L807 520 Q803 476 805 430 Q817 383 815 341 Q815 318 800 305 L764 283"/>
+    <path id="road-9" d="M633 361 Q670 365 686 387 L747 443 L749 481 Q744 504 726 528 L726 551 L905 554 L971 555 Q987 560 1012 582"/>
+    <path id="road-10" d="M627 365 Q673 365 690 370 Q724 368 727 343 Q724 326 737 309 L794 248 L792 163 Q800 144 820 118"/>
+    <path id="road-11" d="M710 42 Q703 65 716 88 L738 105 L870 178 Q883 199 884 242 L879 264 L890 316 L884 337 L874 420 L901 431"/>
+    <path id="road-12" d="M718 86 L687 148 L685 279 Q676 299 663 321 Q652 337 652 362"/>
+    <path id="road-13" d="M653 93 L641 146 Q633 151 547 144 Q542 154 545 174 L599 299 L625 337 L625 361"/>
+    <path id="road-15" d="M635 345 L727 412 Q745 403 768 396 Q785 393 812 394 L867 395 Q896 395 927 381 L1258 235 Q1334 197 1416 156 Q1447 141 1462 127"/>
+    <path id="road-16" d="M915 402 Q932 343 966 308 Q991 285 1012 260 L1042 232 L1157 160 Q1144 137 1134 117 L1132 66"/>
+    <path id="road-17" d="M1171 219 L1210 235 Q1239 239 1277 244 L1372 239 Q1415 229 1418 234 Q1429 268 1411 292 L1381 332 Q1362 345 1335 351 Q1306 363 1301 390 L1313 463"/>
+  </defs>
+  <g opacity="0">
+    <use href="#firefly"/>
+    <animateMotion dur="28.00s" begin="-4.80s" repeatCount="indefinite">
+      <mpath href="#road-1"/>
+    </animateMotion>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.09;0.91;1" dur="28.00s" begin="-4.80s" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0">
+    <use href="#firefly"/>
+    <animateMotion dur="28.00s" begin="-17.87s" repeatCount="indefinite" calcMode="linear" keyPoints="1;0" keyTimes="0;1">
+      <mpath href="#road-1"/>
+    </animateMotion>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.09;0.91;1" dur="28.00s" begin="-17.87s" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0">
+    <use href="#firefly"/>
+    <animateMotion dur="16.00s" begin="-7.73s" repeatCount="indefinite" calcMode="linear" keyPoints="1;0" keyTimes="0;1">
+      <mpath href="#road-2"/>
+    </animateMotion>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.09;0.91;1" dur="16.00s" begin="-7.73s" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0">
+    <use href="#firefly"/>
+    <animateMotion dur="33.33s" begin="-26.40s" repeatCount="indefinite">
+      <mpath href="#road-3"/>
+    </animateMotion>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.09;0.91;1" dur="33.33s" begin="-26.40s" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0">
+    <use href="#firefly"/>
+    <animateMotion dur="33.33s" begin="-8.67s" repeatCount="indefinite">
+      <mpath href="#road-3"/>
+    </animateMotion>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.09;0.91;1" dur="33.33s" begin="-8.67s" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0">
+    <use href="#firefly"/>
+    <animateMotion dur="24.00s" begin="-2.40s" repeatCount="indefinite">
+      <mpath href="#road-4"/>
+    </animateMotion>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.09;0.91;1" dur="24.00s" begin="-2.40s" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0">
+    <use href="#firefly"/>
+    <animateMotion dur="24.00s" begin="-13.73s" repeatCount="indefinite" calcMode="linear" keyPoints="1;0" keyTimes="0;1">
+      <mpath href="#road-4"/>
+    </animateMotion>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.09;0.91;1" dur="24.00s" begin="-13.73s" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0">
+    <use href="#firefly"/>
+    <animateMotion dur="20.00s" begin="-8.13s" repeatCount="indefinite" calcMode="linear" keyPoints="1;0" keyTimes="0;1">
+      <mpath href="#road-5"/>
+    </animateMotion>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.09;0.91;1" dur="20.00s" begin="-8.13s" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0">
+    <use href="#firefly"/>
+    <animateMotion dur="16.00s" begin="-11.47s" repeatCount="indefinite">
+      <mpath href="#road-6"/>
+    </animateMotion>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.09;0.91;1" dur="16.00s" begin="-11.47s" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0">
+    <use href="#firefly"/>
+    <animateMotion dur="20.00s" begin="-0.53s" repeatCount="indefinite">
+      <mpath href="#road-7"/>
+    </animateMotion>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.09;0.91;1" dur="20.00s" begin="-0.53s" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0">
+    <use href="#firefly"/>
+    <animateMotion dur="22.67s" begin="-7.73s" repeatCount="indefinite" calcMode="linear" keyPoints="1;0" keyTimes="0;1">
+      <mpath href="#road-8"/>
+    </animateMotion>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.09;0.91;1" dur="22.67s" begin="-7.73s" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0">
+    <use href="#firefly"/>
+    <animateMotion dur="22.67s" begin="-18.40s" repeatCount="indefinite">
+      <mpath href="#road-8"/>
+    </animateMotion>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.09;0.91;1" dur="22.67s" begin="-18.40s" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0">
+    <use href="#firefly"/>
+    <animateMotion dur="25.33s" begin="-16.40s" repeatCount="indefinite">
+      <mpath href="#road-9"/>
+    </animateMotion>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.09;0.91;1" dur="25.33s" begin="-16.40s" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0">
+    <use href="#firefly"/>
+    <animateMotion dur="18.67s" begin="-17.87s" repeatCount="indefinite">
+      <mpath href="#road-10"/>
+    </animateMotion>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.09;0.91;1" dur="18.67s" begin="-17.87s" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0">
+    <use href="#firefly"/>
+    <animateMotion dur="29.33s" begin="-7.87s" repeatCount="indefinite" calcMode="linear" keyPoints="1;0" keyTimes="0;1">
+      <mpath href="#road-11"/>
+    </animateMotion>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.09;0.91;1" dur="29.33s" begin="-7.87s" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0">
+    <use href="#firefly"/>
+    <animateMotion dur="29.33s" begin="-21.73s" repeatCount="indefinite">
+      <mpath href="#road-11"/>
+    </animateMotion>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.09;0.91;1" dur="29.33s" begin="-21.73s" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0">
+    <use href="#firefly"/>
+    <animateMotion dur="16.00s" begin="-9.33s" repeatCount="indefinite">
+      <mpath href="#road-12"/>
+    </animateMotion>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.09;0.91;1" dur="16.00s" begin="-9.33s" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0">
+    <use href="#firefly"/>
+    <animateMotion dur="18.67s" begin="-16.67s" repeatCount="indefinite">
+      <mpath href="#road-13"/>
+    </animateMotion>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.09;0.91;1" dur="18.67s" begin="-16.67s" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0">
+    <use href="#firefly"/>
+    <animateMotion dur="40.00s" begin="-8.00s" repeatCount="indefinite" calcMode="linear" keyPoints="1;0" keyTimes="0;1">
+      <mpath href="#road-15"/>
+    </animateMotion>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.09;0.91;1" dur="40.00s" begin="-8.00s" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0">
+    <use href="#firefly"/>
+    <animateMotion dur="40.00s" begin="-26.80s" repeatCount="indefinite">
+      <mpath href="#road-15"/>
+    </animateMotion>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.09;0.91;1" dur="40.00s" begin="-26.80s" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0">
+    <use href="#firefly"/>
+    <animateMotion dur="25.33s" begin="-12.93s" repeatCount="indefinite">
+      <mpath href="#road-16"/>
+    </animateMotion>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.09;0.91;1" dur="25.33s" begin="-12.93s" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0">
+    <use href="#firefly"/>
+    <animateMotion dur="22.67s" begin="-18.53s" repeatCount="indefinite">
+      <mpath href="#road-17"/>
+    </animateMotion>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.09;0.91;1" dur="22.67s" begin="-18.53s" repeatCount="indefinite"/>
+  </g>
+</svg>

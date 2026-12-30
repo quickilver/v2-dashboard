@@ -46,6 +46,16 @@ describe('LoginComponent', () => {
         expect(navigate).toHaveBeenCalledWith(['/']);
     });
 
+    it('positions the road highlight at the pointer relative to the map', () => {
+        const fixture = TestBed.createComponent(LoginComponent);
+        fixture.detectChanges();
+        const map: HTMLElement = fixture.nativeElement.querySelector('.login-map-interaction');
+        vi.spyOn(map, 'getBoundingClientRect').mockReturnValue(new DOMRect(30, 20, 800, 600));
+        map.dispatchEvent(new MouseEvent('pointermove', { clientX: 280, clientY: 210 }));
+        expect(map.style.getPropertyValue('--map-x')).toBe('250px');
+        expect(map.style.getPropertyValue('--map-y')).toBe('190px');
+    });
+
     it('does not send an empty form', async () => {
         const fixture = TestBed.createComponent(LoginComponent);
         fixture.detectChanges();

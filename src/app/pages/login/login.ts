@@ -25,6 +25,13 @@ export class LoginComponent {
     readonly remember = signal<boolean>(true);
     readonly showRecoveryHelp = signal<boolean>(false);
 
+    highlightRoads(event: PointerEvent): void {
+        const map: HTMLElement = event.currentTarget as HTMLElement;
+        const bounds: DOMRect = map.getBoundingClientRect();
+        map.style.setProperty('--map-x', `${event.clientX - bounds.left}px`);
+        map.style.setProperty('--map-y', `${event.clientY - bounds.top}px`);
+    }
+
     async onSubmit(): Promise<void> {
         if (this.loading()) return;
         if (!this.email().trim() || !this.password()) {

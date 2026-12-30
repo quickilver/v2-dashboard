@@ -1,4 +1,8 @@
 <div class="login-wrapper">
+    <div class="login-map-interaction" aria-hidden="true" (pointermove)="highlightRoads($event)">
+        <div class="login-road-highlight"></div>
+        <div class="login-map-traffic"></div>
+    </div>
     <section class="login-panel" aria-labelledby="login-title">
         <form (ngSubmit)="onSubmit()" class="login-form">
             <div class="login-form-heading">
