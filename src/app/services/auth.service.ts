@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { AuthLoginResponse } from '../models/responses/auth/auth-login.response';
+import { PasskeyChallengeResponse } from '../models/responses/auth/passkey-challenge.response';
 import { ProfileUpdateModel } from '../models/profile-update.model';
 import { UserModel } from '../models/user.model';
 
@@ -30,9 +31,25 @@ export class AuthService {
         const response = await firstValueFrom(
             this.http.post<AuthLoginResponse>(this.apiUrl, { email, password }),
         );
-
         this.setSession(response, remember);
+        return response;
+    }
 
+    async passkeyOptions(): Promise<PasskeyChallengeResponse> {
+        return firstValueFrom(
+            this.http.post<PasskeyChallengeResponse>(`${this.apiUrl}/passkey/options`, {}),
+        );
+    }
+
+    async completePasskey(
+        ticket: string,
+        credential: PublicKeyCredentialJSON,
+        remember: boolean,
+    ): Promise<AuthLoginResponse> {
+        const response = await firstValueFrom(
+            this.http.post<AuthLoginResponse>(`${this.apiUrl}/passkey`, { ticket, credential }),
+        );
+        this.setSession(response, remember);
         return response;
     }
 

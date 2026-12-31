@@ -22,7 +22,9 @@ export class OrdersAccountTabComponent {
     contactLastName = model<string>('');
     contactMiddleName = model<string>('');
 
-    onAccountChange(account: AccountModel | null): void {
+    protected onAccountChange(account: AccountModel | null): void {
+        this.selectedAccount.set(account);
+
         if (!account) {
             return;
         }

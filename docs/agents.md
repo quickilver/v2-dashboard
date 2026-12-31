@@ -262,14 +262,13 @@ export class <Entity>EditorComponent implements OnInit {
 
 ### Количество строк на странице (кнопка `pageSize`)
 
-Кнопка выводится только при `[pageSizable]="true"` (по умолчанию скрыта).
+Выбор количества строк включён по умолчанию и виден, когда в выборке есть записи. Пагинатор появляется, если у выборки больше одной страницы.
 Варианты: 20, 50 (по умолчанию), 100. Выбор эмитится через `pageSizeChange`,
 листинг-родитель обновляет свой `pageSize`, сбрасывает `page` на 1 и перезапрашивает данные.
 
 ```html
 <app-listing
     ...
-    [pageSizable]="true"
     [pageSize]="pageSize()"
     (pageSizeChange)="onPageSizeChange($event)"
 />

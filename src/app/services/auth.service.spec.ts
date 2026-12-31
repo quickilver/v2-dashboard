@@ -52,7 +52,7 @@ describe('AuthService session storage', () => {
 
     it('keeps the existing default persistent session and restores it', async () => {
         const auth: AuthService = TestBed.inject(AuthService);
-        const login: Promise<AuthLoginResponse> = auth.login(user.email, 'test-password');
+        const login = auth.login(user.email, 'test-password');
         const request = TestBed.inject(HttpTestingController).expectOne(
             `${environment.apiUrl}/login`,
         );
@@ -67,11 +67,36 @@ describe('AuthService session storage', () => {
         expect(restored.user()?.name).toBe('Test');
     });
 
+    it('requests a discoverable challenge without credentials and stores the token only after assertion', async () => {
+        const auth: AuthService = TestBed.inject(AuthService);
+        const first = auth.passkeyOptions();
+        const challenge = { ticket: 'ticket', options: { challenge: 'abc' } };
+        const options = TestBed.inject(HttpTestingController).expectOne(
+            `${environment.apiUrl}/login/passkey/options`,
+        );
+        expect(options.request.body).toEqual({});
+        options.flush(challenge);
+        expect(await first).toEqual(challenge);
+        expect(auth.isAuthenticated()).toBe(false);
+        expect(window.localStorage.getItem('auth_token')).toBeNull();
+        expect(window.sessionStorage.getItem('auth_token')).toBeNull();
+        const credential = { id: 'key' } as PublicKeyCredentialJSON;
+        const second = auth.completePasskey('ticket', credential, false);
+        const request = TestBed.inject(HttpTestingController).expectOne(
+            `${environment.apiUrl}/login/passkey`,
+        );
+        expect(request.request.body).toEqual({ ticket: 'ticket', credential });
+        request.flush(response);
+        await second;
+        expect(auth.isAuthenticated()).toBe(true);
+        expect(window.sessionStorage.getItem('auth_token')).toBe('Bearer test-token');
+    });
+
     it('uses only session storage when remember is unchecked and updates the same profile storage', async () => {
         window.localStorage.setItem('auth_token', 'old-token');
         window.localStorage.setItem('auth_user', JSON.stringify(user));
         const auth: AuthService = TestBed.inject(AuthService);
-        const login: Promise<AuthLoginResponse> = auth.login(user.email, 'test-password', false);
+        const login = auth.login(user.email, 'test-password', false);
         TestBed.inject(HttpTestingController)
             .expectOne(`${environment.apiUrl}/login`)
             .flush(response);

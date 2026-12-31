@@ -11,7 +11,7 @@ export class FilterGroupComponent {
     readonly title = input.required<string>();
     readonly count = input<number>(0);
 
-    protected readonly expanded = signal<boolean>(true);
+    protected readonly expanded = signal<boolean>(false);
 
     protected toggle(): void {
         this.expanded.update((expanded) => !expanded);

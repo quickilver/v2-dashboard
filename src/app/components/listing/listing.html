@@ -231,7 +231,7 @@
         }
     </div>
 
-    @if (pageSizable() || (!loading() && totalPages() > 1)) {
+    @if (!loading() && hasRecords() && (pageSizable() || totalPages() > 1)) {
         <div class="pagination">
             @if (pageSizable()) {
                 <div class="page-size">
@@ -244,7 +244,7 @@
                 </div>
             }
 
-            @if (!loading() && (totalPages() > 1 || (pageSizable() && meta()))) {
+            @if (totalPages() > 1) {
                 <nav class="page-buttons" aria-label="Страницы списка">
                     <button
                         type="button"

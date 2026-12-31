@@ -12,7 +12,7 @@
             label="Клиент"
             placeholder="Поиск клиента"
             [(search)]="accountSearch"
-            [(value)]="selectedAccount"
+            [value]="selectedAccount()"
             (valueChange)="onAccountChange($event)"
         />
     </div>

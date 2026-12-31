@@ -43,3 +43,47 @@ p {
     color: #52525b;
     font-size: 13px;
 }
+
+.status-badge.enabled {
+    background: #e4f7ea;
+    color: #24733b;
+}
+
+.security-action {
+    margin-top: 16px;
+}
+
+.security-form {
+    display: grid;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.security-form > input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid $input-border-color;
+    border-radius: $input-radius;
+}
+
+.security-buttons,
+.recovery-toggle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.recovery-codes {
+    margin-top: 16px;
+    padding: 12px;
+    background: $primary-light-color;
+    border-radius: $border-radius;
+
+    pre {
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+        font-size: 12px;
+        user-select: all;
+    }
+}

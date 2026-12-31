@@ -7,7 +7,7 @@
         <form (ngSubmit)="onSubmit()" class="login-form">
             <div class="login-form-heading">
                 <h1 id="login-title">Вход в систему</h1>
-                <p>Введите данные учётной записи для доступа к панели управления.</p>
+                <p>Введите данные учётной записи или используйте ключ доступа.</p>
             </div>
 
             <div class="login-field">
@@ -88,10 +88,20 @@
             </label>
 
             <button type="submit" class="primary login-submit" [disabled]="loading()">
-                {{ loading() ? 'Вход…' : 'Войти' }}
+                {{ loading() && !passkeyLoading() ? 'Вход…' : 'Войти' }}
                 @if (!loading()) {
                     <app-icon name="material/arrow_forward" [size]="16" aria-hidden="true" />
                 }
+            </button>
+            <div class="login-method-divider"><span>или</span></div>
+            <button
+                type="button"
+                class="login-passkey"
+                [disabled]="loading()"
+                (click)="loginWithPasskey()"
+            >
+                <app-icon name="material/key" [size]="20" aria-hidden="true" />
+                {{ passkeyLoading() ? 'Подтверждение…' : 'Войти с ключом доступа' }}
             </button>
         </form>
     </section>

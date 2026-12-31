@@ -56,7 +56,7 @@ export class ListingComponent {
     availableColumns = input<ListingColumn[]>([]);
     columnsStorageKey = input<string>('');
     sizable = input<boolean>(false);
-    pageSizable = input<boolean>(false);
+    pageSizable = input<boolean>(true);
     pageSizeLabel = input<string>('строк на странице');
     emptyText = input<string>('Нет данных');
     selectable = input<boolean>(false);
@@ -157,6 +157,10 @@ export class ListingComponent {
         this.tableSize.set(size);
         this.listingSizesService.saveSize(this.columnsStorageKey(), size);
     }
+
+    protected readonly hasRecords = computed<boolean>(
+        () => (this.meta()?.total ?? this.data().length) > 0,
+    );
 
     totalPages = computed(() => {
         return this.meta()?.last_page ?? 1;

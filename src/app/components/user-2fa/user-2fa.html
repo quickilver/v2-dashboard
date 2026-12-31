@@ -1,14 +1,113 @@
 <header>
     <div>
         <h2 id="profile-security-title">Безопасность</h2>
-        <p>Защита входа в панель</p>
+        <p>Способы входа в панель</p>
     </div>
     <span class="security-icon" aria-hidden="true"></span>
 </header>
 <div class="security-status">
     <div>
-        <strong>Двухфакторная защита</strong>
-        <p>Подтверждение входа через приложение</p>
+        <strong>Ключ доступа</strong>
+        <p>Ключ доступа Chrome · Touch ID / PIN</p>
     </div>
-    <span class="status-badge">Недоступна</span>
+    <span class="status-badge" [class.enabled]="status()?.enabled">
+        {{
+            loadError()
+                ? 'Ошибка загрузки'
+                : !status()
+                  ? 'Проверка…'
+                  : status()?.enabled
+                    ? 'Подключён'
+                    : 'Не подключён'
+        }}
+    </span>
 </div>
+@if (loadError()) {
+    <button type="button" (click)="load()">Повторить</button>
+} @else if (status(); as current) {
+    @if (current.enabled) {
+        <p>
+            Можно войти ключом доступа без пароля или обычным логином и паролем. Резервных кодов для
+            отключения ключа:
+            {{ current.recovery_codes_remaining }}.
+        </p>
+    } @else {
+        <p>
+            Добавьте ключ доступа в Google Password Manager или другое хранилище ключей вашего
+            устройства.
+        </p>
+    }
+    @if (!current.available) {
+        <p role="status">Ключи доступа не настроены для этого адреса панели.</p>
+    } @else if (!current.enabled && !supported()) {
+        <p role="status">
+            Откройте панель в актуальной версии Chrome через защищённый адрес или localhost.
+        </p>
+    } @else if (!editing()) {
+        <button
+            type="button"
+            class="primary security-action"
+            (click)="editing.set(true)"
+            [disabled]="busy()"
+        >
+            {{ current.enabled ? 'Отключить ключ' : 'Подключить ключ доступа' }}
+        </button>
+    } @else {
+        <form class="security-form" (ngSubmit)="submit()">
+            <label for="security-password">Текущий пароль</label>
+            <input
+                id="security-password"
+                name="securityPassword"
+                type="password"
+                autocomplete="current-password"
+                [ngModel]="password()"
+                (ngModelChange)="password.set($event)"
+                [disabled]="busy()"
+                required
+            />
+            @if (current.enabled) {
+                <label class="recovery-toggle">
+                    <input
+                        type="checkbox"
+                        name="recoveryMode"
+                        [ngModel]="recoveryMode()"
+                        (ngModelChange)="recoveryMode.set($event)"
+                        [disabled]="busy()"
+                    />
+                    Использовать резервный код
+                </label>
+                @if (recoveryMode()) {
+                    <label for="security-recovery">Резервный код</label>
+                    <input
+                        id="security-recovery"
+                        name="securityRecovery"
+                        [ngModel]="recoveryCode()"
+                        (ngModelChange)="recoveryCode.set($event)"
+                        [disabled]="busy()"
+                        required
+                    />
+                }
+            }
+            <div class="security-buttons">
+                <button type="submit" class="primary" [disabled]="busy() || !password()">
+                    {{ busy() ? 'Подтверждение…' : current.enabled ? 'Отключить' : 'Создать ключ' }}
+                </button>
+                <button type="button" [disabled]="busy()" (click)="cancel()">Отмена</button>
+            </div>
+        </form>
+    }
+}
+@if (codes().length) {
+    <div class="recovery-codes">
+        <strong>Сохраните резервные коды</strong>
+        <p>
+            Резервные коды нужны для отключения ключа при его потере. Каждый код действует один раз.
+            Они больше не отображаются после закрытия или обновления страницы.
+        </p>
+        <pre>{{ codes().join('\n') }}</pre>
+        <div class="security-buttons">
+            <button type="button" (click)="copyCodes()">Скопировать</button>
+            <button type="button" class="primary" (click)="codes.set([])">Я сохранил</button>
+        </div>
+    </div>
+}

@@ -5,10 +5,14 @@ import { AuthService } from '../../services/auth.service';
 import { IconService } from '../../services/icon.service';
 import { NotificationService } from '../../services/notification.service';
 import { LoginComponent } from './login';
+import { PasskeyService } from '../../services/passkey.service';
 
 describe('LoginComponent', () => {
     const login = vi.fn();
     const navigate = vi.fn();
+    const completePasskey = vi.fn();
+    const passkeyOptions = vi.fn();
+    const assertPasskey = vi.fn();
     const error = vi.fn();
 
     beforeEach(() => {
@@ -17,7 +21,19 @@ describe('LoginComponent', () => {
         navigate.mockResolvedValue(true);
         TestBed.configureTestingModule({
             providers: [
-                { provide: AuthService, useValue: { login, user: () => ({ name: 'Test' }) } },
+                {
+                    provide: AuthService,
+                    useValue: {
+                        login,
+                        passkeyOptions,
+                        completePasskey,
+                        user: () => ({ name: 'Test' }),
+                    },
+                },
+                {
+                    provide: PasskeyService,
+                    useValue: { assert: assertPasskey, supported: () => true },
+                },
                 { provide: Router, useValue: { navigate } },
                 { provide: IconService, useValue: { getContent: async () => '' } },
                 { provide: NotificationService, useValue: { success: vi.fn(), error } },
@@ -54,6 +70,21 @@ describe('LoginComponent', () => {
         map.dispatchEvent(new MouseEvent('pointermove', { clientX: 280, clientY: 210 }));
         expect(map.style.getPropertyValue('--map-x')).toBe('250px');
         expect(map.style.getPropertyValue('--map-y')).toBe('190px');
+    });
+
+    it('logs in with a key without requiring email or password', async () => {
+        passkeyOptions.mockResolvedValue({ ticket: 'ticket', options: { challenge: 'abc' } });
+        assertPasskey.mockResolvedValue({ id: 'key' });
+        completePasskey.mockResolvedValue({});
+        const fixture = TestBed.createComponent(LoginComponent);
+        fixture.detectChanges();
+        expect(fixture.nativeElement.textContent).toContain('Войти с ключом доступа');
+        await fixture.componentInstance.loginWithPasskey();
+        expect(login).not.toHaveBeenCalled();
+        expect(passkeyOptions).toHaveBeenCalledWith();
+        expect(assertPasskey).toHaveBeenCalledWith({ challenge: 'abc' });
+        expect(completePasskey).toHaveBeenCalledWith('ticket', { id: 'key' }, true);
+        expect(navigate).toHaveBeenCalledWith(['/']);
     });
 
     it('does not send an empty form', async () => {

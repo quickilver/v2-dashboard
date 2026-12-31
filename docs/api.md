@@ -41,7 +41,9 @@
 { "email": "user@example.com", "password": "secret" }
 ```
 
-- **Ответ:** `AuthLoginResponse` — `token_type`, `access_token`, `user`.
+- **Ответ:** `AuthLoginResponse` — `token_type`, `access_token`, `user` (200), независимо от подключения ключа.
+- **Вход с ключом доступа (альтернатива паролю):** отдельная кнопка запрашивает `POST /login/passkey/options` без email/пароля, браузер выбирает discoverable credential через `navigator.credentials.get()`. `POST /login/passkey` отправляет `{ ticket, credential }`, после успешной проверки токен сохраняется согласно «Запомнить меня». Резервный код не является способом входа.
+- **Профиль → Безопасность:** `GET /profile/passkey` загружает статус. `POST /profile/passkey/register-options` и `POST /profile/passkey/register` регистрируют ключ через `navigator.credentials.create()` после текущего пароля; 8 резервных кодов видны только после регистрации. Отключение — `POST /profile/passkey/disable-options`, затем `POST /profile/passkey/disable` с подтверждением ключом или кодом. Chrome должен поддерживать WebAuthn JSON API, страница — HTTPS либо localhost.
 
 ---
 
