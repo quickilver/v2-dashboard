@@ -52,7 +52,7 @@
             @if (isActiveTab('info')) {
                 <div class="order-info-cards">
                     @if (isEditMode() && order(); as currentOrder) {
-                        <section class="editor-body order-summary-card">
+                        <section class="editor-card editor-card-body order-summary-card">
                             <div class="info-block">
                                 <div class="info-row">
                                     <span class="info-label">ID</span>
@@ -76,7 +76,7 @@
                         </section>
                     }
 
-                    <section class="editor-body">
+                    <section class="editor-card editor-card-body">
                         <app-select-field
                             label="Статус"
                             placeholder="Выберите статус"

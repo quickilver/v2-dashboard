@@ -77,6 +77,14 @@ export const routes: Routes = [
     { path: 'suppliers', component: SuppliersListingComponent, title: 'Контрагенты' },
     { path: 'content/pages', component: PagesListingComponent, title: 'Страницы' },
     { path: 'content/slides', component: SlidesListingComponent, title: 'Слайды' },
+    {
+        path: 'content/templates',
+        loadComponent: () =>
+            import('./components/modules/templates/templates-listing/templates-listing').then(
+                (module) => module.TemplatesListingComponent,
+            ),
+        title: 'Шаблоны',
+    },
     { path: 'orders/statuses', component: StatusesListingComponent, title: 'Статусы' },
     { path: 'orders/payments', component: PaymentsListingComponent, title: 'Способы оплаты' },
     { path: 'orders/deliveries', component: DeliveriesListingComponent, title: 'Способы доставки' },

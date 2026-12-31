@@ -15,7 +15,7 @@
 
         <div class="editor-form">
             @if (isActiveTab('info')) {
-                <div class="editor-body">
+                <div class="editor-card editor-card-body">
                     <app-receive-form
                         [(storeId)]="storeId"
                         [(priceId)]="priceId"
@@ -27,7 +27,7 @@
             }
 
             @if (isActiveTab('products')) {
-                <div class="editor-body editor-body--products">
+                <div class="editor-card editor-card-body editor-body--products">
                     <app-products-list-field
                         searchLabel="Добавьте товар для поступления через поиск"
                         (productSelected)="onProductSelected($event)"

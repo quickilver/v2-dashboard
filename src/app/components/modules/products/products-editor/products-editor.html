@@ -103,49 +103,55 @@
         <div class="editor-form">
             @if (isActiveTab('info')) {
                 <div class="info-cards">
-                    <section class="editor-body">
-                        <div class="card-heading">
+                    <section class="editor-card">
+                        <header class="editor-card-header">
                             <h2>Основная информация</h2>
                             <span class="required-note">Обязательные поля</span>
+                        </header>
+                        <div class="editor-card-body">
+                            @if (isEditMode()) {
+                                <app-input-field label="ID" [value]="id() ?? ''" [readonly]="true"/>
+                            }
+                            <app-input-field
+                                label="Название товара"
+                                placeholder="Введите название товара"
+                                [(value)]="title"
+                            />
+                            <app-input-field
+                                label="Алиас"
+                                placeholder="Введите алиас (URL)"
+                                [maxLength]="255"
+                                [value]="alias()"
+                                (valueChange)="alias.set($event.toString())"
+                            />
+                            <app-input-field
+                                label="Артикул (SKU)"
+                                placeholder="Введите артикул"
+                                [(value)]="sku"
+                            />
                         </div>
-                        @if (isEditMode()) {
-                            <app-input-field label="ID" [value]="id() ?? ''" [readonly]="true"/>
-                        }
-                        <app-input-field
-                            label="Название товара"
-                            placeholder="Введите название товара"
-                            [(value)]="title"
-                        />
-                        <app-input-field
-                            label="Алиас"
-                            placeholder="Введите алиас (URL)"
-                            [maxLength]="255"
-                            [value]="alias()"
-                            (valueChange)="alias.set($event.toString())"
-                        />
-                        <app-input-field
-                            label="Артикул (SKU)"
-                            placeholder="Введите артикул"
-                            [(value)]="sku"
-                        />
                     </section>
-                    <section class="editor-body">
-                        <h2>Настройки вывода</h2>
-                        <div class="status-switch" role="group" aria-label="Видимость товара">
-                            <button
-                                type="button"
-                                [attr.aria-pressed]="display()"
-                                (click)="display.set(true)"
-                            >
-                                Активен
-                            </button>
-                            <button
-                                type="button"
-                                [attr.aria-pressed]="!display()"
-                                (click)="display.set(false)"
-                            >
-                                Скрыт
-                            </button>
+                    <section class="editor-card">
+                        <header class="editor-card-header">
+                            <h2>Настройки вывода</h2>
+                        </header>
+                        <div class="editor-card-body">
+                            <div class="status-switch" role="group" aria-label="Видимость товара">
+                                <button
+                                    type="button"
+                                    [attr.aria-pressed]="display()"
+                                    (click)="display.set(true)"
+                                >
+                                    Активен
+                                </button>
+                                <button
+                                    type="button"
+                                    [attr.aria-pressed]="!display()"
+                                    (click)="display.set(false)"
+                                >
+                                    Скрыт
+                                </button>
+                            </div>
                         </div>
                     </section>
                 </div>
@@ -177,7 +183,7 @@
             }
 
             @if (isActiveTab('seo')) {
-                <div class="editor-body">
+                <div class="editor-card editor-card-body">
                     <app-input-field
                         label="SEO Title"
                         placeholder="Введите SEO заголовок"
@@ -200,7 +206,7 @@
 
             @if (isActiveTab('categories')) {
                 <div class="info-cards categories-cards">
-                    <section class="editor-body">
+                    <section class="editor-card editor-card-body">
                         <div class="category-tools">
                             <label class="category-search">
                                 <app-icon name="material/search" [size]="15" aria-hidden="true"/>
@@ -232,8 +238,8 @@
                             (categorySelected)="rememberCategory($event)"
                         />
                     </section>
-                    <section class="editor-body">
-                        <div class="card-heading">
+                    <section class="editor-card">
+                        <header class="editor-card-header">
                             <h2>
                                 Выбранные <span class="count">{{ categoriesCount() }}</span>
                             </h2>
@@ -246,32 +252,34 @@
                                     Сбросить
                                 </button>
                             }
+                        </header>
+                        <div class="editor-card-body">
+                            @for (category of selectedCategories(); track category.id) {
+                                <div class="selected-category">
+                                    <span>{{ category.title }}</span>
+                                    <button
+                                        type="button"
+                                        class="product-close"
+                                        [attr.aria-label]="'Убрать: ' + category.title"
+                                        (click)="removeCategory(category.id)"
+                                    >
+                                        <app-icon
+                                            name="material/close"
+                                            [size]="14"
+                                            aria-hidden="true"
+                                        />
+                                    </button>
+                                </div>
+                            } @empty {
+                                <div class="muted">Категории не выбраны</div>
+                            }
                         </div>
-                        @for (category of selectedCategories(); track category.id) {
-                            <div class="selected-category">
-                                <span>{{ category.title }}</span>
-                                <button
-                                    type="button"
-                                    class="product-close"
-                                    [attr.aria-label]="'Убрать: ' + category.title"
-                                    (click)="removeCategory(category.id)"
-                                >
-                                    <app-icon
-                                        name="material/close"
-                                        [size]="14"
-                                        aria-hidden="true"
-                                    />
-                                </button>
-                            </div>
-                        } @empty {
-                            <div class="muted">Категории не выбраны</div>
-                        }
                     </section>
                 </div>
             }
 
             @if (isActiveTab('prices')) {
-                <section class="editor-body editor-rows" aria-label="Типы цен">
+                <section class="editor-card editor-card-body editor-rows" aria-label="Типы цен">
                     @for (price of prices(); track price.id) {
                         <label class="inline-field">
                             <span class="field-label">{{ price.title }}</span>
@@ -294,7 +302,7 @@
             }
 
             @if (isActiveTab('stores')) {
-                <section class="editor-body editor-rows" aria-label="Остатки по складам">
+                <section class="editor-card editor-card-body editor-rows" aria-label="Остатки по складам">
                     @for (store of stores(); track store.id) {
                         <div class="inline-field">
                             <span class="field-label">{{ store.title }}</span>
@@ -312,7 +320,7 @@
                 </section>
             }
 
-            <div class="editor-body" [style.display]="isActiveTab('tags') ? null : 'none'">
+            <div class="editor-card editor-card-body" [style.display]="isActiveTab('tags') ? null : 'none'">
                 <app-tags-field
                     modelType="product"
                     [active]="isActiveTab('tags')"
@@ -327,8 +335,8 @@
             }
 
             @if (isActiveTab('media')) {
-                <section class="product-media-card" aria-label="Медиафайлы">
-                    <header class="media-toolbar">
+                <section class="editor-card product-media-card" aria-label="Медиафайлы">
+                    <header class="editor-card-header media-toolbar">
                         <div class="media-search-actions">
                             <button
                                 type="button"

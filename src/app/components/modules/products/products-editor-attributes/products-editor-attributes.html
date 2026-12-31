@@ -1,6 +1,8 @@
-<section class="attribute-card">
-    <h2>Добавить характеристику</h2>
-    <div class="attributes-add">
+<section class="editor-card">
+    <header class="editor-card-header">
+        <h2>Добавить характеристику</h2>
+    </header>
+    <div class="editor-card-body attributes-add">
         <app-autocomplete-attributes-values-field
             [(value)]="newAttribute"
             attributePlaceholder="Характеристика"
@@ -12,9 +14,9 @@
 </section>
 
 @if (attributes().length === 0) {
-    <div class="attribute-card attributes-empty">Нет характеристик</div>
+    <div class="editor-card attributes-empty">Нет характеристик</div>
 } @else {
-    <div class="attribute-card attributes-table">
+    <div class="editor-card attributes-table">
         <table>
             <thead>
                 <tr>

@@ -1,6 +1,6 @@
 @if (compact()) {
     <form class="create-attribute" (ngSubmit)="onSave()">
-        <div class="editor-body">
+        <div class="editor-card editor-card-body">
         <label class="attribute-name">
             Название
             <input
@@ -46,7 +46,7 @@
 
             <div class="editor-form">
                 @if (isActiveTab('info')) {
-                    <div class="editor-body">
+                    <div class="editor-card editor-card-body">
                         <app-input-field
                             label="GUID"
                             placeholder="Введите GUID характеристики"

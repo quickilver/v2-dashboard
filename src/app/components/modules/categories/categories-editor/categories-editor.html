@@ -33,7 +33,7 @@
 
         <div class="editor-form">
             @if (isActiveTab('info')) {
-                <section class="editor-body category-info-card">
+                <section class="editor-card editor-card-body category-info-card">
                     @if (isEditMode()) {
                         <app-input-field label="ID" [value]="id() ?? ''" [readonly]="true" />
                     }
@@ -68,7 +68,7 @@
             }
 
             @if (isActiveTab('seo')) {
-                <div class="editor-body">
+                <div class="editor-card editor-card-body">
                     <app-input-field
                         label="SEO Title"
                         placeholder="Введите SEO заголовок"
@@ -90,7 +90,7 @@
             }
 
             @if (isActiveTab('parent')) {
-                <div class="editor-body">
+                <div class="editor-card editor-card-body">
                     <app-categories-tree
                         [parentId]="0"
                         [selectable]="true"

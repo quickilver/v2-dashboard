@@ -186,7 +186,7 @@ export class <Entity>EditorComponent implements OnInit {
     </div>
     <div class="editor-form">
         @if (isActiveTab('info')) {
-        <div class="editor-body"><!-- поля --></div>
+        <div class="editor-card editor-card-body"><!-- поля --></div>
         }
     </div>
     <div class="editor-actions">
@@ -198,6 +198,24 @@ export class <Entity>EditorComponent implements OnInit {
     }
 </div>
 ```
+
+Используй общие карточки для блоков полей в попап-редакторах. Без заголовка
+`editor-card editor-card-body` размещаются на одном элементе. Для карточки с заголовком
+используй отдельный `editor-card-header` с разделительной линией на всю ширину.
+
+```html
+<section class="editor-card">
+    <header class="editor-card-header">
+        <h2>Основная информация</h2>
+    </header>
+    <div class="editor-card-body">
+        <!-- поля -->
+    </div>
+</section>
+```
+
+Фон, рамка, скругление, тень и отступы задаются в `src/styles/_editor.scss`.
+Компонентные стили используются для раскладки, специфичной для редактора.
 
 ## 6. Чек-лист: добавить новый модуль
 

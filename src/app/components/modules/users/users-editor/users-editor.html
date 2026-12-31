@@ -15,7 +15,7 @@
 
         <div class="editor-form">
             @if (isActiveTab('info')) {
-                <div class="editor-body">
+                <div class="editor-card editor-card-body">
                     <app-input-field
                         label="Имя"
                         placeholder="Введите имя пользователя"
@@ -38,7 +38,7 @@
             }
 
             @if (isActiveTab('modules')) {
-                <div class="editor-body modules-list">
+                <div class="editor-card editor-card-body modules-list">
                     @for (item of flatModules(); track item.module.id) {
                         <label class="checkbox-label parent">
                             <input

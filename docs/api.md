@@ -607,3 +607,7 @@ GET /products/smart-search?smart_search=масло&per_page=5 ищет по сл
 ### Проверка Telegram
 
 `POST /api/settings/telegram/check` — без тела, с правом settings. Отправляет фиксированное тестовое сообщение по сохранённым параметрам; возвращает `{ message: string }` или понятную ошибку, без токена.
+
+## Шаблоны
+
+`GET /templates` возвращает список с пагинацией и поиском по названию или ключу. `GET /templates/{id}` возвращает один шаблон. `POST /templates` и `PUT /templates/{id}` принимают `title`, уникальный `key` и массив `content`, например `[{"key":"heading","value":"Заголовок"}]`. Удаление выполняется через `DELETE /templates/{id}`.

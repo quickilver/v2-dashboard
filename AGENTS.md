@@ -55,6 +55,7 @@ npm run refactor   # форматирование Prettier по src/**
 - **Именование файлов:** `kebab-case` (`products-listing.ts`), классы — `PascalCase` (`ProductsListingComponent`).
 - **Селекторы:** префикс `app-` (`app-products-listing`).
 - **Стили:** SCSS, общие переменные и миксины в `src/styles/` (`_variables.scss`, `_listing.scss`, `_fields.scss`, `_editor.scss`).
+- **Попап-редакторы:** для блоков полей используй общие стили из `src/styles/_editor.scss`. Карточка без заголовка получает классы `editor-card editor-card-body` на одном элементе. Карточка с заголовком содержит `editor-card-header` с разделительной линией на всю ширину и отдельный `editor-card-body` с полями. Общие правила оформления задавай в `_editor.scss`, локальные оставляй для раскладки конкретного редактора.
 - **Типизация:** все переменные и параметры типизированы; избегай `any`.
 
 ## Работа с API

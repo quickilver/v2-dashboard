@@ -15,7 +15,7 @@
 
         <div class="editor-form">
             @if (isActiveTab('info')) {
-                <div class="editor-body">
+                <div class="editor-card editor-card-body">
                     <app-input-field
                         label="Название"
                         placeholder="Введите название задачи"
@@ -57,7 +57,7 @@
             }
 
             @if (isActiveTab('comments')) {
-                <div class="editor-body editor-placeholder">Раздел в разработке</div>
+                <div class="editor-card editor-card-body editor-placeholder">Раздел в разработке</div>
             }
         </div>
 

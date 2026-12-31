@@ -5,27 +5,10 @@
     gap: 16px;
 }
 
-.attribute-card {
-    border: 1px solid #e4e4e7;
-    border-radius: $border-radius;
-    background: white;
-    box-shadow: $shadow;
-
-    h2 {
-        margin: 0;
-        padding: 14px 20px;
-        border-bottom: 1px solid #e4e4e7;
-        font-size: 15px;
-        line-height: 22px;
-    }
-}
-
 .attributes-add {
-    display: flex;
-    flex-wrap: wrap;
+    flex-flow: row wrap;
     align-items: center;
     gap: 10px;
-    padding: 20px;
 
     app-autocomplete-attributes-values-field {
         flex: 1 1 250px;

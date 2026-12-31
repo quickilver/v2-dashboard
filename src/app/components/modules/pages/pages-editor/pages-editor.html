@@ -19,7 +19,7 @@
 
         <div class="editor-form">
             @if (isActiveTab('info')) {
-                <div class="editor-body">
+                <div class="editor-card editor-card-body">
                     <app-input-field
                         label="Название"
                         placeholder="Введите название страницы"
@@ -40,7 +40,7 @@
             }
 
             @if (isActiveTab('seo')) {
-                <div class="editor-body">
+                <div class="editor-card editor-card-body">
                     <app-input-field
                         label="SEO Title"
                         placeholder="Введите SEO заголовок"
@@ -62,17 +62,14 @@
             }
 
             @if (isActiveTab('content')) {
-                <div class="editor-body editor-body--full">
-                    <app-wyswig-field
-                        class="page-content"
-                        label="Контент"
-                        placeholder="Введите содержимое страницы"
-                        [(value)]="content"
-                    />
-                </div>
+                <app-wyswig-field
+                    class="page-content fill-height"
+                    placeholder="Введите содержимое страницы"
+                    [(value)]="content"
+                />
             }
 
-            <div class="editor-body" [style.display]="isActiveTab('tags') ? null : 'none'">
+            <div class="editor-card editor-card-body" [style.display]="isActiveTab('tags') ? null : 'none'">
                 <app-tags-field modelType="page"
                     [active]="isActiveTab('tags')"
                     [disabled]="saving()"

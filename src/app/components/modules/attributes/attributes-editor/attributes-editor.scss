@@ -5,15 +5,9 @@
     flex-direction: column;
     color: #18181b;
 
-    .editor-body {
+    .editor-card-body {
         display: grid;
-        gap: 12px;
         margin: 20px;
-        padding: 16px;
-        border: 1px solid #e4e4e7;
-        border-radius: $border-radius;
-        background: #fff;
-        box-shadow: $shadow;
     }
 }
 

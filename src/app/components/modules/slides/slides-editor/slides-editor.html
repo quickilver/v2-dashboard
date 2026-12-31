@@ -14,7 +14,7 @@
         </div>
 
         <div class="editor-form">
-            <div class="editor-body" [style.display]="tab() === 'info' ? null : 'none'">
+            <div class="editor-card editor-card-body" [style.display]="tab() === 'info' ? null : 'none'">
                 <app-picture-field
                     [picture]="picture()"
                     [disabled]="saving()"
@@ -28,7 +28,7 @@
                 <app-checkbox-field label="Отображать на сайте" [(checked)]="display" />
             </div>
 
-            <div class="editor-body" [style.display]="tab() === 'tags' ? null : 'none'">
+            <div class="editor-card editor-card-body" [style.display]="tab() === 'tags' ? null : 'none'">
                 <app-tags-field
                     modelType="slide"
                     [active]="tab() === 'tags'"

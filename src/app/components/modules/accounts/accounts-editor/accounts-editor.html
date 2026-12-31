@@ -20,7 +20,7 @@
 
         <div class="editor-form">
             @if (isActiveTab('info')) {
-                <div class="editor-body">
+                <div class="editor-card editor-card-body">
                     @if (isEditMode()) {
                         <app-input-field label="ID" [value]="id() ?? ''" [readonly]="true" />
                     }
@@ -62,7 +62,7 @@
             }
 
             @if (isActiveTab('orders')) {
-                <div class="editor-body">
+                <div class="editor-card editor-card-body">
                     @if (ordersCount() > 0) {
                         <div class="orders-list">
                             <!-- Список заказов появится после реализации модуля заказов -->
@@ -73,7 +73,7 @@
                 </div>
             }
 
-            <div class="editor-body" [style.display]="isActiveTab('tags') ? null : 'none'">
+            <div class="editor-card editor-card-body" [style.display]="isActiveTab('tags') ? null : 'none'">
                 <app-tags-field
                     modelType="account"
                     [active]="isActiveTab('tags')"

@@ -1,8 +1,6 @@
 @use 'variables' as *;
 
-.editor-form .editor-body.modules-list {
-    display: flex;
-    flex-direction: column;
+.editor-form .editor-card-body.modules-list {
     gap: 0;
 
     .checkbox-label {
