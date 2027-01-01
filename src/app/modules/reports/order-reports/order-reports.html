@@ -64,8 +64,8 @@
                         </div>
 
                         @if (!isCollapsed(day.date)) {
-                            <div class="report-day-body">
-                                <table class="report-table">
+                            <div class="data-table-scroll">
+                                <table class="data-table data-table--hover report-table">
                                     <thead>
                                         <tr>
                                             <th class="col-time">Время</th>
@@ -73,8 +73,8 @@
                                             <th class="col-account">Покупатель</th>
                                             <th>Менеджер</th>
                                             <th class="col-status">Статус</th>
-                                            <th class="col-count align-right">Товаров</th>
-                                            <th class="col-total align-right">Сумма</th>
+                                            <th class="col-count data-table-number">Товаров</th>
+                                            <th class="col-total data-table-number">Сумма</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -84,7 +84,7 @@
                                                 <td>
                                                     <button
                                                         type="button"
-                                                        class="report-order-link"
+                                                        class="data-table-link"
                                                         (click)="openOrder(order)"
                                                     >
                                                         {{ order.number }}
@@ -94,7 +94,7 @@
                                                     @if (order.account; as buyer) {
                                                         <button
                                                             type="button"
-                                                            class="report-order-link"
+                                                            class="data-table-link"
                                                             (click)="openBuyer(buyer.id)"
                                                         >
                                                             {{
@@ -108,10 +108,10 @@
                                                 </td>
                                                 <td>{{ order.manager?.name ?? '—' }}</td>
                                                 <td>{{ order.status?.title ?? '—' }}</td>
-                                                <td class="align-right">
+                                                <td class="data-table-number">
                                                     <button
                                                         type="button"
-                                                        class="toggle-products"
+                                                        class="data-table-toggle"
                                                         [class.is-open]="
                                                             isProductsExpanded(order.id)
                                                         "
@@ -130,52 +130,79 @@
                                                         </span>
                                                     </button>
                                                 </td>
-                                                <td class="align-right">
+                                                <td class="data-table-number">
                                                     {{ formatPrice(order.total_price) }} ₽
                                                 </td>
                                             </tr>
 
                                             @if (isProductsExpanded(order.id)) {
-                                                <tr class="report-products-row">
+                                                <tr class="data-table-details">
                                                     <td colspan="7">
-                                                        <div class="report-products">
-                                                            @for (
-                                                                product of order.products;
-                                                                track product.id
-                                                            ) {
-                                                                <div class="report-product">
-                                                                    <span
-                                                                        class="report-product-title"
-                                                                    >
-                                                                        {{ product.title }}
-                                                                    </span>
-                                                                    <span
-                                                                        class="report-product-count"
-                                                                    >
-                                                                        {{ product.count }} ×
-                                                                        {{
-                                                                            formatPrice(
-                                                                                product.amount
-                                                                            )
-                                                                        }}
-                                                                        ₽
-                                                                    </span>
-                                                                    <span
-                                                                        class="report-product-total"
-                                                                    >
-                                                                        {{
-                                                                            formatPrice(
-                                                                                product.total
-                                                                            )
-                                                                        }}
-                                                                        ₽
-                                                                    </span>
-                                                                </div>
-                                                            } @empty {
-                                                                <div class="report-products-empty">
-                                                                    Товаров нет
-                                                                </div>
-                                                            }
+                                                        <div class="data-table-frame">
+                                                            <table
+                                                                class="data-table"
+                                                                aria-label="Товары"
+                                                            >
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th scope="col">Товар</th>
+                                                                        <th
+                                                                            scope="col"
+                                                                            class="data-table-number"
+                                                                        >
+                                                                            Кол-во × цена
+                                                                        </th>
+                                                                        <th
+                                                                            scope="col"
+                                                                            class="data-table-number"
+                                                                        >
+                                                                            Сумма
+                                                                        </th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    @for (
+                                                                        product of order.products;
+                                                                        track product.id
+                                                                    ) {
+                                                                        <tr>
+                                                                            <td>
+                                                                                {{ product.title }}
+                                                                            </td>
+                                                                            <td
+                                                                                class="data-table-number"
+                                                                            >
+                                                                                {{
+                                                                                    product.count
+                                                                                }}
+                                                                                ×
+                                                                                {{
+                                                                                    formatPrice(
+                                                                                        product.amount
+                                                                                    )
+                                                                                }}
+                                                                                ₽
+                                                                            </td>
+                                                                            <td
+                                                                                class="data-table-number"
+                                                                            >
+                                                                                {{
+                                                                                    formatPrice(
+                                                                                        product.total
+                                                                                    )
+                                                                                }}
+                                                                                ₽
+                                                                            </td>
+                                                                        </tr>
+                                                                    } @empty {
+                                                                        <tr>
+                                                                            <td colspan="3">
+                                                                                Товаров нет
+                                                                            </td>
+                                                                        </tr>
+                                                                    }
+                                                                </tbody>
+                                                            </table>
                                                         </div>
                                                     </td>
                                                 </tr>

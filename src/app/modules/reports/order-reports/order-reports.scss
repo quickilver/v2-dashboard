@@ -135,28 +135,12 @@
             transform: rotate(-90deg);
         }
     }
-
-    .report-day-body {
-        overflow-x: auto;
-    }
 }
 
 .report-table {
-    width: 100%;
-    border-spacing: 0;
-
-    th,
-    td {
-        padding: 10px 15px;
-        font-size: 14px;
-        text-align: left;
-        border-bottom: 1px solid $grey-light-2;
-        white-space: nowrap;
-    }
+    min-width: 640px;
 
     th {
-        font-weight: bold;
-
         &.col-time,
         &.col-number,
         &.col-count {
@@ -167,111 +151,5 @@
         &.col-total {
             width: 100px;
         }
-    }
-
-    tbody tr:last-child td {
-        border-bottom: none;
-    }
-
-    tbody tr:hover {
-        background: $grey-light;
-    }
-
-    .report-order-link {
-        padding: 0;
-        border: none;
-        background: none;
-        font-family: inherit;
-        font-size: 14px;
-        color: $primary-color;
-        cursor: pointer;
-        text-decoration: none;
-
-        &:hover {
-            text-decoration: underline;
-        }
-    }
-
-    .align-right {
-        text-align: right;
-    }
-}
-
-.toggle-products {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    border: 1px solid $primary-color;
-    background: $primary-light-color;
-    border-radius: $input-radius;
-    padding: 1px 4px;
-    cursor: pointer;
-    font-size: 12px;
-    font-family: inherit;
-    color: $primary-color;
-
-    .toggle-products-arrow {
-        display: flex;
-        align-items: center;
-    }
-
-    &.is-open {
-        background: $primary-color;
-        color: #ffffff;
-    }
-}
-
-.report-products-row {
-    td {
-        padding: 0 !important;
-        background: $grey-light;
-    }
-
-    &:hover td {
-        background: $grey-light !important;
-    }
-}
-
-.report-products {
-    display: flex;
-    flex-direction: column;
-    padding: 10px 15px;
-
-    .report-product {
-        display: flex;
-        align-items: center;
-        gap: 15px;
-        padding: 6px 0;
-        font-size: 13px;
-        border-bottom: 1px solid $grey-light-2;
-
-        &:last-child {
-            border-bottom: none;
-        }
-
-        .report-product-title {
-            flex: 1 1 auto;
-            min-width: 0;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .report-product-count {
-            flex: 0 0 auto;
-            color: $grey;
-        }
-
-        .report-product-total {
-            flex: 0 0 100px;
-            text-align: right;
-            font-weight: bold;
-        }
-    }
-
-    .report-products-empty {
-        padding: 10px 0;
-        font-size: 13px;
-        color: $grey;
     }
 }

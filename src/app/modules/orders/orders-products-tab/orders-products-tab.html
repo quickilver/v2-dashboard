@@ -6,8 +6,8 @@
     />
 
     @if (productsCount() > 0) {
-        <div class="products-table-wrap">
-            <table class="products-table">
+        <div class="data-table-scroll data-table-frame">
+            <table class="data-table products-table">
                 <thead>
                     <tr>
                         <th class="col-id">{{ showProductPicture() ? 'Фото' : 'ID' }}</th>
@@ -23,7 +23,7 @@
                         <tr>
                             <td>
                                 @if (showProductPicture()) {
-                                    <span class="product-picture" aria-hidden="true">
+                                    <span class="data-table-picture" aria-hidden="true">
                                         @if (
                                             product.picture?.preview_url || product.picture?.url;
                                             as pictureUrl
@@ -42,7 +42,7 @@
                             </td>
                             <td>
                                 <div>{{ product.title }}</div>
-                                <div class="product-sku">{{ product.sku }}</div>
+                                <div class="data-table-secondary">{{ product.sku }}</div>
                                 @if (inStockOnly()) {
                                     @let stock = product.total_count ?? 0;
                                     <div class="product-stock" [class.is-unavailable]="stock <= 0">
@@ -72,7 +72,7 @@
                             <td>
                                 <button
                                     type="button"
-                                    class="remove-button"
+                                    class="data-table-remove"
                                     (click)="onProductRemoved(product)"
                                 >
                                     Удалить
@@ -83,10 +83,10 @@
                 </tbody>
                 <tfoot>
                     <tr>
-                        <td colspan="4" class="footer-label">
+                        <td colspan="4" class="data-table-number">
                             Позиций: {{ productsCount() }} · {{ totalCount() }} шт.
                         </td>
-                        <td colspan="2" class="footer-total">
+                        <td colspan="2">
                             Итого {{ totalPrice().toLocaleString('ru-RU') }} ₽
                         </td>
                     </tr>

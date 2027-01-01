@@ -200,26 +200,28 @@
         padding: 12px 20px;
         border-top: 1px solid #e4e4e7;
         background: #fff;
+    }
 
-        > button {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            border-radius: 999px;
+    .editor-actions > button,
+    .popup-action-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        border-radius: 999px;
 
-            &::before {
-                flex: 0 0 16px;
-                width: 16px;
-                height: 16px;
-                background-color: currentColor;
-                mask: url('/assets/icons/material/close.svg') center / contain no-repeat;
-                content: '';
-            }
+        &::before {
+            flex: 0 0 16px;
+            width: 16px;
+            height: 16px;
+            background-color: currentColor;
+            mask: var(--popup-action-icon, url('/assets/icons/material/close.svg')) center / contain
+                no-repeat;
+            content: '';
+        }
 
-            &.primary::before {
-                mask-image: url('/assets/icons/material/check.svg');
-            }
+        &.primary {
+            --popup-action-icon: url('/assets/icons/material/check.svg');
         }
     }
 }

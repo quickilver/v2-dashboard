@@ -29,16 +29,16 @@
                 {{ showSelected() ? 'Товары не выбраны' : 'Товары не найдены' }}
             </div>
         } @else {
-            <div class="table-card">
-                <table class="table">
+            <div class="data-table-scroll data-table-frame">
+                <table class="data-table data-table--hover picker-table">
                     <thead>
                         <tr>
                             <th scope="col" class="col-check" aria-label="Выбор"></th>
                             <th scope="col" class="col-picture">Фото</th>
                             <th>Название</th>
-                            <th class="col-stock">Кол-во</th>
+                            <th class="col-stock data-table-number">Кол-во</th>
                             @if (defaultPriceCurrency()) {
-                                <th scope="col" class="col-price">Цена</th>
+                                <th scope="col" class="data-table-number">Цена</th>
                             }
                         </tr>
                     </thead>
@@ -61,7 +61,7 @@
                                     />
                                 </td>
                                 <td class="col-picture">
-                                    <span class="product-picture" aria-hidden="true">
+                                    <span class="data-table-picture" aria-hidden="true">
                                         @if (product.picture?.preview_url || product.picture?.url; as picture) {
                                             <img
                                                 #thumbnail
@@ -76,18 +76,18 @@
                                 <td class="product-name">
                                     {{ product.title }}
                                     @if (product.sku) {
-                                        <small class="product-sku">{{ product.sku }}</small>
+                                        <small class="data-table-secondary">{{ product.sku }}</small>
                                     }
                                 </td>
                                 <td
-                                    class="col-stock"
+                                    class="col-stock data-table-number"
                                     [class.stock-positive]="stock > 0"
                                     [class.stock-non-positive]="stock <= 0"
                                 >
                                     {{ stock }}
                                 </td>
                                 @if (defaultPriceCurrency(); as currency) {
-                                    <td class="col-price">
+                                    <td class="data-table-number">
                                         @if (product.default_price != null) {
                                             {{ product.default_price | number: '1.0-2' }}
                                             {{ currency === 'RUB' ? '₽' : currency }}
@@ -127,7 +127,7 @@
 <div class="popup-product-actions">
     <button
         type="button"
-        class="selected-count"
+        class="popup-action-button selected-count"
         [class.is-active]="showSelected()"
         [attr.aria-pressed]="showSelected()"
         (click)="showSelectedProducts()"
@@ -135,10 +135,10 @@
         Выбрано: {{ selectedProducts().length }}
     </button>
     <div class="buttons">
-        <button type="button" (click)="onCancel()">Отмена</button>
+        <button type="button" class="popup-action-button" (click)="onCancel()">Отмена</button>
         <button
             type="button"
-            class="primary"
+            class="popup-action-button primary"
             [disabled]="!selectedProducts().length"
             (click)="onConfirm()"
         >
