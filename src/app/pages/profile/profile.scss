@@ -101,7 +101,7 @@ p {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     background: white;
     border: 1px solid #dedee3;
-    border-radius: 16px;
+    border-radius: $border-radius;
     box-shadow: $shadow;
 }
 

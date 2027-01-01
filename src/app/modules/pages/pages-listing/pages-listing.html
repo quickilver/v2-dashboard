@@ -1,0 +1,42 @@
+<app-listing
+    [positionSave]="savePosition"
+    (positionSaved)="loadPages()"
+    [columns]="columns()"
+    [initialSort]="defaultSort"
+    [availableColumns]="columns()"
+    [columnsStorageKey]="columnsStorageKey"
+    [data]="pages()"
+    [loading]="loading()"
+    [meta]="meta()"
+    [pageSize]="pageSize()"
+    [page]="page()"
+    title="Страницы"
+    [actionsColumn]="true"
+    [duplicable]="true"
+    [sizable]="true"
+    (rowClick)="onRowClick($event)"
+    (searchChange)="onSearch($event.toString())"
+    (sortChange)="onSort($event)"
+    (pageChange)="onPageChange($event)"
+    (pageSizeChange)="onPageSizeChange($event)"
+    (createClick)="onCreate()"
+    (duplicateClick)="onCreate($event.id)"
+    (editClick)="onEdit($event)"
+    (deleteClick)="onDelete($event)"
+>
+    <button
+        filter-actions
+        type="button"
+        class="filter-toggle"
+        [class.is-active]="filterCount() > 0"
+        aria-haspopup="dialog"
+        [attr.aria-expanded]="filtersOpen()"
+        (click)="openFilters()"
+    >
+        <app-icon name="material/tune" [size]="14" aria-hidden="true" />
+        Фильтры
+        @if (filterCount()) {
+            <span class="filter-count">{{ filterCount() }}</span>
+        }
+    </button>
+</app-listing>

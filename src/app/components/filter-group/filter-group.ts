@@ -10,6 +10,7 @@ import { IconComponent } from '../icon/icon';
 export class FilterGroupComponent {
     readonly title = input.required<string>();
     readonly count = input<number>(0);
+    readonly showZero = input<boolean>(false);
 
     protected readonly expanded = signal<boolean>(false);
 

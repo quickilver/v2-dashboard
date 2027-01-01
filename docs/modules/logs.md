@@ -5,7 +5,7 @@
 ## Расположение
 
 ```
-src/app/components/modules/logs/
+src/app/modules/logs/
 ├── log-listing/      # таблица-список логов
 │   ├── log-listing.ts
 │   └── log-listing.html

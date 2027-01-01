@@ -1,5 +1,5 @@
-import { OrdersProductsTabComponent } from '../../modules/orders/orders-products-tab/orders-products-tab';
-import { ReceivesEditorComponent } from '../../modules/receives/receives-editor/receives-editor';
+import { OrdersProductsTabComponent } from '../../../modules/orders/orders-products-tab/orders-products-tab';
+import { ReceivesEditorComponent } from '../../../modules/receives/receives-editor/receives-editor';
 import { SettingService } from '../../../services/setting.service';
 import { ReceiveService } from '../../../services/receive.service';
 import { CategoriesService } from '../../../services/categories.service';

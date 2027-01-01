@@ -5,7 +5,7 @@ Kanban-доска задач: колонки доски (группы задач
 ## Расположение
 
 ```
-src/app/components/modules/tasks/
+src/app/modules/tasks/
 ├── tasks-board/          # kanban-доска
 │   ├── tasks-board.ts
 │   ├── tasks-board.html

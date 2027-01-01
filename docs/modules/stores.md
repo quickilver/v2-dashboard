@@ -5,7 +5,7 @@
 ## Расположение
 
 ```
-src/app/components/modules/stores/
+src/app/modules/stores/
 ├── store-listing/     # таблица-список складов
 │   ├── store-listing.ts
 │   └── store-listing.html

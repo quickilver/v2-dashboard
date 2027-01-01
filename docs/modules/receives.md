@@ -5,7 +5,7 @@
 ## Расположение
 
 ```
-src/app/components/modules/receives/
+src/app/modules/receives/
 ├── receives-listing/          # листинг поступлений
 │   ├── receives-listing.ts
 │   ├── receives-listing.html

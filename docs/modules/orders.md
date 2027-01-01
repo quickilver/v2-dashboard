@@ -6,7 +6,7 @@
 ## Расположение
 
 ```
-src/app/components/modules/orders/
+src/app/modules/orders/
 ├── orders-listing/            # листинг заказов
 │   ├── orders-listing.ts
 │   ├── orders-listing.html

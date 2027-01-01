@@ -19,6 +19,7 @@ export class SlideService {
         if (params) {
             if (params.page) httpParams = httpParams.set('page', params.page);
             if (params.per_page) httpParams = httpParams.set('per_page', params.per_page);
+            if (params.tags?.length) httpParams = httpParams.set('tags', params.tags.join(','));
             if (params.query) httpParams = httpParams.set('query', params.query);
             if (params.sort) httpParams = httpParams.set('sort', params.sort);
             if (params.direction) httpParams = httpParams.set('direction', params.direction);

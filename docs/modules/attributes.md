@@ -5,7 +5,7 @@
 ## Расположение
 
 ```
-src/app/components/modules/attributes/
+src/app/modules/attributes/
 ├── attributes-listing/        # таблица-список характеристик
 │   ├── attributes-listing.ts
 │   └── attributes-listing.html

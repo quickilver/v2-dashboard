@@ -5,7 +5,7 @@
 ## Расположение
 
 ```
-src/app/components/modules/categories/
+src/app/modules/categories/
 ├── categories-listing/     # страница с деревом категорий
 │   ├── categories-listing.ts
 │   ├── categories-listing.html

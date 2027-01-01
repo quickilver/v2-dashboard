@@ -6,23 +6,23 @@ import { CatalogPageComponent } from './pages/catalog/catalog';
 import { PurchasingPageComponent } from './pages/purchasing/purchasing';
 import { ContentPageComponent } from './pages/content/content';
 import { ReportsPageComponent } from './pages/reports/reports';
-import { ProductsListingComponent } from './components/modules/products/products-listing/products-listing';
-import { StoreListingComponent } from './components/modules/stores/store-listing/store-listing';
-import { PricesListingComponent } from './components/modules/prices/prices-listing/prices-listing';
-import { CategoriesListingComponent } from './components/modules/categories/categories-listing/categories-listing';
-import { AttributesListingComponent } from './components/modules/attributes/attributes-listing/attributes-listing';
-import { UsersListingComponent } from './components/modules/users/users-listing/users-listing';
-import { SettingsListingComponent } from './components/modules/settings/settings-listing/settings-listing';
-import { SlidesListingComponent } from './components/modules/slides/slides-listing/slides-listing';
-import { PagesListingComponent } from './components/modules/pages/pages-listing/pages-listing';
-import { LogListingComponent } from './components/modules/logs/log-listing/log-listing';
-import { PaymentsListingComponent } from './components/modules/payments/payments-listing/payments-listing';
-import { DeliveriesListingComponent } from './components/modules/deliveries/deliveries-listing/deliveries-listing';
-import { StatusesListingComponent } from './components/modules/statuses/statuses-listing/statuses-listing';
-import { SuppliersListingComponent } from './components/modules/suppliers/suppliers-listing/suppliers-listing';
-import { BackupListingComponent } from './components/modules/backups/backup-listing/backup-listing';
-import { AccountsListingComponent } from './components/modules/accounts/accounts-listing/accounts-listing';
-import { TasksBoardComponent } from './components/modules/tasks/tasks-board/tasks-board';
+import { ProductsListingComponent } from './modules/products/products-listing/products-listing';
+import { StoreListingComponent } from './modules/stores/store-listing/store-listing';
+import { PricesListingComponent } from './modules/prices/prices-listing/prices-listing';
+import { CategoriesListingComponent } from './modules/categories/categories-listing/categories-listing';
+import { AttributesListingComponent } from './modules/attributes/attributes-listing/attributes-listing';
+import { UsersListingComponent } from './modules/users/users-listing/users-listing';
+import { SettingsListingComponent } from './modules/settings/settings-listing/settings-listing';
+import { SlidesListingComponent } from './modules/slides/slides-listing/slides-listing';
+import { PagesListingComponent } from './modules/pages/pages-listing/pages-listing';
+import { LogListingComponent } from './modules/logs/log-listing/log-listing';
+import { PaymentsListingComponent } from './modules/payments/payments-listing/payments-listing';
+import { DeliveriesListingComponent } from './modules/deliveries/deliveries-listing/deliveries-listing';
+import { StatusesListingComponent } from './modules/statuses/statuses-listing/statuses-listing';
+import { SuppliersListingComponent } from './modules/suppliers/suppliers-listing/suppliers-listing';
+import { BackupListingComponent } from './modules/backups/backup-listing/backup-listing';
+import { AccountsListingComponent } from './modules/accounts/accounts-listing/accounts-listing';
+import { TasksBoardComponent } from './modules/tasks/tasks-board/tasks-board';
 
 export const routes: Routes = [
     { path: 'login', component: LoginComponent, title: 'Вход' },
@@ -44,7 +44,7 @@ export const routes: Routes = [
     {
         path: 'reports/orders',
         loadComponent: () =>
-            import('./components/modules/reports/order-reports/order-reports').then(
+            import('./modules/reports/order-reports/order-reports').then(
                 (module) => module.OrderReportsComponent,
             ),
         title: 'Отчёт по продажам',
@@ -52,7 +52,7 @@ export const routes: Routes = [
     {
         path: 'reports/receives',
         loadComponent: () =>
-            import('./components/modules/reports/receive-reports/receive-reports').then(
+            import('./modules/reports/receive-reports/receive-reports').then(
                 (module) => module.ReceiveReportsComponent,
             ),
         title: 'Отчёт по поступлениям',
@@ -68,19 +68,27 @@ export const routes: Routes = [
     {
         path: 'receives',
         loadComponent: () =>
-            import('./components/modules/receives/receives-listing/receives-listing').then(
+            import('./modules/receives/receives-listing/receives-listing').then(
                 (module) => module.ReceivesListingComponent,
             ),
         title: 'Поступления',
     },
     { path: 'settings', component: SettingsListingComponent, title: 'Настройки' },
+    {
+        path: 'api-keys',
+        loadComponent: () =>
+            import('./modules/api-keys/api-keys-listing/api-keys-listing').then(
+                (module) => module.ApiKeysListingComponent,
+            ),
+        title: 'API-ключи',
+    },
     { path: 'suppliers', component: SuppliersListingComponent, title: 'Контрагенты' },
     { path: 'content/pages', component: PagesListingComponent, title: 'Страницы' },
     { path: 'content/slides', component: SlidesListingComponent, title: 'Слайды' },
     {
         path: 'content/templates',
         loadComponent: () =>
-            import('./components/modules/templates/templates-listing/templates-listing').then(
+            import('./modules/templates/templates-listing/templates-listing').then(
                 (module) => module.TemplatesListingComponent,
             ),
         title: 'Шаблоны',
@@ -94,7 +102,7 @@ export const routes: Routes = [
     {
         path: 'orders',
         loadComponent: () =>
-            import('./components/modules/orders/orders-listing/orders-listing').then(
+            import('./modules/orders/orders-listing/orders-listing').then(
                 (module) => module.OrdersListingComponent,
             ),
         title: 'Заказы',

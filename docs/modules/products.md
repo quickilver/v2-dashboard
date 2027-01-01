@@ -5,7 +5,7 @@
 ## Расположение
 
 ```
-src/app/components/modules/products/
+src/app/modules/products/
 ├── products-listing/              # страница листинга + фильтры
 │   ├── products-listing.ts
 │   ├── products-listing.html
@@ -57,7 +57,7 @@ src/app/components/modules/products/
 
 ### `ProductsFiltersComponent`
 
-Селектор `app-products-filters`. Содержимое правого попапа с раскрывающимися группами, поиском категорий и черновиком условий. «Сбросить» очищает черновик, «Применить» передаёт его листингу.
+Селектор `app-products-filters`. Содержимое правого попапа с раскрывающимися группами, поиском категорий и черновиком условий. «Сбросить» очищает черновик, «Применить» передаёт его листингу. Число активных фильтров в кнопке и группах оформлено общим центрированным бейджем из _popup-filters.scss.
 
 - **Модель:** `filters = model<ProductFilters>()`.
 - **Состояние:** `stores`, `prices`, `expandedGroups` (`categories` открыта по умолчанию).

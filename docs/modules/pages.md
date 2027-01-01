@@ -5,7 +5,7 @@
 ## Расположение
 
 ```
-src/app/components/modules/pages/
+src/app/modules/pages/
 ├── pages-listing/     # таблица-список страниц
 │   ├── pages-listing.ts
 │   ├── pages-listing.html
@@ -86,7 +86,7 @@ interface PageModel {
 | `update` | PUT    | `/pages/{id}` |
 | `delete` | DELETE | `/pages/{id}` |
 
-- **Query (index):** `page`, `per_page`, `query`, `sort`, `direction`.
+- **Query (index):** `page`, `per_page`, `query`, `sort`, `direction`, `tags` (ID через запятую).
 
 ## Зависимости
 
@@ -97,3 +97,5 @@ interface PageModel {
 
 - Контент редактируется через `app-wyswig-field` (WYSIWYG с поддержкой медиа и AI-результата).
 - На вкладке «Контент» WYSIWYG размещается напрямую в форме попапа и растягивается по её высоте.
+
+- Кнопка «Фильтры» использует общий `TagFiltersComponent`, теги `model_type=page`, множественный выбор, счётчик, применение и сброс. Применение возвращает список на первую страницу.

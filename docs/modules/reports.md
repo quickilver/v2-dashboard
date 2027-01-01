@@ -5,7 +5,7 @@
 ## Расположение
 
 ```
-src/app/components/modules/reports/
+src/app/modules/reports/
 ├── order-reports/              # страница отчёта по продажам
 │   ├── order-reports.ts
 │   ├── order-reports.html

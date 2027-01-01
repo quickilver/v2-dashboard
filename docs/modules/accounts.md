@@ -5,7 +5,7 @@
 ## Расположение
 
 ```
-src/app/components/modules/accounts/
+src/app/modules/accounts/
 ├── accounts-listing/          # листинг клиентов
 │   ├── accounts-listing.ts
 │   ├── accounts-listing.html

@@ -5,7 +5,7 @@
 ## Расположение
 
 ```
-src/app/components/modules/statuses/
+src/app/modules/statuses/
 ├── statuses-listing/      # таблица-список статусов
 │   ├── statuses-listing.ts
 │   └── statuses-listing.html

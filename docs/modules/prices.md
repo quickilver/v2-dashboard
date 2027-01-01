@@ -5,7 +5,7 @@
 ## Расположение
 
 ```
-src/app/components/modules/prices/
+src/app/modules/prices/
 ├── prices-listing/     # таблица-список типов цен
 │   ├── prices-listing.ts
 │   └── prices-listing.html

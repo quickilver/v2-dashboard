@@ -1,0 +1,144 @@
+<div class="editor-container">
+    @if (loading()) {
+        <div class="editor-loading">
+            <app-skeleton [count]="2" width="100%" [height]="36" [gap]="12" />
+        </div>
+    } @else if (loadFailed()) {
+        <div class="editor-actions">
+            <button type="button" (click)="close()">Закрыть</button>
+        </div>
+    } @else if (secret(); as token) {
+        <div class="editor-form">
+            <div class="editor-card editor-card-body">
+                <p class="secret-note">
+                    Скопируйте ключ. После закрытия окна он больше не будет показан.
+                </p>
+                <app-input-field label="API-ключ" [readonly]="true" [value]="token" />
+                <button class="copy-key" type="button" (click)="copySecret(token)">
+                    Скопировать
+                </button>
+            </div>
+        </div>
+        <div class="editor-actions">
+            <button type="button" class="primary" (click)="close()">Готово</button>
+        </div>
+    } @else {
+        <nav class="tabs" aria-label="Разделы редактора API-ключа">
+            <button
+                type="button"
+                [class.is-active]="tab() === 'info'"
+                [attr.aria-pressed]="tab() === 'info'"
+                (click)="tab.set('info')"
+            >
+                Информация
+            </button>
+            <button
+                type="button"
+                [class.is-active]="tab() === 'methods'"
+                [attr.aria-pressed]="tab() === 'methods'"
+                (click)="tab.set('methods')"
+            >
+                Методы <span class="tag">{{ fullAccess() ? 'Все' : selected().length }}</span>
+            </button>
+        </nav>
+
+        <div class="editor-form">
+            @if (tab() === 'info') {
+                <div class="editor-card editor-card-body">
+                    <app-input-field
+                        label="Название"
+                        [maxLength]="255"
+                        [readonly]="saving()"
+                        [(value)]="title"
+                    />
+                    <fieldset class="expiry-fields" [disabled]="saving()">
+                        <app-calendar-field
+                            label="Истекает"
+                            placeholder="Без срока"
+                            mask="YYYY-MM-DD"
+                            [(value)]="expiryDate"
+                        />
+                    </fieldset>
+                    <div class="expiry-presets" role="group" aria-label="Быстрый выбор срока">
+                        <button
+                            type="button"
+                            [disabled]="saving()"
+                            (click)="setExpiryPreset(7, 'days')"
+                        >
+                            1 неделя
+                        </button>
+                        <button
+                            type="button"
+                            [disabled]="saving()"
+                            (click)="setExpiryPreset(1, 'months')"
+                        >
+                            1 месяц
+                        </button>
+                        <button
+                            type="button"
+                            [disabled]="saving()"
+                            (click)="setExpiryPreset(6, 'months')"
+                        >
+                            6 месяцев
+                        </button>
+                        <button
+                            type="button"
+                            [disabled]="saving()"
+                            (click)="setExpiryPreset(12, 'months')"
+                        >
+                            1 год
+                        </button>
+                        <button
+                            type="button"
+                            [disabled]="saving()"
+                            (click)="expiryDate.set('')"
+                        >
+                            Без срока
+                        </button>
+                    </div>
+                    <fieldset class="expiry-fields" [disabled]="saving()">
+                        <app-checkbox-field label="Работает только с авторизацией" [(checked)]="withAuth" />
+                        <p class="auth-note">Для ключей, используемых во фронтенде, включите эту настройку.</p>
+                    </fieldset>
+                </div>
+            } @else {
+                <div class="method-groups">
+                    <fieldset
+                        class="editor-card editor-card-body method-access"
+                        [disabled]="saving()"
+                    >
+                        <app-checkbox-field label="Полный доступ" [(checked)]="fullAccess" />
+                    </fieldset>
+                    @if (!fullAccess()) {
+                        @for (group of methodGroups(); track group.key) {
+                            <app-filter-group
+                                [title]="group.title"
+                                [count]="selectedCount(group)"
+                                [showZero]="true"
+                            >
+                                <div class="method-options">
+                                    @for (method of group.methods; track method.id) {
+                                        <app-checkbox-field
+                                            [label]="method.id"
+                                            [checked]="selected().includes(method.id)"
+                                            (checkedChange)="selectMethod(method.id, $event)"
+                                        />
+                                    }
+                                </div>
+                            </app-filter-group>
+                        } @empty {
+                            <span>Нет зарегистрированных API-методов.</span>
+                        }
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="editor-actions">
+            <button type="button" [disabled]="saving()" (click)="close()">Отмена</button>
+            <button type="button" class="primary" [disabled]="saving()" (click)="save()">
+                {{ saving() ? 'Сохранение…' : id() === null ? 'Создать' : 'Сохранить' }}
+            </button>
+        </div>
+    }
+</div>

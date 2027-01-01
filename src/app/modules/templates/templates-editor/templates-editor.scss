@@ -1,0 +1,69 @@
+@use 'variables' as *;
+
+.tabs button {
+    &:focus-visible {
+        outline: 2px solid $primary-color;
+        outline-offset: -3px;
+    }
+}
+
+.template-content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.template-entry .editor-card-header {
+    flex-wrap: nowrap;
+}
+
+.entry-title {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: #18181b;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 22px;
+    outline: none;
+
+    &:focus-visible {
+        outline: 2px solid $primary-color;
+        outline-offset: 3px;
+        border-radius: 2px;
+    }
+}
+
+.add-entry {
+    align-self: flex-start;
+    gap: 6px;
+    margin-top: 2px;
+}
+
+.remove-entry {
+    flex-shrink: 0;
+    display: grid;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    background: transparent;
+    color: #52525b;
+
+    &:hover:not(:disabled) {
+        background: $primary-light-color;
+        color: $primary-dark-color;
+    }
+
+    &:focus-visible {
+        outline: 2px solid $primary-color;
+    }
+}
+
+app-icon {
+    fill: currentColor;
+}

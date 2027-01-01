@@ -42,7 +42,7 @@ export class HomepageComponent {
 
     async openOrder(order?: OrderModel): Promise<void> {
         const { OrdersEditorComponent } =
-            await import('../../components/modules/orders/orders-editor/orders-editor');
+            await import('../../modules/orders/orders-editor/orders-editor');
         await this.popup.open(
             order ? 'Заказ ' + order.number : 'Создание заказа',
             OrdersEditorComponent,

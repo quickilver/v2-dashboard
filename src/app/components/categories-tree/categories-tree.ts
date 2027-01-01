@@ -202,7 +202,7 @@ export class CategoriesTreeComponent implements OnChanges {
 
     async onCreate(parentId: number): Promise<void> {
         const { CategoriesEditorComponent } =
-            await import('../modules/categories/categories-editor/categories-editor');
+            await import('../../modules/categories/categories-editor/categories-editor');
         this.popupService
             .open('Создание категории', CategoriesEditorComponent, { parentId })
             .then(() => {
@@ -235,7 +235,7 @@ export class CategoriesTreeComponent implements OnChanges {
 
         if (this.editable()) {
             const { CategoriesEditorComponent } =
-                await import('../modules/categories/categories-editor/categories-editor');
+                await import('../../modules/categories/categories-editor/categories-editor');
             this.popupService
                 .open(
                     'Редактирование категории',

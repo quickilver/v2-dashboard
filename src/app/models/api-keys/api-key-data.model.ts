@@ -1,0 +1,7 @@
+export interface ApiKeyData {
+    title: string;
+    expired_at: string | null;
+    full_access: boolean;
+    with_auth: boolean;
+    methods: string[];
+}

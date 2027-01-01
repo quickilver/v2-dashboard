@@ -7,7 +7,7 @@
     >
         <span>
             {{ title() }}
-            @if (count()) {
+            @if (count() || showZero()) {
                 <span class="filters-count">{{ count() }}</span>
             }
         </span>

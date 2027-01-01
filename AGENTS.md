@@ -40,8 +40,8 @@ npm run refactor   # форматирование Prettier по src/**
     - `layout/` — общий каркас (навигация, шапка);
     - `listing/` — переиспользуемая таблица-листинг;
     - `fields/` — поля форм (input, dropdown, calendar, checkbox, autocomplete, wysiwyg и др.);
-    - `modules/` — модули админки (products, categories, attributes, stores, prices, suppliers, receives, statuses, pages, users, settings, logs);
     - `file-manager/`, `popup/`, `confirm/`, `notification/`, `navigation/`, `icon/`, `categories-tree/`, `user-info/`.
+- `modules/` — модули админки с листингами и редакторами.
 - `pages/` — страницы верхнего уровня (`homepage`, `login`).
 - `services/` — сервисы данных (по одному на сущность API).
 - `models/` — интерфейсы и типы (`*.model.ts`, `params/`, `responses/`).

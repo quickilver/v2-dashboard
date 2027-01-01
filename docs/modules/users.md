@@ -5,7 +5,7 @@
 ## Расположение
 
 ```
-src/app/components/modules/users/
+src/app/modules/users/
 ├── users-listing/     # таблица-список пользователей
 │   ├── users-listing.ts
 │   └── users-listing.html

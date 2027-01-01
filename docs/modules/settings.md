@@ -5,7 +5,7 @@
 ## Расположение
 
 ```
-src/app/components/modules/settings/
+src/app/modules/settings/
 └── settings-listing/     # список настроек, сгруппированный по group
     ├── settings-listing.ts
     ├── settings-listing.html

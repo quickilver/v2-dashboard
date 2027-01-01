@@ -5,7 +5,7 @@
 ## Расположение
 
 ```
-src/app/components/modules/suppliers/
+src/app/modules/suppliers/
 ├── suppliers-listing/     # таблица-список контрагентов
 │   ├── suppliers-listing.ts
 │   └── suppliers-listing.html

@@ -7,7 +7,7 @@ import { IconComponent } from '../icon/icon';
 import { UserInfoComponent } from '../user-info/user-info';
 import { QuickActionsComponent } from '../quick-actions/quick-actions';
 
-const systemRoutes: Set<string> = new Set(['/logs', '/settings', '/backups']);
+const systemRoutes: Set<string> = new Set(['/logs', '/api-keys', '/settings', '/backups']);
 const menuIcons: Record<string, string> = {
     '/catalog': 'inventory_2',
     '/purchasing': 'shopping_cart',
@@ -17,6 +17,7 @@ const menuIcons: Record<string, string> = {
     '/team': 'group',
     '/reports': 'pie_chart',
     '/logs': 'history',
+    '/api-keys': 'key',
     '/settings': 'settings',
     '/backups': 'backup',
 };
@@ -52,7 +53,7 @@ export class NavigationComponent {
         this.navigation().filter((item) => !systemRoutes.has(item.route)),
     );
     protected readonly systemItems = computed(() =>
-        this.navigation().filter((item) => systemRoutes.has(item.route)),
+        [...systemRoutes].flatMap((route) => this.navigation().filter((item) => item.route === route)),
     );
     constructor() {
         this.loadNavigation();
