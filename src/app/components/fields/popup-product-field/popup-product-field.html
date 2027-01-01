@@ -74,7 +74,13 @@
                                     </span>
                                 </td>
                                 <td class="product-name">
-                                    {{ product.title }}
+                                    <button
+                                        type="button"
+                                        class="data-table-link product-title"
+                                        (click)="openProductEditor(product.id, $event)"
+                                    >
+                                        {{ product.title }}
+                                    </button>
                                     @if (product.sku) {
                                         <small class="data-table-secondary">{{ product.sku }}</small>
                                     }

@@ -18,6 +18,7 @@
 | Заголовки страниц (`<title>`)           | `title` в маршрутах + `src/app/app-title.strategy.ts`                  |
 | Пункты меню                             | `ModuleSeeder` на бэкенде (`v2-api/database/seeders/ModuleSeeder.php`) |
 | Переиспользуемая таблица                | `src/app/components/listing/listing.ts`                                |
+| Фильтры списков                         | [docs/filters.md](./filters.md)                                        |
 | Поля форм                               | `src/app/components/fields/`                                           |
 | Сервисы данных                          | `src/app/services/`                                                    |
 | Модели и типы                           | `src/app/models/`                                                      |

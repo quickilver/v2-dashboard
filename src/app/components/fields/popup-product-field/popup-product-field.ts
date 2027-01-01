@@ -129,6 +129,20 @@ export class PopupProductFieldComponent {
         }
     }
 
+    async openProductEditor(productId: number, event: MouseEvent): Promise<void> {
+        event.stopPropagation();
+
+        const { ProductsEditorComponent } = await import(
+            '../../../modules/products/products-editor/products-editor'
+        );
+        await this.popupService.open(
+            'Редактирование товара',
+            ProductsEditorComponent,
+            { id: productId },
+            'product-editor-dialog',
+        );
+    }
+
     onCancel(): void {
         this.popupService.resolve();
     }
